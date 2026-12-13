@@ -8,10 +8,18 @@ Website profil perusahaan satu halaman, dua bahasa (Indonesia dan Inggris). Dibu
 
 | Cara | Untuk siapa | Bagaimana |
 |---|---|---|
-| **Halaman admin** (disarankan) | Staf perusahaan, tanpa coding | Jalankan server di folder [`api/`](api/README.md) (Docker + PostgreSQL), buka `/admin`, buat akun pertama lewat browser, lalu isi semua menu. Panduan lengkap: [`docs/Manual-Operasional.pdf`](docs/Manual-Operasional.pdf) |
+| **Halaman admin** (disarankan) | Staf perusahaan, tanpa coding | Pasang server di folder [`api/`](api/README.md) (Docker + PostgreSQL) mengikuti [`docs/Manual-Instalasi.pdf`](docs/Manual-Instalasi.pdf), buka `/admin`, buat akun pertama lewat browser, lalu isi semua menu mengikuti [`docs/Manual-Operasional.pdf`](docs/Manual-Operasional.pdf) |
 | **Berkas statis** | Pengembang, tanpa server | Ubah `js/variabel.js`, lalu jalankan `tools\terapkan-variabel.ps1`. Bagian di bawah menjelaskan cara ini |
 
 Dengan server admin, judul, deskripsi, pratinjau tautan, warna, logo, `robots.txt`, `sitemap.xml`, `site.webmanifest`, dan halaman 404 dibuat otomatis dari isian admin. `variabel.js` tetap menjadi **isi bawaan**, dan perubahan admin disimpan di database tanpa mengubah berkas. Ringkasan pekerjaan: [`docs/Laporan-Pekerjaan.pdf`](docs/Laporan-Pekerjaan.pdf).
+
+**Di admin, semua daftar (lowongan, layanan, proyek, klien, tim, berita, FAQ, jam operasional, dan lainnya) punya tombol Tambah, Hapus, dan urutan naik/turun. Menu "Teks halaman" mengubah judul bagian, menu, tombol, dan formulir tanpa menyentuh kode.**
+
+| Dokumen | Untuk siapa |
+|---|---|
+| [`docs/Manual-Instalasi.pdf`](docs/Manual-Instalasi.pdf) | Pemasang: prasyarat, database, pasang, HTTPS, keamanan, cadangan, serah terima |
+| [`docs/Manual-Operasional.pdf`](docs/Manual-Operasional.pdf) | Staf perusahaan: memakai halaman admin sehari-hari |
+| [`docs/Laporan-Pekerjaan.pdf`](docs/Laporan-Pekerjaan.pdf) | Ringkasan apa yang sudah dikerjakan |
 
 ## Ringkasan isi website saat ini
 

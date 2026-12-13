@@ -43,6 +43,9 @@
       { title: 'Bagian paling atas halaman', fields: [
         { k: 'heroEyebrow', t: 'bi', l: 'Teks kecil di atas judul', suffix: ['heroEyebrowId', 'heroEyebrowEn'] },
         { k: 'heroLead', t: 'biarea', l: 'Kalimat pembuka', suffix: ['heroLeadId', 'heroLeadEn'] },
+        { k: 'heroImage', t: 'image', l: 'Foto bagian atas (opsional)', h: 'Foto lebar sekitar 1200 piksel. Terisi = menggantikan ilustrasi bawaan. Kosong = pakai ilustrasi bawaan.' },
+        bi2('heroImgAlt', 'Deskripsi foto/ilustrasi (untuk pembaca layar)', 'Menjelaskan gambar bagi pengguna tunanetra dan mesin pencari.'),
+        bi2('heroChipYear', 'Teks kecil di gambar', 'Boleh memakai {year}. Mis. "Sejak {year}".'),
         { k: 'heroBadge', t: 'bi', l: 'Lencana (mis. "Bersertifikat ISO")', suffix: ['heroBadgeId', 'heroBadgeEn'], h: 'Kosongkan bila tidak ada.' },
         { k: 'vision', t: 'biarea', l: 'Visi', suffix: ['visionId', 'visionEn'] } ] },
       { title: 'Angka pencapaian', fields: [
@@ -58,7 +61,10 @@
       { title: 'Alamat kantor', fields: [
         { k: 'street', t: 'text', l: 'Jalan dan gedung', full: true }, { k: 'locality', t: 'text', l: 'Kecamatan / kota' },
         { k: 'region', t: 'text', l: 'Provinsi' }, { k: 'postalCode', t: 'text', l: 'Kode pos' },
-        { k: 'mapQuery', t: 'text', l: 'Alamat untuk peta', h: 'Dipakai peta dan tombol Petunjuk arah.', full: true } ] },
+        bi2('countryName', 'Nama negara', 'Tampil di bawah alamat.'),
+        { k: 'mapQuery', t: 'text', l: 'Alamat untuk peta', h: 'Dipakai peta dan tombol Petunjuk arah.', full: true },
+        { k: 'mapEmbedUrl', t: 'text', l: 'Alamat sematan peta Google (opsional)', h: 'Di Google Maps: Bagikan, lalu Sematkan peta, salin alamat yang ada di src="...". Kosong = peta dibuat dari alamat di atas.', full: true },
+        { k: 'mapZoom', t: 'num', l: 'Zoom peta (1 sampai 21)' }, bi2('contactMapTitle', 'Judul peta (untuk pembaca layar)') ] },
       { title: 'Media sosial', fields: [
         { k: 'linkedin', t: 'text', l: 'LinkedIn (alamat lengkap)' }, { k: 'instagram', t: 'text', l: 'Instagram' },
         { k: 'facebook', t: 'text', l: 'Facebook' }, { k: 'youtube', t: 'text', l: 'YouTube' },
@@ -141,11 +147,20 @@
         bi2('formTitle', 'Judul formulir'), bi2('formNameLabel', 'Label nama'), bi2('formEmailLabel', 'Label email'), bi2('formPhoneLabel', 'Label telepon'),
         bi2('formServiceLabel', 'Label pilihan layanan'), bi2('formServiceGeneral', 'Pilihan "umum"'), bi2('formMessageLabel', 'Label pesan'),
         bi2('formSubmit', 'Tombol kirim'), bi2('formSending', 'Teks saat mengirim'), bi2('formSuccess', 'Pesan berhasil terkirim', '', true), bi2('formError', 'Pesan gagal terkirim', '', true),
-        { k: 'formShowPhone', t: 'bool', l: 'Tampilkan kolom telepon' }, { k: 'formShowService', t: 'bool', l: 'Tampilkan pilihan layanan' } ] },
+        { k: 'formShowPhone', t: 'bool', l: 'Tampilkan kolom telepon' }, { k: 'formShowService', t: 'bool', l: 'Tampilkan pilihan layanan' },
+        { k: 'formMessageMinLength', t: 'num', l: 'Panjang minimum pesan (huruf)', h: '0 sampai 200.' } ] },
+      { title: 'Formulir: teks bantu dan pesan kesalahan', fields: [
+        bi2('formNamePlaceholder', 'Contoh isian nama'), bi2('formEmailPlaceholder', 'Contoh isian email'), bi2('formPhonePlaceholder', 'Contoh isian telepon'),
+        bi2('formMessagePlaceholder', 'Contoh isian pesan'), bi2('formOptional', 'Tulisan "opsional"'),
+        bi2('formErrRequired', 'Galat: kolom wajib diisi'), bi2('formErrEmail', 'Galat: email tidak valid'), bi2('formErrShort', 'Galat: pesan terlalu pendek', 'Boleh memakai {n} untuk jumlah huruf minimum.'),
+        bi2('formMailtoNote', 'Catatan bila memakai aplikasi email'), bi2('formMailtoLink', 'Tautan membuka aplikasi email'), bi2('formSubjectPrefix', 'Awalan subjek pesan') ] },
+      { title: 'Tujuan formulir', hint: 'Ke mana pesan dikirim. Biarkan "/api/contact" agar pesan masuk ke menu Pesan masuk di admin ini.', fields: [
+        { k: 'formEndpoint', t: 'text', l: 'Alamat tujuan formulir', h: '"/api/contact" = server website ini. Atau alamat Web3Forms/Formspree. Kosong = membuka aplikasi email pengunjung.', full: true },
+        { k: 'formAccessKey', t: 'text', l: 'Access Key (khusus Web3Forms)' } ] },
       { title: 'Tombol dan tautan', fields: [
         bi2('ctaContact', 'Tombol "Hubungi kami"'), bi2('ctaServices', 'Tombol lihat bidang usaha'), bi2('ctaDownload', 'Tombol unduh company profile'),
         bi2('ctaConsult', 'Tombol konsultasi'), bi2('ctaReadMore', 'Tombol baca selengkapnya'), bi2('ctaApply', 'Tombol lamar'),
-        bi2('ctaDirections', 'Tombol petunjuk arah'), bi2('ctaChat', 'Tombol chat WhatsApp'), bi2('ctaViewDetails', 'Tombol lihat rincian') ] },
+        bi2('ctaDirections', 'Tombol petunjuk arah'), bi2('ctaChat', 'Tombol chat WhatsApp'), bi2('ctaViewDetails', 'Tombol lihat rincian'), bi2('ctaToTop', 'Tombol kembali ke atas') ] },
       { title: 'Footer (bagian paling bawah)', fields: [
         bi2('footerQuick', 'Judul tautan cepat'), bi2('footerServices', 'Judul daftar bidang usaha'), bi2('footerContact', 'Judul kontak'),
         bi2('footerRights', 'Kalimat hak cipta', 'Boleh memakai {thisYear} dan {name}.') ] },
@@ -160,11 +175,14 @@
       { title: 'Tampilkan atau sembunyikan bagian', fields: [
         { k: 'showStats', t: 'bool', l: 'Angka pencapaian' }, { k: 'showProjects', t: 'bool', l: 'Proyek, klien, testimoni' }, { k: 'showTeam', t: 'bool', l: 'Tim manajemen' },
         { k: 'showNews', t: 'bool', l: 'Berita' }, { k: 'showCareers', t: 'bool', l: 'Karir' }, { k: 'showFaq', t: 'bool', l: 'FAQ' },
-        { k: 'showLangSwitch', t: 'bool', l: 'Tombol ganti bahasa ID/EN' }, { k: 'showHeroArt', t: 'bool', l: 'Gambar di bagian atas' }, { k: 'sampleNotice', t: 'bool', l: 'Pita "konten contoh"' } ] },
+        { k: 'showReadingProgress', t: 'bool', l: 'Bilah progres baca di bawah header' }, { k: 'showLangSwitch', t: 'bool', l: 'Tombol ganti bahasa ID/EN' }, { k: 'showHeroArt', t: 'bool', l: 'Gambar di bagian atas' }, { k: 'sampleNotice', t: 'bool', l: 'Pita "konten contoh"' } ] },
       { title: 'Lainnya', fields: [
         { k: 'defaultLang', t: 'select', l: 'Bahasa awal', opts: [['id', 'Indonesia'], ['en', 'Inggris']] },
         { k: 'allowIndexing', t: 'bool', l: 'Boleh muncul di Google', h: 'Matikan selama website masih dalam pengerjaan.' },
         { k: 'brochureUrl', t: 'image', l: 'Berkas company profile (PDF)', accept: '.pdf' } ] },
+      { title: 'Pengaturan untuk mesin pencari', hint: 'Biasanya tidak perlu diubah.', fields: [
+        { k: 'sitemapChangefreq', t: 'select', l: 'Seberapa sering isi berubah', opts: [['daily', 'Harian'], ['weekly', 'Mingguan'], ['monthly', 'Bulanan'], ['yearly', 'Tahunan']] },
+        { k: 'sitemapPriority', t: 'text', l: 'Prioritas (0.0 sampai 1.0)' } ] },
     ] },
     { group: 'Lainnya' },
     { id: 'messages', icon: '✉️', title: 'Pesan masuk', help: 'Pesan dari formulir kontak di website.', custom: 'messages' },
@@ -444,7 +462,17 @@
       const r = await api('/api/admin/settings', { method: 'POST', body: JSON.stringify({ values }) });
       dirtyKeys.clear(); markDirty(); toast('Tersimpan. Muat ulang website untuk melihat hasilnya.', 'good');
       if (r.ignored && r.ignored.length) console.warn('Diabaikan:', r.ignored);
-    } catch (e) { toast(e.message, 'bad'); } finally { btn.disabled = false; }
+    } catch (e) { toast(friendly(e.message), 'bad'); } finally { btn.disabled = false; }
+  }
+  // Pesan dari server diawali nama kunci teknis ("linkedin: ..."). Ganti dengan label yang dikenal staf.
+  function friendly(msg) {
+    const m = /^([A-Za-z0-9]+): (.*)$/.exec(msg || '');
+    if (!m) return msg;
+    let label = null;
+    SECTIONS.forEach((s) => (s.blocks || []).forEach((b) => (b.fields || []).forEach((f) => {
+      const ks = f.suffix || [f.k]; if (ks.includes(m[1]) || f.k === m[1]) label = label || f.l;
+    })));
+    return label ? label + ': ' + m[2] : msg;
   }
 
   async function load() { const d = await api('/api/admin/defaults'); defaults = d.defaults; overrides = d.overrides; work = { ...overrides }; dirtyKeys.clear(); markDirty(); }

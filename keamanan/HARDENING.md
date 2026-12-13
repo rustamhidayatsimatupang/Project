@@ -1,5 +1,7 @@
 # Mengamankan Postgres Airflow di VM
 
+> Catatan: dokumen ini khusus server rujukan (Airflow + Postgres bersama). Untuk memasang website di server **pelanggan**, ikuti `docs/Manual-Instalasi.pdf` (bagian 9, Mengamankan server). Alamat IP dan nama di bawah adalah milik server rujukan.
+
 Jalankan di terminal VM (VS Code Remote-SSH), di folder tempat `docker-compose.yaml` Airflow berada (mis. `/root/learn`).
 Urutannya penting. Buat cadangan dulu.
 

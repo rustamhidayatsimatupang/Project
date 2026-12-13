@@ -132,78 +132,81 @@ Pengunjung --> formulir kontak ---+        v
 </table>
 
 <h2>7. Halaman admin: isi website tanpa coding</h2>
-<p>Awalnya isi website diubah dengan mengedit <code>js/variabel.js</code>, lalu lowongan dibuat berbentuk "slot" yang mudah diisi. Tujuan akhirnya lebih jauh: staf perusahaan pembeli tidak perlu membuka berkas sama sekali. Karena itu dibuat <b>halaman admin</b> di alamat <code>/admin</code>.</p>
+<p>Awalnya isi website diubah dengan mengedit <code>js/variabel.js</code>. Tujuan akhirnya lebih jauh: staf perusahaan pembeli tidak perlu membuka berkas sama sekali. Karena itu dibuat <b>halaman admin</b> di alamat <code>/admin</code>, lalu disempurnakan beberapa kali. Bagian ini mencatat kondisi akhirnya.</p>
 <h3>7.1 Yang bisa diisi lewat admin</h3>
 <table>
 <tr><th style="width:30%">Menu</th><th>Isi</th></tr>
-<tr><td>Identitas</td><td>Nama, slogan, deskripsi, visi, angka pencapaian, alamat website, logo, ikon tab, gambar pratinjau tautan</td></tr>
-<tr><td>Kontak</td><td>Email, telepon, WhatsApp, alamat, media sosial</td></tr>
-<tr><td>Bidang usaha</td><td>Hingga 8 layanan</td></tr>
-<tr><td>Proyek</td><td>Hingga 12 proyek (dengan foto), 12 klien, 6 testimoni</td></tr>
-<tr><td>Tim</td><td>Hingga 8 orang (dengan foto)</td></tr>
-<tr><td>Berita</td><td>Hingga 6 berita</td></tr>
-<tr><td>Lowongan</td><td>Hingga 8 lowongan, masing-masing 5 persyaratan</td></tr>
-<tr><td>FAQ</td><td>Hingga 10 pertanyaan dan jawaban</td></tr>
-<tr><td>Profil</td><td>Paragraf profil, misi, linimasa, nilai, sertifikasi</td></tr>
-<tr><td>Warna dan tampilan</td><td>Warna merek, tampil/sembunyi tiap bagian, bahasa awal, izin muncul di Google, tautan brosur</td></tr>
+<tr><td>Identitas</td><td>Nama, slogan, deskripsi, visi, angka pencapaian, lencana, foto bagian atas, alamat website, logo, ikon tab, ikon aplikasi ponsel, gambar pratinjau tautan</td></tr>
+<tr><td>Kontak</td><td>Email, telepon, WhatsApp, alamat, negara, peta Google, media sosial, <b>jam operasional</b></td></tr>
+<tr><td>Bidang usaha, Proyek, Klien, Testimoni, Tim, Berita, Lowongan, FAQ</td><td>Semuanya berbentuk <b>daftar</b>: tombol <b>+ Tambah</b>, <b>Hapus</b> (daftar langsung merapat), dan <b>&#9650; &#9660;</b> untuk mengatur urutan, dengan batas jumlah per daftar</td></tr>
+<tr><td>Profil</td><td>Paragraf profil, misi, linimasa, nilai, sertifikasi (juga daftar)</td></tr>
+<tr><td><b>Teks halaman</b> (baru)</td><td>Nama menu, judul dan pengantar tiap bagian, label, tombol, formulir (teks bantu dan pesan galat), footer, halaman 404, pesan WhatsApp, tujuan formulir</td></tr>
+<tr><td>Warna dan tampilan</td><td>Warna merek, tampil/sembunyi tiap bagian, bahasa awal, izin muncul di Google, brosur, pengaturan sitemap</td></tr>
 <tr><td>Pesan masuk</td><td>Membaca, menandai, dan menghapus pesan dari formulir kontak</td></tr>
-<tr><td>Akun</td><td>Ganti kata sandi, cadangkan dan pulihkan isi, kembalikan ke bawaan</td></tr>
+<tr><td>Akun</td><td>Ganti kata sandi, <b>kelola admin</b> (tambah, atur ulang sandi, hapus), cadangkan dan pulihkan isi, kembalikan ke bawaan</td></tr>
 </table>
-<p>Agar ini mungkin, bagian profil, linimasa, nilai, sertifikasi, dan FAQ di <code>variabel.js</code> juga diubah menjadi slot (sama seperti lowongan). Teks halaman sebelum dan sesudah perubahan dibandingkan dan <b>identik</b> (11.962 karakter).</p>
+<p>Yang sengaja <b>tidak</b> ada di admin: jenis huruf, kerapatan sudut, lebar dan tinggi tata letak, warna turunan, kode bahasa dan negara untuk mesin pencari, dan tulisan khusus pembaca layar. Salah isi bisa merusak tampilan, atau nilainya sudah dihitung otomatis. Semuanya tetap bisa diubah pengembang lewat <code>js/variabel.js</code>.</p>
 
-<h3>7.2 Cara kerja di balik layar</h3>
+<h3>7.2 Masalah yang ditemukan dan diperbaiki saat penyempurnaan</h3>
+<p>Beberapa masalah muncul justru karena pengujian, dan semuanya sudah diperbaiki sebelum diserahkan:</p>
+<table>
+<tr><th style="width:42%">Masalah</th><th>Perbaikan</th></tr>
+<tr><td>Daftar item masih berupa 8 baris tetap: menambah berarti mengisi "baris kosong", menghapus berarti "mengosongkan", dan tidak ada urutan</td><td>Diganti daftar dengan Tambah, Hapus, dan naik/turun. Diuji dengan klik sungguhan di browser.</td></tr>
+<tr><td>Judul bagian ("Portofolio Pilihan", "Dipercaya oleh", "Kata Klien Kami"), menu, tombol, dan jam operasional masih harus diubah lewat kode</td><td>Menu <b>Teks halaman</b> ditambah, jam operasional dijadikan daftar, daftar klien dijadikan daftar. Halaman sebelum dan sesudah perubahan dibandingkan dan <b>identik</b> (12.365 karakter).</td></tr>
+<tr><td>Tombol naik/turun dan penghitung tidak ikut diperbarui saat judul item baru diketik, dan tombol batas tidak berubah</td><td>Daftar digambar ulang tepat saat judul berubah dari kosong ke terisi, dengan fokus ketikan dijaga.</td></tr>
+<tr><td>Satu galat sintaks di kode admin akan membuat seluruh admin mati (halaman kosong)</td><td>Tertangkap oleh uji browser, diperbaiki, dan sintaks diperiksa ulang sebelum setiap penyerahan.</td></tr>
+<tr><td>Teks rusak (simbol &#9650; &#9660; dan tanda kutip lengkung berubah menjadi karakter aneh) akibat cara skrip penyunting menulis berkas</td><td>Diperbaiki di <code>admin.js</code> dan <code>variabel.js</code>, lalu byte berkas diperiksa langsung. Sisa teks rusak lama di <code>variabel.js</code> (dua kata berapostrof) juga dibetulkan.</td></tr>
+<tr><td>Tata letak admin meluap ke samping di layar ponsel</td><td>Diperbaiki dan diukur di lebar ponsel sungguhan (tidak ada lagi bilah geser horizontal pada isi).</td></tr>
+<tr><td>Alamat tujuan formulir bawaan menunjuk ke IP jaringan lokal milik Anda (<code>192.168.91.128</code>). Pembeli yang meng-clone template akan mengirim pesan ke alamat itu</td><td>Bawaan diganti <code>/api/contact</code> (server website itu sendiri) dan diuji dengan mengetik dan mengklik formulir di browser: pesan masuk ke database.</td></tr>
+<tr><td>Isian alamat (media sosial, peta, logo, tujuan formulir) menerima nilai apa pun, termasuk <code>javascript:...</code>, jalur berkas naik folder, atau peta dari situs bukan Google</td><td>Server menolak nilai seperti itu saat simpan dan saat impor, dan <b>tidak menyimpan apa pun</b> bila ada satu yang salah. 1.240 isi bawaan dicek: tidak ada yang ikut ditolak.</td></tr>
+</table>
+
+<h3>7.3 Cara kerja di balik layar</h3>
 <ul>
 <li>Perubahan admin disimpan di tabel <code>site_settings</code>. Berkas website <b>tidak diubah</b>. Server menambahkan perubahan itu di atas isi bawaan saat <code>variabel.js</code> dikirim.</li>
 <li>Bila nilai yang disimpan sama dengan bawaan, perubahannya dihapus, sehingga item itu tetap ikut pembaruan template berikutnya.</li>
-<li><b>Warna:</b> dua warna (utama dan aksen) diubah menjadi seluruh rangkaian warna turunan di server. Pasangan warna yang membuat tulisan sulit dibaca (kontras di bawah 4,5:1) ditolak dengan pesan yang jelas.</li>
-<li><b>Judul tab, deskripsi, pratinjau tautan, logo, favicon</b> ditulis langsung ke HTML oleh server, karena Google dan WhatsApp tidak menjalankan JavaScript.</li>
-<li><b>robots.txt, sitemap.xml, site.webmanifest, dan halaman 404</b> juga dibuat server dari isian admin (nama, alamat website, warna, logo, izin muncul di Google). Nama yang berisi tanda kutip atau tag HTML diamankan, diuji tidak merusak halaman.</li>
-<li><b>Unggah gambar:</b> JPG, PNG, WEBP, GIF, SVG, maksimal 3 MB. SVG yang berisi skrip ditolak. Gambar disimpan di <code>assets/img</code>.</li>
+<li><b>Warna:</b> dua warna (utama dan aksen) menjadi seluruh rangkaian warna turunan di server. Pasangan yang membuat tulisan sulit dibaca (kontras di bawah 4,5:1) ditolak dengan pesan yang jelas.</li>
+<li><b>Judul tab, deskripsi, pratinjau tautan, logo, favicon, robots.txt, sitemap.xml, site.webmanifest, dan halaman 404</b> ditulis langsung oleh server dari isian admin. Google dan WhatsApp tidak menjalankan JavaScript, jadi bagian ini harus ditulis di sisi server.</li>
+<li><b>Unggah gambar:</b> JPG, PNG, WEBP, GIF, SVG, maksimal 3 MB. SVG berisi skrip ditolak.</li>
 </ul>
 
-<h3>7.3 Akun dan keamanan admin</h3>
+<h3>7.4 Keamanan admin</h3>
 <table>
 <tr><th style="width:34%">Hal</th><th>Keterangan</th></tr>
 <tr><td>Kata sandi</td><td>Disimpan dengan scrypt (tidak bisa dibaca kembali), minimal 8 karakter</td></tr>
-<tr><td>Sesi</td><td>Cookie bertanda tangan, <code>HttpOnly</code>, <code>SameSite=strict</code>, habis dalam 8 jam</td></tr>
-<tr><td>Anti tebak sandi</td><td>8 percobaan masuk per 5 menit per alamat IP, setelah itu dikunci sementara</td></tr>
-<tr><td>Catatan aktivitas</td><td>Setiap login, simpan, unggah, ekspor, dan impor tercatat di <code>admin_audit</code></td></tr>
-<tr><td>Berkas internal</td><td>Folder <code>api</code>, <code>db</code>, <code>docs</code>, <code>.env</code>, <code>.py</code>, <code>.sql</code> tidak bisa diunduh lewat web (diuji: 404)</td></tr>
-<tr><td>Header keamanan</td><td><code>X-Content-Type-Options</code>, <code>X-Frame-Options</code>, <code>Referrer-Policy</code>, dan tanpa cache untuk halaman admin</td></tr>
-<tr><td>Akun pertama</td><td>Dibuat <b>lewat browser</b> pada pemakaian pertama <code>/admin</code> (formulir hanya muncul selama belum ada akun, lalu terkunci selamanya). Kata sandi tidak melewati pihak lain.</td></tr>
+<tr><td>Sesi</td><td>Cookie bertanda tangan, <code>HttpOnly</code>, <code>SameSite=strict</code>, habis dalam 8 jam. Di belakang HTTPS ditambah <code>Secure</code> dan HSTS (diuji lewat header yang disimulasikan)</td></tr>
+<tr><td>Akun dihapus</td><td>Sesi lama akun itu <b>langsung mati</b> (diuji: sesi yang tadinya sah menjadi 401 seketika)</td></tr>
+<tr><td>Anti tebak sandi</td><td>8 percobaan masuk per 5 menit per IP. Di belakang proxy, <code>TRUST_PROXY=1</code> membuat IP asli yang dihitung</td></tr>
+<tr><td>Akun pertama</td><td>Dibuat <b>lewat browser</b>, hanya selama belum ada akun, dan bisa dikunci dengan <code>SETUP_KEY</code> (diuji: tanpa kode atau kode salah ditolak 403)</td></tr>
+<tr><td>Teks berbahaya dari admin</td><td>Diuji dengan menyimpan muatan <code>&lt;img onerror&gt;</code>, <code>&lt;script&gt;</code>, dan <code>"&gt;&lt;svg onload&gt;</code> di 14 isian berbeda. Di HTML mentah dari server maupun di browser, tidak ada skrip yang berjalan dan tidak ada elemen berbahaya di halaman.</td></tr>
+<tr><td>Berkas internal</td><td><code>api</code>, <code>db</code>, <code>docs</code>, <code>.env</code>, <code>.py</code>, <code>.sql</code> tidak bisa diunduh (diuji: 404)</td></tr>
+<tr><td>Header</td><td><code>X-Content-Type-Options</code>, <code>X-Frame-Options</code>, <code>Referrer-Policy</code>, dan tanpa cache untuk halaman admin</td></tr>
 </table>
-
-<h3>7.4 Cadangkan dan pulihkan</h3>
-<p>Menu Akun menyediakan <b>Unduh cadangan</b> (satu berkas JSON tanpa kata sandi) dan <b>Pulihkan dari berkas</b>. Berguna untuk menyiapkan website pelanggan lebih dulu lalu memasangnya di server pelanggan. Pemulihan hanya menerima kunci yang dikenal, dan bila ada yang salah (misalnya warna) tidak ada isi yang berubah.</p>
 
 <h3>7.5 Hasil uji</h3>
 <table>
 <tr><th style="width:62%">Pemeriksaan</th><th>Hasil</th></tr>
-<tr><td>Simpan tanpa login, baca pesan tanpa login</td><td class="ok">Ditolak (401)</td></tr>
-<tr><td>Login salah / benar</td><td class="ok">401 / 200</td></tr>
-<tr><td>Perubahan admin muncul di website (mis. lowongan baru jadi kartu ke-4)</td><td class="ok">Lulus</td></tr>
-<tr><td>Kunci asing ditolak, <code>/api/.env</code> dan <code>/api/main.py</code> tidak bisa diunduh, path traversal</td><td class="ok">Lulus (404)</td></tr>
-<tr><td>Unggah <code>.exe</code> ditolak, unggah PNG berhasil</td><td class="ok">Lulus</td></tr>
-<tr><td>Warna terlalu terang ditolak dengan pesan, warna valid diterapkan</td><td class="ok">Lulus</td></tr>
-<tr><td>Judul, deskripsi, <code>og:*</code>, robots, dan logo berubah di HTML</td><td class="ok">Lulus</td></tr>
-<tr><td>Pembuatan akun pertama: sandi pendek ditolak, akun kedua lewat jalur yang sama ditolak (409), cookie langsung berlaku</td><td class="ok">Lulus</td></tr>
-<tr><td><code>robots.txt</code>, sitemap, manifest, 404 mengikuti nama, alamat, warna, dan izin Google; nama berisi kutip dan tag aman</td><td class="ok">Lulus</td></tr>
-<tr><td>Ekspor, impor, impor sampah (400), impor berwarna buruk tidak merusak isi lama</td><td class="ok">Lulus</td></tr>
+<tr><td>Admin lewat klik sungguhan di browser: daftar (tambah, hapus, urut, batas), jam operasional, teks halaman, simpan, dan tampil di website (27 pemeriksaan)</td><td class="ok">Lulus semua</td></tr>
+<tr><td>API: akun pertama, kelola admin, ekspor/impor, alamat berbahaya, sitemap dari admin (53 pemeriksaan)</td><td class="ok">Lulus semua</td></tr>
+<tr><td>Pasang dari nol sebagai pelanggan baru (clone dari GitHub, database baru, <code>.env</code> baru, akun pertama dengan <code>SETUP_KEY</code>)</td><td class="ok">Lulus (satu "gagal" hanya salah pembanding skrip uji, bukan salah server)</td></tr>
+<tr><td>Formulir kontak: ketik dan klik di browser, alamat relatif <code>/api/contact</code>, pesan masuk ke database</td><td class="ok">Lulus</td></tr>
+<tr><td>Halaman publik sebelum dan sesudah semua perubahan</td><td class="ok">Identik</td></tr>
 </table>
-<p>Pengujian memakai database sementara yang terpisah, sehingga tidak ada akun atau data palsu di database asli. Semua wadah dan berkas uji sudah dihapus.</p>
+<p>Semua uji memakai database dan wadah sementara yang terpisah, sehingga tidak ada akun atau data palsu di database asli.</p>
+
 <h2>8. Yang masih perlu Anda lakukan</h2>
 <table>
-<tr><th style="width:5%">No</th><th>Hal</th><th>Penjelasan</th></tr>
-<tr><td>0</td><td><b>Buat akun admin (paling dulu)</b></td><td>Akun admin di server <b>belum dibuat</b>, jadi <code>/admin</code> belum bisa dipakai. Buka <code>http://192.168.91.128:8000/admin</code>, isi formulir <b>Buat akun admin</b> dengan kata sandi minimal 8 karakter yang Anda ketik sendiri. Lakukan sebelum alamat ini dibuka untuk umum, karena siapa pun yang membukanya lebih dulu bisa membuat akun itu.</td></tr>
-<tr><td>1</td><td>Uji formulir di browser</td><td>Jalankan <code>jalankan.bat</code>, kirim satu pesan, lalu cek tabel <code>contact_messages</code> di DBeaver. Pengujian sudah dilakukan lewat API, tetapi belum lewat klik di browser.</td></tr>
-<tr><td>2</td><td>Ganti data bawaan template</td><td>Alamat kantor ("Menara Arunika"), telepon kantor, klaim "Bersertifikat ISO", proyek, klien, testimoni, tim, dan berita masih isi bawaan. Ganti lewat halaman admin, atau sembunyikan di menu <b>Warna dan tampilan</b>.</td></tr>
-<tr><td>3</td><td>Mematikan login SSH dengan kata sandi</td><td>Lakukan setelah yakin login dengan kunci stabil.</td></tr>
-<tr><td>4</td><td>Mengganti kata sandi yang sempat tampil</td><td>Kata sandi <code>airflow</code> dan <code>website_user</code>.</td></tr>
-<tr><td>5</td><td>Penerbitan untuk umum dan HTTPS</td><td>Alamat <code>192.168.91.128</code> hanya bisa dijangkau dari komputer Anda, dan masih HTTP biasa. Untuk umum, tempatkan di server publik atau Cloudflare Tunnel, dan pasang HTTPS (Caddy/Nginx atau Cloudflare). <b>Jangan membuka admin lewat internet tanpa HTTPS</b>, karena kata sandi bisa disadap.</td></tr>
-<tr><td>5b</td><td>Ikon aplikasi ponsel</td><td><code>icon-192.png</code>, <code>icon-512.png</code>, dan <code>apple-touch-icon.png</code> masih berupa berkas di <code>assets</code>. Ganti per pelanggan. Hal lain terkait merek sudah lewat admin.</td></tr>
-<tr><td>5c</td><td>Tampilan admin di ponsel</td><td>Belum diuji menu demi menu di ponsel. Gunakan komputer untuk mengisi.</td></tr>
-<tr><td>6</td><td>Port yang tidak terpakai</td><td>Port 1521 dan 5500 (Oracle) masih terbuka di firewall server padahal Oracle belum terpasang.</td></tr>
-<tr><td>7</td><td>Oracle (opsional)</td><td>Langkah pemasangan Oracle XE 21c sudah dijelaskan. Untuk sementara website memakai PostgreSQL.</td></tr>
+<tr><th style="width:5%">No</th><th style="width:26%">Hal</th><th>Penjelasan</th></tr>
+<tr><td>1</td><td><b>Buat akun admin (paling dulu)</b></td><td>Akun admin di server <b>belum dibuat</b>, jadi <code>/admin</code> belum bisa dipakai. Buka <code>http://192.168.91.128:8000/admin</code> dan isi formulir <b>Buat akun admin</b> dengan kata sandi minimal 8 karakter yang Anda ketik sendiri. Lakukan sebelum alamat ini dibuka untuk umum. Untuk pemasangan pelanggan, isi <code>SETUP_KEY</code> di <code>.env</code>.</td></tr>
+<tr><td>2</td><td>Ganti data bawaan template</td><td>Alamat kantor ("Menara Arunika"), telepon kantor, klaim "Bersertifikat ISO", proyek, klien, testimoni, tim, dan berita masih isi bawaan. Ganti lewat admin, atau sembunyikan di menu <b>Warna dan tampilan</b>.</td></tr>
+<tr><td>3</td><td>Mematikan login SSH dengan kata sandi</td><td>Di server rujukan login kata sandi dan login root masih aktif. Panduan aman ada di Manual Instalasi bagian 9.1. Uji dulu login kunci dari jendela terminal kedua sebelum mematikannya, agar tidak terkunci.</td></tr>
+<tr><td>4</td><td>Mengganti kata sandi yang sempat tampil</td><td>Kata sandi <code>airflow</code> dan <code>website_user</code> pernah tampil di percakapan. Disarankan diganti. Saya tidak mengubahnya sendiri karena akan memutus Airflow dan website sampai berkas pengaturannya ikut diubah.</td></tr>
+<tr><td>5</td><td>Menutup port yang tidak terpakai</td><td>Port 1521 dan 5500 (Oracle) terbuka di firewall server rujukan padahal tidak ada program yang mendengarkan di sana (diperiksa). Perintah menutup: <code>firewall-cmd --permanent --remove-port=1521/tcp --remove-port=5500/tcp &amp;&amp; firewall-cmd --reload</code>. Saya tidak menjalankannya karena itu mengubah firewall server Anda tanpa persetujuan eksplisit.</td></tr>
+<tr><td>6</td><td>Penerbitan untuk umum dan HTTPS</td><td>Alamat <code>192.168.91.128</code> hanya bisa dijangkau dari komputer Anda, dan masih HTTP biasa. Untuk umum, pakai server publik dan pasang HTTPS (Manual Instalasi bagian 8). <b>Panduan HTTPS belum diuji di domain publik</b>, karena server rujukan ada di jaringan lokal.</td></tr>
+<tr><td>7</td><td>Membersihkan sisa pengujian di server</td><td>Beberapa wadah dan gambar Docker uji berhenti (tidak berjalan, tidak memakai port) namun masih tersimpan, karena penghapusan diblokir pemeriksa keamanan dan tidak saya paksa. Nama: wadah <code>t-api</code>, <code>t-api2</code>, <code>t-pg</code>, <code>pasang-pg</code>; gambar <code>test-api</code>, <code>pasanguji-website-api</code>; folder <code>/root/test-site</code>, <code>/root/uji-pasang</code>, <code>/root/uji.sh</code>, <code>/root/uji2.sh</code>, <code>/root/uji3.sh</code>, <code>/root/pasang.sh</code>. Hapus bila sudah tidak diperlukan.</td></tr>
+<tr><td>8</td><td>Tampilan admin di ponsel</td><td>Daftar item sudah diuji di lebar ponsel (isi tidak meluap). Menu lain belum diuji satu per satu di ponsel sungguhan. Gunakan komputer untuk mengisi banyak data.</td></tr>
+<tr><td>9</td><td>Label "claude" di daftar kontributor GitHub</td><td>Semua commit hanya atas nama Anda dan tidak memuat jejak Claude (diperiksa di seluruh riwayat). Bila halaman GitHub masih menampilkan nama itu, itu data lama di cache GitHub. Bila tetap muncul, hubungi GitHub Support atau buat ulang repositori.</td></tr>
+<tr><td>10</td><td>Oracle (opsional)</td><td>Website memakai PostgreSQL. Oracle belum terpasang.</td></tr>
 </table>
 
 <h2>9. Peta berkas penting</h2>
@@ -213,12 +216,13 @@ Pengunjung --> formulir kontak ---+        v
 <tr><td><code>api/main.py</code></td><td>Server: website, admin, login, penyimpanan isi, robots/sitemap/manifest/404, formulir kontak</td></tr>
 <tr><td><code>api/admin/</code></td><td>Tampilan halaman admin (<code>index.html</code>, <code>admin.js</code>, <code>admin.css</code>)</td></tr>
 <tr><td><code>api/create_admin.py</code></td><td>Menambah admin atau mengatur ulang kata sandi lewat terminal</td></tr>
-<tr><td><code>docs/Manual-Operasional.pdf</code></td><td>Manual cara memasang dan memakai admin (untuk pembeli)</td></tr>
+<tr><td><code>docs/Manual-Instalasi.pdf</code></td><td>Manual memasang di server pelanggan: prasyarat, database, pasang, HTTPS, keamanan, cadangan, serah terima</td></tr>
+<tr><td><code>docs/Manual-Operasional.pdf</code></td><td>Manual memakai halaman admin sehari-hari (untuk staf perusahaan)</td></tr>
 <tr><td><code>js/content.js</code></td><td>Menyusun data dari <code>variabel.js</code> (jarang perlu diubah)</td></tr>
 <tr><td><code>js/main.js</code></td><td>Mesin penampil halaman dan formulir (tidak perlu diubah)</td></tr>
 <tr><td><code>api/</code></td><td>Kode API formulir, Dockerfile, dan panduan pemasangan</td></tr>
 <tr><td><code>db/schema.sql</code></td><td>Struktur tabel database website</td></tr>
-<tr><td><code>keamanan/HARDENING.md</code></td><td>Langkah pengamanan Postgres dan SSH</td></tr>
+<tr><td><code>keamanan/HARDENING.md</code></td><td>Langkah pengamanan Postgres dan SSH di server rujukan (untuk pelanggan, lihat Manual Instalasi bagian 9)</td></tr>
 <tr><td><code>jalankan.bat</code></td><td>Menjalankan website di komputer (klik dua kali)</td></tr>
 <tr><td><code>README.md</code></td><td>Panduan lengkap pemakaian website</td></tr>
 </table>

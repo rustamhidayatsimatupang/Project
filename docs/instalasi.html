@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Manual Instalasi Website Profil Perusahaan</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1f2937; font-size: 10.5pt; line-height: 1.6; margin: 0; }
+  h1 { font-size: 25pt; color: #0b1f3a; margin: 0 0 6px; line-height: 1.2; }
+  h2 { font-size: 15.5pt; color: #0b1f3a; border-bottom: 2px solid #f5a524; padding-bottom: 4px; margin: 28px 0 10px; page-break-after: avoid; }
+  h3 { font-size: 12pt; color: #12305a; margin: 18px 0 6px; page-break-after: avoid; }
+  p { margin: 6px 0; }
+  .sub { color: #52607a; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; }
+  tr { page-break-inside: avoid; }
+  th { background: #0b1f3a; color: #fff; text-align: left; padding: 6px 8px; font-size: 9.8pt; }
+  td { border: 1px solid #dde4ef; padding: 5px 8px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafd; }
+  code { background: #eef2f8; padding: 1px 5px; border-radius: 3px; font-family: Consolas, monospace; font-size: 9.3pt; }
+  pre { background: #0b1f3a; color: #e8eefc; padding: 10px 12px; border-radius: 6px; font-family: Consolas, monospace; font-size: 9pt; line-height: 1.5; white-space: pre-wrap; page-break-inside: avoid; }
+  .box { border: 1px solid #f1dcae; background: #fff8e8; border-radius: 6px; padding: 8px 12px; margin: 10px 0; page-break-inside: avoid; }
+  .tip { border: 1px solid #b7e0c7; background: #eefaf2; border-radius: 6px; padding: 8px 12px; margin: 10px 0; page-break-inside: avoid; }
+  .warn { border: 1px solid #f1c0bb; background: #fef3f2; border-radius: 6px; padding: 8px 12px; margin: 10px 0; page-break-inside: avoid; }
+  .diagram { font-family: Consolas, monospace; font-size: 9.2pt; background: #f3f6fb; border: 1px solid #dde4ef; border-radius: 6px; padding: 10px 14px; white-space: pre; page-break-inside: avoid; }
+  ul, ol { margin: 6px 0 6px 22px; padding: 0; }
+  li { margin: 3px 0; }
+  .cover { padding: 70px 0 24px; }
+  .pill { display: inline-block; background: #f5a524; color: #1b1300; font-weight: 700; padding: 2px 10px; border-radius: 999px; font-size: 9.5pt; }
+  .pb { page-break-before: always; }
+  .toc td { border: 0; padding: 2px 8px; background: transparent !important; }
+  .ok { color: #067647; font-weight: 700; }
+  .no { color: #b42318; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <span class="pill">MANUAL INSTALASI</span>
+  <h1>Memasang Website Profil Perusahaan<br>di Server Pelanggan</h1>
+  <p class="sub">Panduan dari server kosong sampai website dan halaman admin siap dipakai. Untuk penjual atau penyedia template yang memasang website di server milik pelanggan, atau di server baru milik sendiri.</p>
+  <p class="sub">Versi 1.0 &nbsp;|&nbsp; Desember 2026 &nbsp;|&nbsp; Pasangan dari <i>Manual Operasional</i> (cara memakai halaman admin)</p>
+</div>
+
+<h2>Daftar isi</h2>
+<table class="toc">
+<tr><td>1.</td><td>Gambaran: apa yang dipasang</td></tr>
+<tr><td>2.</td><td>Prasyarat</td></tr>
+<tr><td>3.</td><td>Menyiapkan server</td></tr>
+<tr><td>4.</td><td>Membuat database</td></tr>
+<tr><td>5.</td><td>Mengambil kode dan mengisi pengaturan</td></tr>
+<tr><td>6.</td><td>Menjalankan server</td></tr>
+<tr><td>7.</td><td>Membuat akun admin pertama</td></tr>
+<tr><td>8.</td><td>Menyambungkan domain dan HTTPS</td></tr>
+<tr><td>9.</td><td>Mengamankan server</td></tr>
+<tr><td>10.</td><td>Pemeliharaan: cadangan, pembaruan, memulihkan</td></tr>
+<tr><td>11.</td><td>Memindahkan isi dari satu pemasangan ke lainnya</td></tr>
+<tr><td>12.</td><td>Mengatasi masalah pemasangan</td></tr>
+<tr><td>13.</td><td>Daftar periksa serah terima ke pelanggan</td></tr>
+</table>
+
+<h2 class="pb">1. Gambaran: apa yang dipasang</h2>
+<p>Satu pemasangan = <b>satu perusahaan</b>. Terdiri dari dua bagian yang saling berhubungan:</p>
+<div class="diagram">Pengunjung / Admin  --(HTTPS)-->  [ Pengaman: Caddy / Nginx / Cloudflare ]
+                                              |  (HTTP, hanya di dalam server)
+                                              v
+                                  [ Server website (Docker, port 8000) ]
+                                    - menyajikan website dan /admin
+                                    - menerima formulir kontak
+                                              |
+                                              v
+                                  [ Database PostgreSQL ]
+                                    - isi yang diubah admin
+                                    - pesan masuk, akun admin, catatan aktivitas</div>
+<ul>
+<li><b>Server website</b> adalah satu aplikasi Python (FastAPI) yang berjalan dalam wadah Docker. Ia menyajikan website, halaman admin, dan menerima pesan dari formulir.</li>
+<li><b>Database</b> menyimpan semua isi yang diubah lewat admin. Berkas website asli <b>tidak pernah diubah</b>.</li>
+<li><b>Pengaman (HTTPS)</b> dipasang di depan, agar kata sandi admin tidak bisa disadap. Wajib bila server terbuka ke internet.</li>
+</ul>
+<div class="box"><b>Satu perusahaan, satu pemasangan.</b> Jangan berbagi satu database atau satu server untuk beberapa pelanggan. Setiap pelanggan mendapat database, pengguna database, rahasia sesi, dan akun admin sendiri, sehingga data tidak bercampur dan masalah satu pelanggan tidak merembet.</div>
+
+<h2>2. Prasyarat</h2>
+<h3>2.1 Perangkat keras dan sistem operasi</h3>
+<table>
+<tr><th style="width:30%">Hal</th><th>Kebutuhan</th></tr>
+<tr><td>Server</td><td>Server Linux (fisik, VPS, atau mesin virtual). Minimum yang masuk akal: 1 CPU, 1 GB RAM, 10 GB disk. Website ini ringan, bagian yang paling memakan memori adalah database.</td></tr>
+<tr><td>Sistem operasi</td><td>Pemasangan di panduan ini <b>diuji pada Red Hat Enterprise Linux 8.10</b> dengan Docker 26 dan Docker Compose 2.27. Distribusi Linux lain yang menjalankan Docker (Ubuntu, Debian, dan sebagainya) seharusnya bekerja dengan cara yang sama, tetapi <b>belum diuji</b>. Perintah pemasangan Docker dan firewall di bawah berbeda antar distribusi.</td></tr>
+<tr><td>Jaringan</td><td>Alamat IP tetap atau alamat IP publik, dan akses internet dari server (untuk mengunduh paket dan gambar Docker saat pemasangan).</td></tr>
+<tr><td>Akses</td><td>Akses <code>root</code> atau pengguna dengan <code>sudo</code> lewat SSH.</td></tr>
+</table>
+<h3>2.2 Perangkat lunak di server</h3>
+<table>
+<tr><th style="width:30%">Perangkat</th><th>Keterangan</th></tr>
+<tr><td>Docker Engine</td><td>Menjalankan server website dalam wadah terisolasi. Versi 20 ke atas.</td></tr>
+<tr><td>Docker Compose (plugin)</td><td>Perintah <code>docker compose</code> (dengan spasi). Versi 2 ke atas.</td></tr>
+<tr><td>Git</td><td>Mengambil dan memperbarui kode.</td></tr>
+<tr><td>PostgreSQL</td><td>Versi 13 ke atas. Boleh berupa wadah Docker, atau sudah terpasang di server atau layanan terkelola (managed).</td></tr>
+<tr><td>curl dan openssl</td><td>Untuk pengujian dan membuat kata sandi acak (biasanya sudah ada).</td></tr>
+</table>
+<p>Anda <b>tidak</b> perlu memasang Python, Node.js, atau pustaka apa pun secara terpisah di server. Semuanya sudah ada di dalam wadah Docker.</p>
+<h3>2.3 Yang perlu disiapkan dari pelanggan</h3>
+<ul>
+<li>Nama domain (mis. <code>www.perusahaanpelanggan.com</code>) dan akses untuk mengatur DNS-nya.</li>
+<li>Logo (SVG atau PNG persegi), ikon tab, dan gambar pratinjau tautan 1200 x 630 piksel. Semua bisa diunggah belakangan lewat admin.</li>
+<li>Data perusahaan: nama, alamat, telepon, email, WhatsApp, layanan, tim, berita, lowongan.</li>
+<li>Siapa yang akan menjadi admin dan alamat emailnya.</li>
+</ul>
+
+<h2>3. Menyiapkan server</h2>
+<p>Semua perintah dijalankan di server lewat SSH sebagai <code>root</code> (tambahkan <code>sudo</code> bila memakai pengguna biasa).</p>
+<h3>3.1 Memasang Docker, Compose, dan Git</h3>
+<p>Cek dulu apakah sudah ada:</p>
+<pre>docker --version
+docker compose version
+git --version</pre>
+<p>Bila belum ada, pasang mengikuti panduan resmi untuk distribusi Anda di <code>docs.docker.com/engine/install</code>. Setelah terpasang, aktifkan agar hidup otomatis setiap server dinyalakan:</p>
+<pre>systemctl enable --now docker</pre>
+<div class="tip"><b>Hidup otomatis.</b> Server website memakai aturan <code>restart: unless-stopped</code>. Selama layanan Docker aktif saat boot, server website ikut hidup sendiri setelah server dinyalakan ulang atau mati listrik.</div>
+<h3>3.2 Membuka port</h3>
+<p>Tentukan jalurnya sebelum memasang:</p>
+<table>
+<tr><th style="width:26%">Pola</th><th>Port yang dibuka ke luar</th></tr>
+<tr><td><b>A. Dengan HTTPS (disarankan)</b></td><td>Buka <b>80 dan 443</b> (untuk pengaman HTTPS) dan 22 (SSH). Server website di port 8000 <b>tidak</b> dibuka ke luar, hanya dilayani lewat pengaman di server yang sama.</td></tr>
+<tr><td><b>B. Jaringan internal saja</b></td><td>Buka <b>8000</b> hanya untuk jaringan kantor pelanggan. Tanpa HTTPS. Pakai hanya bila server tidak terbuka ke internet.</td></tr>
+</table>
+<p>Contoh di RHEL/CentOS (firewalld), pola A:</p>
+<pre>firewall-cmd --permanent --add-service=http
+firewall-cmd --permanent --add-service=https
+firewall-cmd --reload
+firewall-cmd --list-all</pre>
+<div class="warn"><b>Jangan membuka port database (5432) ke jaringan.</b> Database harus hanya bisa dijangkau dari server itu sendiri (<code>127.0.0.1</code>). Admin database yang butuh akses dari komputernya memakai terowongan SSH (lihat bagian 9).</div>
+
+<h2>4. Membuat database</h2>
+<p>Tiap pelanggan memerlukan <b>satu database dan satu pengguna database sendiri</b>. Pilih salah satu cara di bawah.</p>
+<h3>4.1 Cara A: PostgreSQL dalam wadah Docker (paling mudah)</h3>
+<p>Buat folder kerja dan berkas pengaturannya. Ganti <code>pelanggan1</code> dengan nama singkat pelanggan (huruf kecil tanpa spasi).</p>
+<pre>mkdir -p /opt/pelanggan1 &amp;&amp; cd /opt/pelanggan1
+# kata sandi acak untuk database (simpan hasilnya, dipakai di langkah 5)
+openssl rand -hex 16</pre>
+<p>Jalankan PostgreSQL yang <b>hanya mendengarkan di localhost</b> dan datanya disimpan di volume agar tidak hilang:</p>
+<pre>docker run -d --name pelanggan1-db --restart unless-stopped \
+  -p 127.0.0.1:5432:5432 \
+  -e POSTGRES_PASSWORD=GANTI_SANDI_ADMIN_POSTGRES \
+  -v pelanggan1-data:/var/lib/postgresql/data \
+  postgres:13</pre>
+<div class="warn"><b>Penting:</b> bagian <code>-p 127.0.0.1:5432:5432</code> membuat database hanya terbuka di dalam server. Bila ditulis <code>-p 5432:5432</code>, database ikut terbuka ke seluruh jaringan. Kesalahan ini umum dan berbahaya.</div>
+<p>Tunggu beberapa detik sampai siap, lalu buat pengguna dan database:</p>
+<pre>docker exec pelanggan1-db pg_isready -U postgres
+docker exec pelanggan1-db psql -U postgres \
+  -c "CREATE USER pelanggan1 PASSWORD 'SANDI_ACAK_DARI_ATAS'" \
+  -c "CREATE DATABASE pelanggan1 OWNER pelanggan1"</pre>
+<h3>4.2 Cara B: PostgreSQL yang sudah ada</h3>
+<p>Bila server atau layanan database sudah tersedia, cukup buat pengguna dan database baru khusus pelanggan ini dengan perintah <code>CREATE USER</code> dan <code>CREATE DATABASE</code> yang sama. Jangan memakai akun administrator database untuk website.</p>
+<h3>4.3 Membuat tabel</h3>
+<p>Tabel dibuat dari berkas <code>db/schema.sql</code> di kode (diambil di langkah 5). Setelah kode diambil, jalankan sebagai pengguna pelanggan, bukan sebagai administrator:</p>
+<pre>cd /opt/pelanggan1/Project
+docker exec -i pelanggan1-db env PGPASSWORD=SANDI_ACAK_DARI_ATAS \
+  psql -h 127.0.0.1 -U pelanggan1 -d pelanggan1 &lt; db/schema.sql</pre>
+<p>Perintah ini aman dijalankan ulang: tabel yang sudah ada tidak diubah. Hasil akhirnya empat tabel: <code>contact_messages</code>, <code>site_settings</code>, <code>admin_users</code>, dan <code>admin_audit</code>.</p>
+
+<h2>5. Mengambil kode dan mengisi pengaturan</h2>
+<h3>5.1 Mengambil kode</h3>
+<pre>cd /opt/pelanggan1
+git clone https://github.com/rustamhidayatsimatupang/Project.git
+cd Project</pre>
+<div class="box"><b>Repositori publik.</b> Kode di GitHub bersifat publik dan <b>tidak memuat kata sandi atau rahasia apa pun</b>. Rahasia hanya ada di berkas <code>.env</code> yang dibuat di server, dan berkas itu dikecualikan dari Git.</div>
+<h3>5.2 Membuat berkas pengaturan <code>.env</code></h3>
+<pre>cd api
+cp .env.example .env
+chmod 600 .env
+nano .env</pre>
+<p>Isi setiap baris seperti berikut. <b>Tidak ada nilai bawaan yang aman</b>, semua harus diganti:</p>
+<table>
+<tr><th style="width:26%">Isian</th><th>Isi dengan</th></tr>
+<tr><td><code>DATABASE_URL</code></td><td><code>postgresql://pelanggan1:SANDI_ACAK_DARI_ATAS@127.0.0.1:5432/pelanggan1</code><br>(Pengguna, kata sandi, dan nama database dari langkah 4.)</td></tr>
+<tr><td><code>ALLOWED_ORIGINS</code></td><td>Alamat website pelanggan, mis. <code>https://www.perusahaanpelanggan.com</code>. Beberapa alamat dipisah koma. Dipakai agar formulir hanya diterima dari website itu.</td></tr>
+<tr><td><code>SESSION_SECRET</code></td><td>Teks acak panjang. Buat dengan <code>openssl rand -hex 32</code>. Bila diubah, semua admin harus masuk ulang.</td></tr>
+<tr><td><code>SETUP_KEY</code></td><td><b>Sangat dianjurkan.</b> Kode rahasia yang diminta saat membuat akun admin pertama (langkah 7), agar orang asing tidak bisa mendahului Anda. Buat dengan <code>openssl rand -hex 8</code>.</td></tr>
+<tr><td><code>TRUST_PROXY</code></td><td>Isi <code>1</code> bila server dipasang di belakang Caddy/Nginx/Cloudflare (pola A). Kosongkan bila tidak (pola B).</td></tr>
+<tr><td><code>RATE_LIMIT_PER_MIN</code>, <code>SESSION_HOURS</code></td><td>Boleh dibiarkan. Batas 5 kiriman formulir per menit per alamat IP, sesi admin 8 jam.</td></tr>
+</table>
+<div class="warn"><b>Jangan salin kata sandi ke dokumen, chat, atau email.</b> Simpan di pengelola kata sandi. Berkas <code>.env</code> harus berizin <code>600</code> dan tidak boleh ikut ke Git atau cadangan yang dibagikan.</div>
+<h3>5.3 Folder unggahan gambar</h3>
+<p>Server berjalan sebagai pengguna biasa (nomor 10001), bukan root. Satu-satunya folder yang boleh ditulis adalah folder gambar:</p>
+<pre>mkdir -p /opt/pelanggan1/Project/assets/img
+chown 10001:10001 /opt/pelanggan1/Project/assets/img</pre>
+
+<h2>6. Menjalankan server</h2>
+<pre>cd /opt/pelanggan1/Project/api
+docker compose up -d --build</pre>
+<p>Langkah pertama memakan beberapa menit karena mengunduh dan membangun gambar Docker. Setelah selesai, cek:</p>
+<pre>docker compose ps
+curl http://127.0.0.1:8000/api/health</pre>
+<p>Jawaban yang benar: <code>{"success":true}</code>. Bila gagal, lihat bagian 12.</p>
+<h3>6.1 Apa yang dikunci oleh Docker</h3>
+<p>Berkas <code>docker-compose.yml</code> sudah mengatur pengamanan berikut. Anda tidak perlu mengubahnya:</p>
+<ul>
+<li>Berjalan sebagai pengguna biasa (10001), bukan root.</li>
+<li>Seluruh folder website dipasang <b>hanya-baca</b>. Server tidak bisa mengubah kode website.</li>
+<li>Sistem berkas wadah hanya-baca, semua hak istimewa Linux dilepas, dan peningkatan hak ditolak.</li>
+<li>Hidup kembali otomatis setelah server dinyalakan ulang.</li>
+</ul>
+<div class="box"><b>Satu pemasangan per pelanggan di server yang sama?</b> Bila beberapa pelanggan berbagi satu server, tiap pemasangan butuh <b>port dan nama proyek Compose yang berbeda</b>. Server memakai port 8000, jadi ubah port di <code>api/Dockerfile</code> (bagian <code>--port</code>) dan beri nama berbeda di baris pertama <code>docker-compose.yml</code> (<code>name: pelanggan2</code>). Pemasangan terpisah dengan port yang berbeda sudah diuji berjalan berdampingan dengan pemasangan lain di server rujukan.</div>
+
+<h2>7. Membuat akun admin pertama</h2>
+<ol>
+<li>Buka <code>http://ALAMAT_SERVER:8000/admin</code> di browser (atau alamat domain bila HTTPS sudah terpasang).</li>
+<li>Karena belum ada akun, yang tampil adalah formulir <b>Buat akun admin</b>. Bila <code>SETUP_KEY</code> diisi, ada kolom tambahan <b>Kode pemasangan</b>. Isi dengan nilainya dari <code>.env</code>.</li>
+<li>Isi nama pengguna, kata sandi (minimal 8 karakter), dan ulangi kata sandi. Tekan <b>Buat akun dan masuk</b>.</li>
+</ol>
+<div class="warn"><b>Lakukan ini segera, sebelum alamat dibuka untuk umum.</b> Selama belum ada akun, siapa pun yang membuka <code>/admin</code> bisa membuat akun pertama (kecuali Anda memakai <code>SETUP_KEY</code>). Setelah satu akun ada, formulir ini ditutup selamanya. Kata sandi diketik sendiri di browser, tidak perlu lewat terminal.</div>
+<p>Pengujian pemasangan dari nol: tanpa kode atau dengan kode salah, pembuatan akun ditolak (kode 403). Dengan kode benar, akun terbentuk dan langsung masuk.</p>
+<p>Alternatif lewat terminal, bila pelanggan tidak punya akses browser ke server:</p>
+<pre>cd /opt/pelanggan1/Project/api
+docker compose exec website-api python create_admin.py NAMA_PENGGUNA</pre>
+<p>Setelah masuk, tambahkan admin lain di menu <b>Akun → Kelola admin</b>. Semua cara memakai admin ada di <i>Manual Operasional</i>.</p>
+
+<h2>8. Menyambungkan domain dan HTTPS</h2>
+<div class="warn"><b>Wajib bila server terbuka ke internet.</b> Server website sendiri hanya melayani HTTP. Tanpa HTTPS, kata sandi admin yang dikirim saat masuk bisa dibaca orang lain di jaringan yang sama atau di sepanjang jalur. Jangan membuka admin lewat internet tanpa HTTPS.</div>
+<h3>8.1 Arahkan domain</h3>
+<p>Di pengelola DNS pelanggan, buat catatan <b>A</b> dari domain (mis. <code>www</code>) ke alamat IP publik server. Tunggu beberapa menit sampai terlihat (<code>nslookup www.perusahaanpelanggan.com</code>).</p>
+<h3>8.2 Pasang pengaman HTTPS</h3>
+<p>Dua pilihan umum. Keduanya meneruskan lalu lintas ke <code>127.0.0.1:8000</code>.</p>
+<p><b>Pilihan 1: Caddy</b> (paling sederhana, sertifikat Let's Encrypt diurus otomatis). Pasang Caddy mengikuti panduan di <code>caddyserver.com/docs/install</code>, lalu isi berkas <code>/etc/caddy/Caddyfile</code>:</p>
+<pre>www.perusahaanpelanggan.com {
+    reverse_proxy 127.0.0.1:8000
+}</pre>
+<pre>systemctl enable --now caddy
+systemctl reload caddy</pre>
+<p><b>Pilihan 2: Cloudflare.</b> Arahkan domain ke Cloudflare, aktifkan proksi dan mode SSL <i>Full</i>. Cloudflare yang memegang sertifikat. Server asal tetap bisa HTTP bila hanya menerima lalu lintas dari Cloudflare.</p>
+<div class="box"><b>Catatan kejujuran:</b> bagian HTTPS di atas adalah panduan umum. <b>Belum diuji di server rujukan</b>, karena server itu berada di jaringan lokal tanpa domain publik. Yang sudah diuji: server memberi tanda <code>Secure</code> pada cookie dan menambahkan header HSTS <b>otomatis</b> bila permintaan datang lewat HTTPS (header <code>X-Forwarded-Proto: https</code> dari Caddy/Nginx/Cloudflare), dan tidak menambahkannya pada HTTP biasa. Uji hasil akhirnya di domain pelanggan (langkah 8.3).</div>
+<h3>8.3 Uji akhir</h3>
+<ul>
+<li>Buka <code>https://domain/</code>: gembok terlihat dan website tampil.</li>
+<li>Buka <code>https://domain/admin</code>, masuk, lalu cek bahwa cookie bertanda <b>Secure</b> (alat pengembang browser → Application → Cookies).</li>
+<li>Pastikan <code>TRUST_PROXY=1</code> sudah diisi di <code>.env</code> lalu jalankan <code>docker compose up -d</code> agar pembatas percobaan login membaca alamat IP pengunjung yang asli.</li>
+<li>Ubah isian <b>Alamat website</b> di admin menjadi alamat HTTPS final (menu Identitas), agar Google dan pratinjau tautan benar.</li>
+<li>Bila formulir kontak mengirim ke alamat lain, sesuaikan <code>formEndpoint</code> (lihat <i>Manual Operasional</i>).</li>
+</ul>
+
+<h2>9. Mengamankan server</h2>
+<p>Daftar ini sebagian sudah dilakukan otomatis oleh pemasangan, sebagian harus Anda kerjakan.</p>
+<table>
+<tr><th style="width:5%">&nbsp;</th><th style="width:34%">Hal</th><th>Keterangan</th></tr>
+<tr><td class="ok">Otomatis</td><td>Server bukan root, folder website hanya-baca</td><td>Diatur oleh <code>docker-compose.yml</code>. Hanya <code>assets/img</code> yang bisa ditulis.</td></tr>
+<tr><td class="ok">Otomatis</td><td>Kata sandi admin di-hash (scrypt)</td><td>Tidak bisa dibaca kembali, termasuk oleh Anda. Lupa kata sandi = diatur ulang (bagian 6 Manual Operasional).</td></tr>
+<tr><td class="ok">Otomatis</td><td>Cookie sesi <code>HttpOnly</code> dan <code>SameSite=strict</code>, <code>Secure</code> bila HTTPS</td><td>Sesi habis dalam 8 jam. Akun yang dihapus langsung kehilangan sesinya.</td></tr>
+<tr><td class="ok">Otomatis</td><td>Pembatasan percobaan login (8 per 5 menit per IP) dan formulir (5 per menit)</td><td>Isi <code>TRUST_PROXY=1</code> bila di belakang pengaman agar IP yang dihitung adalah IP pengunjung.</td></tr>
+<tr><td class="ok">Otomatis</td><td>Folder internal tidak bisa diunduh</td><td><code>api</code>, <code>db</code>, <code>docs</code>, <code>.env</code>, <code>.py</code>, <code>.sql</code> menjawab 404 (diuji).</td></tr>
+<tr><td class="no">Anda</td><td>Database hanya di <code>127.0.0.1</code></td><td>Cek: <code>ss -tlnp | grep 5432</code> harus menampilkan <code>127.0.0.1:5432</code>, bukan <code>0.0.0.0</code>.</td></tr>
+<tr><td class="no">Anda</td><td>Firewall hanya membuka yang perlu</td><td>Pola A: 22, 80, 443. Cek dengan <code>firewall-cmd --list-all</code>. Tutup port yang tidak dipakai.</td></tr>
+<tr><td class="no">Anda</td><td>SSH dengan kunci, bukan kata sandi</td><td>Lihat 9.1.</td></tr>
+<tr><td class="no">Anda</td><td>Berkas <code>.env</code> berizin 600</td><td><code>ls -l api/.env</code> harus <code>-rw-------</code>.</td></tr>
+<tr><td class="no">Anda</td><td>Pembaruan keamanan sistem operasi</td><td>Jalankan pembaruan paket secara berkala (mis. <code>dnf update</code> di RHEL).</td></tr>
+<tr><td class="no">Anda</td><td>HTTPS</td><td>Lihat bagian 8.</td></tr>
+</table>
+<h3>9.1 Login SSH dengan kunci</h3>
+<p>Buat kunci di komputer Anda, pasang di server, <b>uji bahwa masuk dengan kunci berhasil</b>, baru matikan kata sandi:</p>
+<pre># di komputer Anda
+ssh-keygen -t ed25519
+ssh-copy-id root@ALAMAT_SERVER
+ssh root@ALAMAT_SERVER        # harus masuk tanpa kata sandi</pre>
+<p>Setelah berhasil, di server ubah <code>/etc/ssh/sshd_config</code>:</p>
+<pre>PasswordAuthentication no
+PermitRootLogin prohibit-password</pre>
+<pre>systemctl reload sshd</pre>
+<div class="warn"><b>Jangan menutup sesi SSH yang sedang terbuka sebelum menguji sesi baru.</b> Bila kunci ternyata tidak bekerja dan kata sandi sudah dimatikan, Anda terkunci dari server. Uji dari jendela terminal kedua.</div>
+<h3>9.2 Mengakses database dari komputer Anda</h3>
+<p>Database tertutup dari jaringan, jadi alat seperti DBeaver memakai <b>terowongan SSH</b>: di pengaturan koneksi, tab SSH diisi alamat server dan pengguna SSH, lalu alamat database diisi <code>127.0.0.1</code> port 5432. Dengan begitu port database tidak perlu dibuka.</p>
+
+<h2>10. Pemeliharaan: cadangan, pembaruan, memulihkan</h2>
+<h3>10.1 Cadangan</h3>
+<table>
+<tr><th style="width:28%">Yang dicadangkan</th><th>Cara</th></tr>
+<tr><td>Isi yang diubah admin (paling sering)</td><td>Admin → <b>Akun → Unduh cadangan</b>. Satu berkas kecil, tanpa kata sandi. Cepat dan bisa dilakukan staf pelanggan sendiri.</td></tr>
+<tr><td>Seluruh database (isi, pesan masuk, akun admin)</td><td><pre style="margin:4px 0">docker exec pelanggan1-db pg_dump -U postgres pelanggan1 &gt; cadangan-$(date +%F).sql</pre></td></tr>
+<tr><td>Foto dan berkas yang diunggah</td><td><pre style="margin:4px 0">tar czf gambar-$(date +%F).tgz /opt/pelanggan1/Project/assets/img</pre></td></tr>
+<tr><td>Berkas <code>.env</code></td><td>Salin ke pengelola kata sandi atau tempat aman. Tanpa berkas ini Anda tidak bisa menjalankan ulang server dengan pengaturan yang sama.</td></tr>
+</table>
+<div class="warn">Simpan cadangan di tempat <b>berbeda dari server</b>. Cadangan yang sama-sama ada di server ikut hilang bila server rusak. Jadwalkan pencadangan database setidaknya mingguan (mis. dengan <code>cron</code>).</div>
+<h3>10.2 Memperbarui versi template</h3>
+<pre>cd /opt/pelanggan1/Project
+git pull
+cd api &amp;&amp; docker compose up -d --build</pre>
+<p>Isi yang diubah admin tersimpan di database dan <b>tidak tertimpa</b> oleh pembaruan. Bila ada tabel baru, jalankan ulang <code>db/schema.sql</code> (langkah 4.3, aman dijalankan ulang). Setelah pembaruan, cek <code>/api/health</code> dan buka admin.</p>
+<h3>10.3 Memulihkan</h3>
+<pre>docker exec -i pelanggan1-db psql -U postgres pelanggan1 &lt; cadangan-TANGGAL.sql
+tar xzf gambar-TANGGAL.tgz -C /</pre>
+<div class="warn"><b>Jangan pernah menjalankan <code>docker compose down -v</code></b> pada database yang berjalan di Docker. Opsi <code>-v</code> menghapus volume, yaitu seluruh data database. Gunakan <code>docker compose down</code> tanpa <code>-v</code>, atau <code>docker compose restart</code>.</div>
+<h3>10.4 Memantau</h3>
+<pre>docker compose ps                 # status
+docker compose logs --tail 50     # catatan kesalahan terakhir
+curl http://127.0.0.1:8000/api/health</pre>
+
+<h2>11. Memindahkan isi dari satu pemasangan ke lainnya</h2>
+<p>Pola kerja yang efisien untuk penjual: <b>siapkan website pelanggan lebih dulu di tempat Anda sendiri, lalu pindahkan ke server pelanggan.</b></p>
+<ol>
+<li>Di pemasangan Anda, isi semua menu admin dengan data pelanggan. Unggah logo dan foto.</li>
+<li>Admin → <b>Akun → Unduh cadangan</b> menghasilkan <code>pengaturan-website.json</code>.</li>
+<li>Salin folder <code>assets/img</code> (foto yang diunggah) ke server pelanggan pada folder yang sama: <pre style="margin:4px 0">scp -r assets/img/* root@SERVER_PELANGGAN:/opt/pelanggan1/Project/assets/img/
+ssh root@SERVER_PELANGGAN chown -R 10001:10001 /opt/pelanggan1/Project/assets/img</pre></li>
+<li>Di server pelanggan: pasang (bagian 4 sampai 7), masuk ke admin, lalu <b>Akun → Pulihkan dari berkas…</b> dan pilih <code>pengaturan-website.json</code>.</li>
+<li>Periksa website, lalu ubah <b>Alamat website</b> di menu Identitas ke domain pelanggan.</li>
+</ol>
+<div class="box"><b>Yang ikut dan tidak ikut.</b> Cadangan dari admin berisi isi website saja. <b>Tidak ikut:</b> pesan masuk, akun admin, dan berkas gambar (harus disalin sendiri seperti langkah 3). Memulihkan menggantikan <b>seluruh</b> isi di pemasangan tujuan.</div>
+
+<h2>12. Mengatasi masalah pemasangan</h2>
+<table>
+<tr><th style="width:34%">Gejala</th><th>Penyebab dan cara mengatasi</th></tr>
+<tr><td><code>docker compose up</code> gagal saat membangun, tidak bisa mengunduh paket</td><td>Server tidak bisa menjangkau internet atau DNS bermasalah. Cek <code>curl -I https://pypi.org</code>. Pemasangan rujukan memakai jaringan host saat membangun (<code>network: host</code> di <code>docker-compose.yml</code>) untuk mengatasi DNS bridge Docker yang bermasalah.</td></tr>
+<tr><td><code>/api/health</code> tidak menjawab</td><td>Lihat <code>docker compose logs --tail 50</code>. Penyebab umum: <code>DATABASE_URL</code> salah, database belum jalan, atau port 8000 sudah dipakai program lain (<code>ss -tlnp | grep 8000</code>).</td></tr>
+<tr><td>Log menyebut <code>password authentication failed</code></td><td>Kata sandi atau nama pengguna di <code>DATABASE_URL</code> tidak sama dengan yang dibuat di langkah 4. Perbaiki <code>.env</code>, lalu <code>docker compose up -d</code>.</td></tr>
+<tr><td><code>/api/health</code> menjawab <code>{"success":true}</code> tetapi admin kosong atau error</td><td>Tabel belum dibuat. Jalankan <code>db/schema.sql</code> (langkah 4.3).</td></tr>
+<tr><td>Unggah gambar gagal, "Permission denied"</td><td>Folder <code>assets/img</code> belum dimiliki pengguna 10001: <code>chown 10001:10001 assets/img</code>.</td></tr>
+<tr><td>Sistem berkas menolak atau "Permission denied" saat wadah membaca folder website di server dengan SELinux</td><td>Pada server rujukan (RHEL 8, SELinux enforcing) pemasangan berjalan tanpa penyesuaian. Bila di server lain muncul penolakan akibat SELinux, tambahkan <code>:z</code> pada volume di <code>docker-compose.yml</code> (mis. <code>..:/site:ro,z</code>). Ini belum diuji, jadi periksa hasilnya.</td></tr>
+<tr><td>Formulir "Buat akun admin" tidak muncul, yang tampil formulir masuk</td><td>Akun sudah pernah dibuat. Masuk dengan akun itu, atau atur ulang dengan <code>create_admin.py</code>.</td></tr>
+<tr><td>Formulir kontak di website gagal mengirim</td><td>Cek <code>ALLOWED_ORIGINS</code> memuat alamat website persis (termasuk <code>https://</code>) dan alamat <code>formEndpoint</code> benar.</td></tr>
+<tr><td>Login admin terkunci</td><td>Terlalu banyak percobaan salah. Tunggu 5 menit. Di belakang pengaman tanpa <code>TRUST_PROXY=1</code>, semua pengunjung terlihat berasal dari satu IP sehingga cepat terkunci. Isi <code>TRUST_PROXY=1</code>.</td></tr>
+<tr><td>Sesi habis terus setelah server dimulai ulang</td><td><code>SESSION_SECRET</code> kosong sehingga berganti tiap mulai. Isi di <code>.env</code> dengan teks acak yang tetap.</td></tr>
+</table>
+
+<h2>13. Daftar periksa serah terima ke pelanggan</h2>
+<table>
+<tr><th style="width:6%">&#9744;</th><th>Item</th></tr>
+<tr><td>&#9744;</td><td>Server hidup, <code>/api/health</code> menjawab <code>{"success":true}</code>, dan wadah hidup lagi setelah server dinyalakan ulang (coba <code>reboot</code>).</td></tr>
+<tr><td>&#9744;</td><td>Domain mengarah ke server dan HTTPS aktif (gembok terlihat). Cookie admin bertanda <b>Secure</b>.</td></tr>
+<tr><td>&#9744;</td><td>Akun admin pelanggan dibuat dengan kata sandi yang mereka pilih sendiri. <code>SETUP_KEY</code> sudah tidak diperlukan (boleh dikosongkan di <code>.env</code> setelah akun dibuat).</td></tr>
+<tr><td>&#9744;</td><td>Database hanya di <code>127.0.0.1</code>, firewall hanya membuka port yang perlu, SSH memakai kunci.</td></tr>
+<tr><td>&#9744;</td><td>Semua data bawaan template sudah diganti atau disembunyikan (alamat kantor, klaim sertifikasi, proyek, klien, tim, berita).</td></tr>
+<tr><td>&#9744;</td><td>Logo, ikon tab, ikon aplikasi, dan gambar pratinjau sudah diganti. Alamat website di menu Identitas sudah alamat final.</td></tr>
+<tr><td>&#9744;</td><td>Kirim satu pesan lewat formulir, lalu pastikan masuk ke menu Pesan masuk.</td></tr>
+<tr><td>&#9744;</td><td>Cadangan pertama sudah dibuat dan disimpan di luar server (isi dari admin, dump database, folder gambar, dan <code>.env</code>).</td></tr>
+<tr><td>&#9744;</td><td>Pelanggan sudah menerima <i>Manual Operasional</i> dan dilatih mengisi satu item (mis. menambah lowongan).</td></tr>
+<tr><td>&#9744;</td><td>Pilihan <b>Boleh muncul di Google</b> dinyalakan, sesudah website siap dipublikasikan.</td></tr>
+</table>
+
+<p class="sub" style="margin-top:20px">Dokumen ini tidak memuat kata sandi apa pun. Semua kata sandi dan rahasia disimpan di berkas <code>.env</code> dan database di server pelanggan, yang tidak ikut ke GitHub.</p>
+
+</body>
+</html>

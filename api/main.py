@@ -299,6 +299,37 @@ class Setting(BaseModel):
     values: dict
 
 
+# Isian yang dipakai website sebagai alamat (href/src). esc() di website hanya meloloskan tanda kutip, bukan skema,
+# jadi "javascript:..." atau "data:..." harus ditolak di sini, sebelum tersimpan.
+URL_KEYS_WEB = {"website", "linkedin", "instagram", "facebook", "youtube", "x", "tiktok", "formEndpoint"}
+URL_KEYS_FILE = {"logoFile", "faviconFile", "appIconFile", "ogImage", "heroImage", "brochureUrl"}
+URL_KEYS_MAP = {"mapEmbedUrl"}
+FILE_PATH = re.compile(r"^(?:/)?[A-Za-z0-9_./%-]+$")
+GOOGLE_HOSTS = ("www.google.com", "maps.google.com", "google.com")
+
+
+def value_problem(key: str, value) -> str | None:
+    """Pesan kesalahan bila nilai tidak aman untuk kunci ini, atau None."""
+    if not isinstance(value, str) or value == "":
+        return None
+    v = value.strip()
+    if key in URL_KEYS_WEB:
+        if key == "formEndpoint" and v.startswith("/") and not v.startswith("//") and FILE_PATH.match(v):
+            return None
+        if not re.match(r"^https?://[^\s<>\"']+$", v, re.I):
+            return "Alamat harus diawali http:// atau https:// (atau / untuk tujuan formulir di server ini)."
+    elif key in URL_KEYS_FILE:
+        if re.match(r"^https?://[^\s<>\"']+$", v, re.I):
+            return None
+        if not FILE_PATH.match(v) or ".." in v or v.startswith("//"):
+            return "Alamat berkas tidak valid. Pakai hasil unggahan (assets/img/...) atau alamat https://."
+    elif key in URL_KEYS_MAP:
+        m = re.match(r"^https://([^/\s]+)/[^\s<>\"']*$", v, re.I)
+        if not m or m.group(1).lower() not in GOOGLE_HOSTS:
+            return "Alamat sematan peta harus berupa alamat https:// dari Google Maps."
+    return None
+
+
 @app.post("/api/admin/settings")
 def admin_save(body: Setting, request: Request):
     user = current_admin(request)
@@ -308,6 +339,10 @@ def admin_save(body: Setting, request: Request):
         problem = color_problem(merged.get("colorPrimary", known.get("colorPrimary")), merged.get("colorAccent", known.get("colorAccent")))
         if problem:
             return JSONResponse({"success": False, "message": problem}, status_code=400)
+    for key, value in body.values.items():
+        problem = value_problem(key, value)
+        if problem:
+            return JSONResponse({"success": False, "message": f"{key}: {problem}"}, status_code=400)
     saved, ignored = 0, []
     with db() as conn, conn.cursor() as cur:
         for key, value in body.values.items():
@@ -594,7 +629,14 @@ def robots_txt():
 @app.get("/sitemap.xml")
 def sitemap_xml():
     import html as _html
-    u = _html.escape(_site_url(_site_values()))
+    v = _site_values()
+    u = _html.escape(_site_url(v))
+    freq = str(v.get("sitemapChangefreq", "monthly"))
+    freq = freq if freq in ("always", "hourly", "daily", "weekly", "monthly", "yearly", "never") else "monthly"
+    try:
+        prio = f"{min(1.0, max(0.0, float(v.get('sitemapPriority', '1.0')))):.1f}"
+    except (TypeError, ValueError):
+        prio = "1.0"
     xml = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
@@ -602,7 +644,7 @@ def sitemap_xml():
         f'    <xhtml:link rel="alternate" hreflang="id" href="{u}?lang=id"/>\n'
         f'    <xhtml:link rel="alternate" hreflang="en" href="{u}?lang=en"/>\n'
         f'    <xhtml:link rel="alternate" hreflang="x-default" href="{u}"/>\n'
-        "    <changefreq>monthly</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>\n"
+        f"    <changefreq>{freq}</changefreq>\n    <priority>{prio}</priority>\n  </url>\n</urlset>\n"
     )
     return Response(xml, media_type="application/xml; charset=utf-8", headers={"Cache-Control": "no-cache"})
 
@@ -721,6 +763,10 @@ async def admin_import(request: Request):
     known = default_keys()
     clean = {k: v for k, v in values.items()
              if k in known and type(v) in (str, int, float, bool) and not (isinstance(v, str) and len(v) > 8000)}
+    for key, value in clean.items():
+        problem = value_problem(key, value)
+        if problem:
+            return JSONResponse({"success": False, "message": f"{key}: {problem}"}, status_code=400)
     if "colorPrimary" in clean or "colorAccent" in clean:
         problem = color_problem(clean.get("colorPrimary", known.get("colorPrimary")), clean.get("colorAccent", known.get("colorAccent")))
         if problem:

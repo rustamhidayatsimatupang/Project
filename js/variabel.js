@@ -141,7 +141,7 @@ window.VARIABEL = {
   defaultLang: "id",                       // bahasa awal: "id" atau "en"
   sampleNotice: false,                     // true = tampilkan pita "konten contoh". Ubah ke false setelah data asli terpasang
   brochureUrl: "",                         // contoh: "assets/company-profile.pdf". Kosong = tombol unduh disembunyikan
-  formEndpoint: "http://192.168.91.128:8000/api/contact",                        // alamat layanan formulir (Web3Forms/Formspree). Kosong = pesan dikirim lewat aplikasi email pengunjung
+  formEndpoint: "/api/contact",          // tujuan formulir. "/api/contact" = server website ini sendiri (pesan masuk ke menu Pesan masuk di admin). Bisa juga alamat Web3Forms/Formspree. Kosong = pesan dikirim lewat aplikasi email pengunjung
   formAccessKey: "",                       // khusus Web3Forms: isi Access Key Anda
   mapEmbedUrl: "",                         // opsional: alamat "src" dari Google Maps > Bagikan > Sematkan peta
   mapZoom: 15,                             // tingkat zoom peta (1 sampai 21)

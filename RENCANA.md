@@ -83,7 +83,7 @@ Satu halaman panjang dengan menu yang melompat ke tiap bagian, dalam dua bahasa 
 
 | Ide | Manfaat | Catatan |
 |---|---|---|
-| **Panel admin / CMS** | Staf non-teknis bisa mengubah berita dan lowongan tanpa menyentuh kode | Misalnya Decap CMS. Perlu kode disimpan di GitHub dan hosting yang mendukung |
+| ~~Panel admin / CMS~~ **(sudah dibuat)** | Staf non-teknis mengubah seluruh isi tanpa menyentuh kode | Dikerjakan sebagai halaman `/admin` buatan sendiri (FastAPI + PostgreSQL), bukan Decap CMS. Lihat `docs/Manual-Operasional.pdf` dan `docs/Manual-Instalasi.pdf` |
 | **Halaman terpisah per layanan dan per artikel** | Peringkat di Google lebih baik, tautan bisa dibagikan satu per satu | Perlu dipecah menjadi banyak file HTML |
 | **Statistik pengunjung** | Mengetahui bagian mana yang dibaca dan dari mana pengunjung datang | Google Analytics (gratis) atau Plausible (berbayar). Perlu banner persetujuan cookie |
 | **Pesan formulir tersimpan di Google Sheets** | Daftar calon klien terkumpul rapi | Bisa disambungkan dari layanan formulir |
@@ -118,6 +118,6 @@ Untuk mengganti contoh dengan data asli:
 
 - **Isi contoh bersifat fiktif.** Mencantumkan klien, testimoni, atau sertifikasi yang tidak benar bisa menimbulkan masalah hukum.
 - **Konten dimuat lewat JavaScript.** Google dapat membacanya, tetapi pratinjau tautan hanya membaca judul dan deskripsi statis di `index.html`. Bagian itu perlu diedit manual saat nama perusahaan berubah.
-- **Perubahan isi dilakukan dengan mengedit file**, belum lewat panel admin.
+- **Perubahan isi** bisa lewat halaman admin (perlu server dan database, lihat `docs/Manual-Instalasi.pdf`) atau, tanpa server, dengan mengedit `js/variabel.js`.
 - **Satu halaman panjang** cukup untuk profil perusahaan dengan belasan bagian. Bila konten membesar, pertimbangkan beberapa halaman.
 - **Peta butuh internet** karena memuat Google Maps.
