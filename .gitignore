@@ -3,3 +3,9 @@
 
 # Ada Library Information
 *.ali
+
+# Rahasia
+.env
+*.pem
+learn
+learn.pub
