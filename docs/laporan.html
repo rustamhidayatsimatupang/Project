@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Laporan Pekerjaan Project Website dan Database</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1f2937; font-size: 10.5pt; line-height: 1.55; margin: 0; }
+  h1 { font-size: 23pt; color: #0b1f3a; margin: 0 0 4px; line-height: 1.2; }
+  h2 { font-size: 15pt; color: #0b1f3a; border-bottom: 2px solid #f5a524; padding-bottom: 4px; margin: 26px 0 10px; page-break-after: avoid; }
+  h3 { font-size: 11.5pt; color: #12305a; margin: 16px 0 5px; page-break-after: avoid; }
+  p { margin: 6px 0; }
+  .sub { color: #52607a; margin-bottom: 14px; }
+  .meta { background: #f3f6fb; border-left: 4px solid #0b1f3a; padding: 8px 12px; margin: 12px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  th { background: #0b1f3a; color: #fff; text-align: left; padding: 6px 8px; font-size: 9.8pt; }
+  td { border: 1px solid #dde4ef; padding: 5px 8px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafd; }
+  code { background: #eef2f8; padding: 1px 5px; border-radius: 3px; font-family: Consolas, monospace; font-size: 9.4pt; }
+  pre { background: #0b1f3a; color: #e8eefc; padding: 10px 12px; border-radius: 6px; font-family: Consolas, monospace; font-size: 9pt; line-height: 1.45; white-space: pre-wrap; page-break-inside: avoid; }
+  .ok { color: #137333; font-weight: 600; }
+  .warn { color: #b45309; font-weight: 600; }
+  .box { border: 1px solid #f1dcae; background: #fff8e8; border-radius: 6px; padding: 8px 12px; margin: 10px 0; page-break-inside: avoid; }
+  .diagram { font-family: Consolas, monospace; font-size: 9.4pt; background: #f3f6fb; border: 1px solid #dde4ef; border-radius: 6px; padding: 10px 14px; white-space: pre; page-break-inside: avoid; }
+  ul, ol { margin: 6px 0 6px 22px; padding: 0; }
+  li { margin: 2px 0; }
+  .cover { padding: 60px 0 30px; }
+  .pill { display: inline-block; background: #f5a524; color: #1b1300; font-weight: 700; padding: 2px 10px; border-radius: 999px; font-size: 9.5pt; }
+  .pb { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <span class="pill">LAPORAN PEKERJAAN</span>
+  <h1>Website Profil Perusahaan, Database, dan Keamanan Server</h1>
+  <p class="sub">Ringkasan lengkap dan mudah dipahami tentang apa saja yang sudah dikerjakan.</p>
+  <div class="meta">
+    <b>Pemilik:</b> Rustam Hidayat Simatupang &nbsp;|&nbsp; <b>Tanggal:</b> 13 Desember 2026<br>
+    <b>Repositori GitHub:</b> github.com/rustamhidayatsimatupang/Project (cabang <code>main</code> dan <code>RustamPC</code>)
+  </div>
+</div>
+
+<h2>1. Gambaran singkat</h2>
+<p>Pekerjaan ini terdiri dari empat bagian besar yang saling terhubung:</p>
+<ol>
+  <li><b>Git dan GitHub.</b> Folder <code>Project</code> dihubungkan ke GitHub, lalu website dimasukkan dan dibuatkan cabang <code>RustamPC</code>.</li>
+  <li><b>Server virtual (VMware).</b> Server Linux di VMware dinyalakan, jaringannya diperbaiki, dan bisa dibuka dari VS Code.</li>
+  <li><b>Database dan API.</b> Dibuat database khusus website dan sebuah API supaya pesan dari formulir kontak tersimpan di database.</li>
+  <li><b>Perapian website dan keamanan.</b> Isi website dirapikan, lowongan karir dibuat mudah diubah, dan beberapa celah keamanan ditutup.</li>
+</ol>
+
+<h3>Bagaimana semua bagian bekerja bersama</h3>
+<div class="diagram">Pengunjung membuka website         (di komputer Windows Anda)
+        |
+        |  mengisi formulir kontak
+        v
+API (FastAPI, port 8000)          (di server Linux / VMware, dalam Docker)
+        |
+        |  menyimpan pesan
+        v
+Database PostgreSQL "website"     (di server yang sama, tabel contact_messages)</div>
+<p>Website itu sendiri hanya berisi HTML, CSS, dan JavaScript. Website <b>tidak boleh</b> berhubungan langsung dengan database, karena kalau begitu kata sandi database bisa terlihat oleh siapa saja. Karena itu dipasang API sebagai perantara.</p>
+
+<h2>2. Git dan GitHub</h2>
+<table>
+<tr><th style="width:34%">Pekerjaan</th><th>Hasil</th></tr>
+<tr><td>Mempelajari folder <code>Documents</code></td><td>Ditemukan DAG Airflow di <code>LearnClean</code> (<code>dag_isi_data_mart</code>, <code>dag_isi_data_mart_testing</code>, <code>dbt_retail_pipeline</code>).</td></tr>
+<tr><td>Menghubungkan folder <code>Project</code> ke GitHub</td><td>Repositori <code>Project</code> dibuat dan terhubung. Cabang <code>main</code> sudah di-push.</td></tr>
+<tr><td>Menghapus nama "claude" dari daftar kontributor</td><td>Riwayat commit ditulis ulang tanpa catatan "Co-Authored-By". Tidak ada satu pun commit yang menyebut Claude, dan API GitHub hanya menampilkan satu kontributor. <b>Namun</b> kolom Contributors di halaman web GitHub saat laporan ini dibuat masih menampilkan "claude" (data lama di cache GitHub). Bila besok masih muncul, hubungi GitHub Support atau buat ulang repositori.</td></tr>
+<tr><td>Menarik website dan membuat cabang <code>RustamPC</code></td><td>Website (23 file) ditarik, cabang <code>RustamPC</code> dibuat dan di-push. Isinya selalu disamakan dengan <code>main</code>.</td></tr>
+<tr><td>Memperbaiki README</td><td>Judul dan ringkasan isi disesuaikan dengan data di <code>js/variabel.js</code>. Website kini disebut <b>template</b>.</td></tr>
+<tr><td>Email commit</td><td>Memakai alamat <i>noreply</i> GitHub Anda, jadi commit terhubung ke akun Anda.</td></tr>
+</table>
+
+<h2>3. Server virtual (VMware)</h2>
+<table>
+<tr><th style="width:34%">Pekerjaan</th><th>Hasil</th></tr>
+<tr><td>Menyalakan VM</td><td>VM <i>Red Hat Enterprise Linux 8</i> dinyalakan lewat perintah <code>vmrun</code>.</td></tr>
+<tr><td>Memperbaiki jaringan</td><td>Awalnya VM tidak bisa dijangkau dari Windows karena berada di jaringan yang berbeda. Mode jaringan diganti ke <b>NAT</b>. Alamat server sekarang <code>192.168.91.128</code>.</td></tr>
+<tr><td>Membuka lewat VS Code</td><td>Akses lewat <i>Remote-SSH</i>. Satu jendela VS Code hanya bisa terhubung ke satu tempat, jadi cara terbaik adalah memindahkan <code>Project</code> ke server lewat Git.</td></tr>
+<tr><td>Kunci SSH</td><td>Dibuat sepasang kunci agar login tidak perlu kata sandi. Kunci rahasia dipindahkan keluar dari folder repositori dan <b>tidak pernah</b> masuk ke Git.</td></tr>
+</table>
+
+<h2>4. Database dan API</h2>
+<h3>4.1 Database</h3>
+<p>Database <b>Postgres milik Airflow</b> dipakai bersama, tetapi website mendapat database dan pengguna sendiri, sehingga data Airflow tidak tercampur.</p>
+<table>
+<tr><th style="width:34%">Hal</th><th>Keterangan</th></tr>
+<tr><td>Database</td><td><code>website</code> (terpisah dari database <code>airflow</code>)</td></tr>
+<tr><td>Pengguna</td><td><code>website_user</code> dengan kata sandi acak 24 karakter, disimpan di berkas <code>.env</code> yang tidak masuk Git</td></tr>
+<tr><td>Tabel</td><td><code>contact_messages</code>: nama, email, telepon, layanan, pesan, bahasa, waktu kirim</td></tr>
+<tr><td>Isolasi</td><td>Diuji: <code>website_user</code> <b>ditolak</b> saat mencoba masuk ke database <code>airflow</code></td></tr>
+</table>
+<div class="box"><b>Kenapa tabelnya tidak terlihat di DBeaver?</b> Koneksi DBeaver Anda membuka database <code>airflow</code>, sedangkan tabel website ada di database <code>website</code>. Buat koneksi baru ke database <code>website</code> dengan pengguna <code>website_user</code>.</div>
+
+<h3>4.2 API formulir kontak</h3>
+<p>Ditulis dengan <b>FastAPI</b> (Python) dan dijalankan di server dalam <b>Docker</b>, sehingga hidup kembali otomatis bila server dinyalakan ulang.</p>
+<table>
+<tr><th style="width:34%">Fitur</th><th>Keterangan</th></tr>
+<tr><td><code>POST /api/contact</code></td><td>Menerima pesan dari formulir lalu menyimpannya ke tabel</td></tr>
+<tr><td><code>GET /api/health</code></td><td>Mengecek API dan database berjalan</td></tr>
+<tr><td>Validasi</td><td>Email yang salah ditolak (status 422)</td></tr>
+<tr><td>Batas kiriman</td><td>Maksimal 5 kiriman per menit per alamat IP; berikutnya ditolak (status 429)</td></tr>
+<tr><td>CORS</td><td>Hanya website di <code>localhost</code> port 8080 sampai 8091 yang diizinkan</td></tr>
+</table>
+<p><b>Hasil uji:</b> pesan dikirim dari Windows lewat API dan tersimpan di database di server. Data uji sudah dihapus, tabel sekarang kosong.</p>
+<p>Di <code>js/variabel.js</code>, <code>formEndpoint</code> sudah diarahkan ke <code>http://192.168.91.128:8000/api/contact</code>.</p>
+
+<h2 class="pb">5. Keamanan</h2>
+<table>
+<tr><th style="width:36%">Masalah semula</th><th style="width:12%">Status</th><th>Tindakan</th></tr>
+<tr><td>Kata sandi Postgres Airflow masih bawaan <code>airflow/airflow</code></td><td class="ok">Selesai</td><td>Diganti dengan kata sandi acak di database, <code>docker-compose.yaml</code>, dan <code>profiles.yml</code> (dbt). Kata sandi lama diuji dan <b>ditolak</b>.</td></tr>
+<tr><td>Port database 5432 terbuka ke seluruh jaringan</td><td class="ok">Selesai</td><td>Diikat ke <code>127.0.0.1</code> (hanya dari dalam server) dan ditutup di firewall. Dari Windows kini tertutup.</td></tr>
+<tr><td>Kunci SSH rahasia berada di folder repositori publik</td><td class="ok">Selesai</td><td>Dipindahkan ke <code>C:\Users\rusta\.ssh\</code>. Riwayat Git dicek: kunci tidak pernah ter-commit.</td></tr>
+<tr><td>Berkas rahasia bisa ikut ter-commit</td><td class="ok">Selesai</td><td><code>.gitignore</code> memblokir <code>.env</code>, <code>*.pem</code>, dan kunci SSH.</td></tr>
+<tr><td>Login SSH memakai kata sandi masih aktif</td><td class="warn">Belum</td><td>Sengaja ditunda. Setelah kunci terbukti bekerja bisa dimatikan, tetapi bila kunci hilang Anda terkunci dari server.</td></tr>
+<tr><td>Kata sandi yang sempat tampil di percakapan</td><td class="warn">Disarankan diganti</td><td>Bila ingin, kata sandi <code>airflow</code> dan <code>website_user</code> dapat diganti lagi.</td></tr>
+</table>
+<div class="box"><b>Cadangan sebelum perubahan:</b> <code>/root/backup-2026-12-13.sql</code> di server, ditambah salinan <code>docker-compose.yaml.bak-*</code> dan <code>profiles.yml.bak-*</code>. Setelah perubahan, Airflow tetap sehat dan ketiga DAG Anda masih terbaca.</div>
+
+<h2>6. Perbaikan website</h2>
+<table>
+<tr><th style="width:34%">Perbaikan</th><th>Keterangan</th></tr>
+<tr><td>Pita "Konten contoh" dihapus</td><td>Pengaturan <code>sampleNotice</code> di <code>variabel.js</code> diubah menjadi <code>false</code>.</td></tr>
+<tr><td><code>jalankan.bat</code> gagal</td><td>Port 8080 di komputer Anda dipakai Docker Desktop. Sekarang port awal 8081 dan otomatis pindah ke port kosong berikutnya.</td></tr>
+<tr><td>Berkas hasil build ikut di Git</td><td><code>dist/</code> ditambahkan ke <code>.gitignore</code> dan ZIP dihapus dari repositori.</td></tr>
+<tr><td><b>Lowongan karir bisa diubah tanpa coding</b></td><td>Lihat bagian 7.</td></tr>
+</table>
+
+<h2>7. Lowongan karir tanpa coding</h2>
+<p>Sebelumnya lowongan ditulis sebagai struktur kode di <code>js/content.js</code>, sehingga orang non-programmer sulit mengubahnya. Sekarang lowongan diisi di <b><code>js/variabel.js</code></b> pada bagian <b>LOWONGAN KARIR</b>, dengan pola yang sama seperti layanan dan berita.</p>
+<table>
+<tr><th style="width:30%">Isian</th><th>Fungsi</th></tr>
+<tr><td><code>careerNTitle</code></td><td>Nama posisi, mis. "Akuntan"</td></tr>
+<tr><td><code>careerNDept</code></td><td>Divisi atau bidang, mis. "Keuangan"</td></tr>
+<tr><td><code>careerNLocation</code></td><td>Lokasi kerja, mis. "Jakarta (hibrida)"</td></tr>
+<tr><td><code>careerNType</code></td><td>Jenis kerja, mis. "Penuh waktu"</td></tr>
+<tr><td><code>careerNReq1</code> sampai <code>careerNReq5</code></td><td>Persyaratan, satu per baris</td></tr>
+</table>
+<p><code>N</code> adalah nomor slot (1 sampai 8). Akhiran <code>Id</code> adalah bahasa Indonesia dan <code>En</code> bahasa Inggris.</p>
+<h3>Cara memakai</h3>
+<ol>
+  <li>Buka <code>js/variabel.js</code> dengan editor teks.</li>
+  <li>Cari tulisan <b>LOWONGAN KARIR</b>.</li>
+  <li><b>Mengubah:</b> ganti teks di dalam tanda kutip.</li>
+  <li><b>Menambah:</b> isi slot kosong berikutnya (slot 4 sampai 8).</li>
+  <li><b>Menghapus:</b> kosongkan <code>careerNTitleId</code> dan <code>careerNTitleEn</code> menjadi <code>""</code>. Bila semua kosong, bagian Karir beserta menunya hilang otomatis.</li>
+  <li>Simpan, lalu muat ulang halaman. Tidak perlu menjalankan skrip tambahan.</li>
+</ol>
+<pre>career4TitleId: "Akuntan",
+career4DeptId: "Keuangan",
+career4LocationId: "Jakarta",
+career4TypeId: "Penuh waktu",
+career4Req1Id: "S1 Akuntansi, pengalaman minimal 2 tahun",
+career4Req2Id: "Menguasai Excel dan software akuntansi",</pre>
+<p><span class="ok">Hasil uji:</span> halaman dirender dengan Chrome tanpa tampilan. Ketiga lowongan lama tampil sama seperti sebelumnya (3 kartu, masing-masing 3 persyaratan, dan 3 tombol Lamar). Tombol Lamar membuka email ke alamat <code>careersEmail</code>.</p>
+
+<h2>8. Yang masih perlu Anda lakukan</h2>
+<table>
+<tr><th style="width:5%">No</th><th>Hal</th><th>Penjelasan</th></tr>
+<tr><td>1</td><td>Uji formulir di browser</td><td>Jalankan <code>jalankan.bat</code>, kirim satu pesan, lalu cek tabel <code>contact_messages</code> di DBeaver. Pengujian sudah dilakukan lewat API, tetapi belum lewat klik di browser.</td></tr>
+<tr><td>2</td><td>Ganti data bawaan template</td><td>Alamat kantor ("Menara Arunika"), telepon kantor, klaim "Bersertifikat ISO", proyek, klien, testimoni, tim, dan berita masih isi bawaan. Ganti atau sembunyikan (<code>showProjects</code>, <code>showTeam</code>, <code>showNews</code> = <code>false</code>).</td></tr>
+<tr><td>3</td><td>Mematikan login SSH dengan kata sandi</td><td>Lakukan setelah yakin login dengan kunci stabil.</td></tr>
+<tr><td>4</td><td>Mengganti kata sandi yang sempat tampil</td><td>Kata sandi <code>airflow</code> dan <code>website_user</code>.</td></tr>
+<tr><td>5</td><td>Penerbitan untuk umum</td><td>Alamat <code>192.168.91.128</code> hanya bisa dijangkau dari komputer Anda. Agar pengunjung luar bisa mengirim formulir, API perlu ditempatkan di server publik atau memakai tunnel (mis. Cloudflare Tunnel).</td></tr>
+<tr><td>6</td><td>Port yang tidak terpakai</td><td>Port 1521 dan 5500 (Oracle) masih terbuka di firewall server padahal Oracle belum terpasang.</td></tr>
+<tr><td>7</td><td>Oracle (opsional)</td><td>Langkah pemasangan Oracle XE 21c sudah dijelaskan. Untuk sementara website memakai PostgreSQL.</td></tr>
+</table>
+
+<h2>9. Peta berkas penting</h2>
+<table>
+<tr><th style="width:36%">Berkas</th><th>Fungsi</th></tr>
+<tr><td><code>js/variabel.js</code></td><td>Satu tempat utama untuk mengubah isi website (nama, kontak, layanan, lowongan, dan lain-lain)</td></tr>
+<tr><td><code>js/content.js</code></td><td>Menyusun data dari <code>variabel.js</code> (jarang perlu diubah)</td></tr>
+<tr><td><code>js/main.js</code></td><td>Mesin penampil halaman dan formulir (tidak perlu diubah)</td></tr>
+<tr><td><code>api/</code></td><td>Kode API formulir, Dockerfile, dan panduan pemasangan</td></tr>
+<tr><td><code>db/schema.sql</code></td><td>Struktur tabel database website</td></tr>
+<tr><td><code>keamanan/HARDENING.md</code></td><td>Langkah pengamanan Postgres dan SSH</td></tr>
+<tr><td><code>jalankan.bat</code></td><td>Menjalankan website di komputer (klik dua kali)</td></tr>
+<tr><td><code>README.md</code></td><td>Panduan lengkap pemakaian website</td></tr>
+</table>
+
+<h2>10. Alamat dan perintah berguna</h2>
+<table>
+<tr><th style="width:34%">Keperluan</th><th>Nilai</th></tr>
+<tr><td>Alamat server</td><td><code>192.168.91.128</code></td></tr>
+<tr><td>Masuk ke server</td><td><code>ssh rhel-vm</code></td></tr>
+<tr><td>Cek alamat server dari Windows</td><td><code>"D:\VM\vmrun.exe" -T ws getGuestIPAddress "D:\Red Hat Enterprise Linux 8 64-bit\Red Hat Enterprise Linux 8 64-bit.vmx"</code></td></tr>
+<tr><td>Cek API</td><td><code>http://192.168.91.128:8000/api/health</code> (harus menjawab <code>{"success":true}</code>)</td></tr>
+<tr><td>Koneksi DBeaver (website)</td><td>Database <code>website</code>, pengguna <code>website_user</code>, lewat SSH tunnel ke server (kata sandi ada di <code>.env</code>)</td></tr>
+<tr><td>Menjalankan website</td><td>Klik dua kali <code>jalankan.bat</code></td></tr>
+</table>
+<p class="sub" style="margin-top:18px">Catatan: dokumen ini sengaja tidak memuat kata sandi apa pun. Kata sandi disimpan di berkas <code>.env</code> yang tidak ikut ke GitHub.</p>
+
+</body>
+</html>
