@@ -1,8 +1,40 @@
-# Website Profil Perusahaan — PT Arunika Daya Persada (contoh)
+# Website Profil Perusahaan — PT Rustam Hidayat Simatupang
 
 Website profil perusahaan satu halaman, dua bahasa (Indonesia dan Inggris). Dibuat dengan HTML, CSS, dan JavaScript biasa, **tanpa framework dan tanpa instalasi apa pun**.
 
-> **Semua isi saat ini adalah CONTOH (perusahaan fiktif).** Ganti dengan data asli sebelum dipublikasikan. Lihat [Daftar periksa sebelum publikasi](#daftar-periksa-sebelum-publikasi).
+> **Status:** identitas perusahaan (nama, kontak, media sosial, alamat website) sudah diisi di `js/variabel.js`. Isi daftar seperti **alamat kantor, proyek, klien, testimoni, tim manajemen, dan berita masih CONTOH (fiktif)**, dan pita "konten contoh" masih tampil (`sampleNotice: true`). Ganti dengan data asli sebelum dipublikasikan. Lihat [Daftar periksa sebelum publikasi](#daftar-periksa-sebelum-publikasi).
+
+## Ringkasan isi website saat ini
+
+Semua nilai di bawah berasal dari `js/variabel.js`.
+
+| Hal | Isi saat ini |
+|---|---|
+| Nama perusahaan | PT Rustam Hidayat Simatupang (nama merek di header: Rustam Hidayat Simatupang, singkatan **RHS**) |
+| Berdiri / kantor pusat | Tahun 1999 / Jakarta |
+| Slogan | ID: *Membangun Negeri dengan **Daya dan Integritas*** · EN: *Building the Nation with **Strength and Integrity*** |
+| Alamat website | `https://www.rustamhidayatsimatupang.com/` |
+| Kontak | Email umum dan email karir, telepon kantor, dan WhatsApp sudah terisi (lihat `email`, `phone`, `whatsappNumber`) |
+| Media sosial | LinkedIn, Instagram, Facebook, YouTube (X dan TikTok dikosongkan, jadi tidak tampil) |
+| Jam operasional | Senin–Jumat 08.00–17.00 WIB, Sabtu 08.00–12.00 WIB, Minggu dan hari libur tutup |
+| Angka pencapaian | 350 proyek, 120 klien, 480 profesional (tahun pengalaman dihitung otomatis dari 1999) |
+| Bahasa | Awal Indonesia (`defaultLang: "id"`), tombol ID/EN aktif |
+| Warna merek | Navy `#0b1f3a` dengan aksen oranye `#f5a524` |
+| Pengindeksan Google | Aktif (`allowIndexing: true`) |
+
+**Bidang usaha (6):** Konstruksi & Infrastruktur, Energi & Utilitas, Teknologi Informasi, Logistik & Distribusi, Perdagangan Umum, Konsultansi Bisnis.
+
+**Isi daftar yang masih contoh:**
+
+| Bagian | Jumlah terisi | Keterangan |
+|---|---|---|
+| Proyek | 6 | Contoh: Gedung Perkantoran Menara Bahari (Surabaya), PLTS Atap 5 MWp Kawasan Industri (Cikarang), Sistem Manajemen Armada Terpadu (Jakarta) |
+| Klien | 6 | Bahari Properti Nusantara, Kawasan Industri Cakra Jaya, Trans Lintas Sejahtera, dan lainnya |
+| Testimoni | 3 | Dari klien fiktif |
+| Tim manajemen | 4 | Direktur Utama, Keuangan, Operasional, dan Teknologi (nama fiktif) |
+| Berita | 3 | Bertanggal November, Oktober, dan September 2026 |
+
+Nama tokoh, klien, proyek, alamat kantor (Menara Arunika, Jl. Jenderal Sudirman), nomor telepon kantor, dan klaim "Bersertifikat ISO" **belum data asli**. Jangan dipublikasikan sebelum diganti, karena mencantumkan klien atau sertifikat yang tidak benar bisa menimbulkan masalah hukum.
 
 ## Cara menjalankan website
 
