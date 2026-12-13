@@ -24,6 +24,7 @@
   <form id="setup-form" class="login-card" autocomplete="off" hidden>
     <h1>Buat akun admin</h1>
     <p class="muted">Belum ada akun admin. Buat yang pertama sekarang. Kata sandi hanya Anda yang tahu.</p>
+    <label id="su-key-wrap" hidden>Kode pemasangan (dari berkas .env) <input id="su-key" type="password" autocomplete="off"></label>
     <label>Nama pengguna <input id="su-user" autocomplete="username" minlength="3" required></label>
     <label>Kata sandi (minimal 8 karakter) <input id="su-pass" type="password" autocomplete="new-password" minlength="8" required></label>
     <label>Ulangi kata sandi <input id="su-pass2" type="password" autocomplete="new-password" minlength="8" required></label>

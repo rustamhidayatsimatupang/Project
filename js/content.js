@@ -113,7 +113,7 @@ window.SITE = {
     phone: V.phone,
     email: V.email,
 
-    hours: V.hours,
+    hours: slotsOf("hours", 5, "Days").map((i) => ({ days: PL("hours" + i + "Days"), time: PL("hours" + i + "Time") })),
 
     // Ikon yang tersedia: linkedin, instagram, facebook, youtube, x, tiktok.
     // Alamat tiap akun diubah di variabel.js. Akun yang dikosongkan di sana otomatis tidak ditampilkan.

@@ -87,7 +87,25 @@ def current_admin(request: Request) -> str:
     user = read_token(request.cookies.get("admin_session"))
     if not user:
         raise HTTPException(status_code=401, detail="Belum masuk")
+    # akun yang sudah dihapus tidak boleh tetap bisa memakai sesi lamanya
+    try:
+        with db() as conn, conn.cursor() as cur:
+            cur.execute("SELECT 1 FROM admin_users WHERE username=%s", (user,))
+            if not cur.fetchone():
+                raise HTTPException(status_code=401, detail="Akun tidak ada lagi")
+    except psycopg2.Error:
+        raise HTTPException(status_code=503, detail="Database tidak tersedia")
     return user
+
+
+def is_https(request: Request) -> bool:
+    """HTTPS langsung, atau lewat pengaman di depan server (Caddy, Nginx, Cloudflare)."""
+    return request.url.scheme == "https" or request.headers.get("x-forwarded-proto", "").lower() == "https"
+
+
+def set_session(resp, request: Request, username: str):
+    resp.set_cookie("admin_session", make_token(username), max_age=SESSION_HOURS * 3600, httponly=True,
+                    samesite="strict", path="/", secure=is_https(request))
 
 
 _hits: dict[str, deque] = defaultdict(deque)
@@ -105,7 +123,17 @@ def limited(bucket: str, ip: str, limit: int, window: int = 60) -> bool:
     return False
 
 
+TRUST_PROXY = os.getenv("TRUST_PROXY", "").lower() in ("1", "true", "yes")
+SETUP_KEY = os.getenv("SETUP_KEY", "")
+
+
 def ip_of(request: Request) -> str:
+    """Alamat pengunjung. Di belakang Caddy/Nginx (TRUST_PROXY=1) dipakai entri terakhir X-Forwarded-For,
+    yaitu yang ditambahkan oleh proxy kita sendiri. Tanpa TRUST_PROXY header itu diabaikan (bisa dipalsukan)."""
+    if TRUST_PROXY:
+        fwd = request.headers.get("x-forwarded-for", "")
+        if fwd:
+            return fwd.split(",")[-1].strip()[:64] or "?"
     return request.client.host if request.client else "?"
 
 
@@ -333,7 +361,7 @@ def admin_login(body: Login, request: Request):
         return JSONResponse({"success": False, "message": "Nama pengguna atau kata sandi salah."}, status_code=401)
     audit(body.username, "login", ip_of(request))
     resp = JSONResponse({"success": True})
-    resp.set_cookie("admin_session", make_token(body.username), max_age=SESSION_HOURS * 3600, httponly=True, samesite="strict", path="/")
+    set_session(resp, request, body.username)
     return resp
 
 
@@ -364,6 +392,61 @@ def admin_password(body: ChangePassword, request: Request):
             return JSONResponse({"success": False, "message": "Kata sandi lama salah."}, status_code=400)
         cur.execute("UPDATE admin_users SET password_hash=%s WHERE username=%s", (hash_password(body.new), user))
     audit(user, "ganti-sandi")
+    return {"success": True}
+
+
+# ------------------------------------------------------------------ kelola akun admin
+class NewAdmin(BaseModel):
+    username: str = Field(min_length=3, max_length=60, pattern=r"^[a-zA-Z0-9_.-]+$")
+    password: str = Field(min_length=8, max_length=200)
+
+
+class ResetPassword(BaseModel):
+    password: str = Field(min_length=8, max_length=200)
+
+
+@app.get("/api/admin/users")
+def admin_users(request: Request):
+    me = current_admin(request)
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("SELECT username, created_at FROM admin_users ORDER BY id")
+        rows = cur.fetchall()
+    return {"me": me, "users": [{"username": u, "created_at": c.isoformat(sep=" ", timespec="minutes") if c else ""} for u, c in rows]}
+
+
+@app.post("/api/admin/users")
+def admin_user_add(body: NewAdmin, request: Request):
+    me = current_admin(request)
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("SELECT 1 FROM admin_users WHERE username=%s", (body.username,))
+        if cur.fetchone():
+            return JSONResponse({"success": False, "message": "Nama pengguna itu sudah dipakai."}, status_code=409)
+        cur.execute("INSERT INTO admin_users (username, password_hash) VALUES (%s,%s)", (body.username, hash_password(body.password)))
+    audit(me, "tambah-admin", body.username)
+    return {"success": True}
+
+
+@app.post("/api/admin/users/{name}/password")
+def admin_user_reset(name: str, body: ResetPassword, request: Request):
+    me = current_admin(request)
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("UPDATE admin_users SET password_hash=%s WHERE username=%s", (hash_password(body.password), name))
+        if cur.rowcount == 0:
+            return JSONResponse({"success": False, "message": "Akun tidak ditemukan."}, status_code=404)
+    audit(me, "atur-ulang-sandi", name)
+    return {"success": True}
+
+
+@app.delete("/api/admin/users/{name}")
+def admin_user_delete(name: str, request: Request):
+    me = current_admin(request)
+    if name == me:
+        return JSONResponse({"success": False, "message": "Anda tidak bisa menghapus akun yang sedang dipakai."}, status_code=400)
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("DELETE FROM admin_users WHERE username=%s", (name,))
+        if cur.rowcount == 0:
+            return JSONResponse({"success": False, "message": "Akun tidak ditemukan."}, status_code=404)
+    audit(me, "hapus-admin", name)
     return {"success": True}
 
 
@@ -482,6 +565,9 @@ def render_index() -> str:
         page = page.replace('src="assets/logo.svg"', f'src="{esc(logo)}"')
     if safe.match(fav) and ".." not in fav:
         page = re.sub(r'(<link rel="icon" href=")[^"]*(")', lambda m: m.group(1) + esc(fav) + m.group(2), page, count=1)
+    app_icon = str(v.get("appIconFile", ""))
+    if safe.match(app_icon) and ".." not in app_icon and app_icon.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
+        page = re.sub(r'(<link rel="apple-touch-icon" href=")[^"]*(")', lambda m: m.group(1) + esc(app_icon) + m.group(2), page, count=1)
     return page
 
 
@@ -528,6 +614,14 @@ def webmanifest():
     primary = primary if HEX.match(primary) else "#0b1f3a"
     fav = str(v.get("faviconFile", "")) or "assets/favicon.svg"
     fav = fav if SAFE_IMG.match(fav) and ".." not in fav else "assets/favicon.svg"
+    app_icon = str(v.get("appIconFile", ""))
+    app_icon = app_icon if app_icon and SAFE_IMG.match(app_icon) and ".." not in app_icon and app_icon.lower().endswith((".png", ".jpg", ".jpeg", ".webp")) else ""
+    icons = (
+        [{"src": app_icon, "sizes": "any", "type": "image/png" if app_icon.lower().endswith(".png") else "image/jpeg", "purpose": "any"}]
+        if app_icon else
+        [{"src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png"},
+         {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png"}]
+    )
     data = {
         "name": _fill(str(v.get("name", "")), v),
         "short_name": _fill(str(v.get("short", "")) or str(v.get("brand", "")), v),
@@ -535,11 +629,7 @@ def webmanifest():
         "lang": str(v.get("defaultLang", "id")),
         "start_url": "/", "scope": "/", "display": "browser",
         "background_color": primary, "theme_color": primary,
-        "icons": [
-            {"src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png"},
-            {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png"},
-            {"src": fav, "sizes": "any", "type": "image/svg+xml" if fav.endswith(".svg") else "image/png", "purpose": "any"},
-        ],
+        "icons": icons + [{"src": fav, "sizes": "any", "type": "image/svg+xml" if fav.endswith(".svg") else "image/png", "purpose": "any"}],
     }
     return Response(json.dumps(data, ensure_ascii=False, indent=2), media_type="application/manifest+json; charset=utf-8",
                     headers={"Cache-Control": "no-cache"})
@@ -575,6 +665,7 @@ def render_404() -> str:
 class FirstAdmin(BaseModel):
     username: str = Field(min_length=3, max_length=60, pattern=r"^[a-zA-Z0-9_.-]+$")
     password: str = Field(min_length=8, max_length=200)
+    key: str = Field(default="", max_length=200)
 
 
 def _admin_count() -> int:
@@ -585,7 +676,7 @@ def _admin_count() -> int:
 
 @app.get("/api/admin/setup")
 def admin_setup_state():
-    return {"needed": _admin_count() == 0}
+    return {"needed": _admin_count() == 0, "needs_key": bool(SETUP_KEY)}
 
 
 @app.post("/api/admin/setup")
@@ -593,6 +684,8 @@ def admin_setup(body: FirstAdmin, request: Request):
     """Hanya berfungsi selama BELUM ada admin sama sekali. Sesudah itu selalu ditolak."""
     if limited("setup", ip_of(request), 5, window=300):
         return JSONResponse({"success": False, "message": "Terlalu banyak percobaan."}, status_code=429)
+    if SETUP_KEY and not hmac.compare_digest(body.key.encode(), SETUP_KEY.encode()):
+        return JSONResponse({"success": False, "message": "Kode pemasangan salah."}, status_code=403)
     with db() as conn, conn.cursor() as cur:
         cur.execute("LOCK TABLE admin_users IN EXCLUSIVE MODE")
         cur.execute("SELECT COUNT(*) FROM admin_users")
@@ -601,7 +694,7 @@ def admin_setup(body: FirstAdmin, request: Request):
         cur.execute("INSERT INTO admin_users (username, password_hash) VALUES (%s,%s)", (body.username, hash_password(body.password)))
     audit(body.username, "buat-akun-pertama", "")
     resp = JSONResponse({"success": True})
-    resp.set_cookie("admin_session", make_token(body.username), max_age=SESSION_HOURS * 3600, httponly=True, samesite="strict", path="/")
+    set_session(resp, request, body.username)
     return resp
 
 
@@ -646,6 +739,8 @@ async def security_headers(request: Request, call_next):
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    if is_https(request):
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
     if request.url.path.startswith(("/admin", "/api/admin")):
         response.headers["Cache-Control"] = "no-store"
     return response

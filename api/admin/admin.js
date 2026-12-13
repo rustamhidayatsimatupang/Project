@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const el = (tag, attrs = {}, ...kids) => {
     const n = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -17,6 +18,8 @@
   const ICONS = ['building-2','zap','cpu','truck','package','briefcase','map-pin','phone','mail','clock','calendar','calendar-check','globe','users','target','eye','heart','handshake','lightbulb','leaf','hard-hat','shield-check','award','badge-check','factory','store','layers','hammer','server','network','boxes','ship','warehouse','sun','plug','route','scale','trending-up','folder-check','file-text','graduation-cap','settings','chart-line','star','check','circle-check'];
 
   const list = (prefix, count, titleKey, fields, label) => ({ type: 'list', prefix, count, titleKey, fields, label });
+  // Kolom dua bahasa dari nama dasar: bi2('navAbout', 'Menu Tentang') -> navAboutId + navAboutEn.
+  const bi2 = (k, l, h, area) => ({ k, t: area ? 'biarea' : 'bi', l, suffix: [k + 'Id', k + 'En'], ...(h ? { h } : {}) });
 
   const SECTIONS = [
     { group: 'Umum' },
@@ -31,6 +34,7 @@
         { k: 'website', t: 'text', l: 'Alamat website (diawali https:// dan diakhiri /)', h: 'Dipakai Google dan pratinjau tautan. Isi alamat final setelah domain aktif.', full: true },
         { k: 'logoFile', t: 'image', l: 'Logo (header dan footer)', h: 'Ukuran persegi, mis. 200x200 piksel.' },
         { k: 'faviconFile', t: 'image', l: 'Ikon tab browser (favicon)', h: 'Persegi kecil, SVG atau PNG.' },
+        { k: 'appIconFile', t: 'image', l: 'Ikon aplikasi di ponsel', h: 'PNG persegi, minimal 512 x 512 piksel. Dipakai saat website disimpan ke layar utama. Kosong = ikon bawaan template.' },
         { k: 'ogImage', t: 'image', l: 'Gambar pratinjau saat tautan dibagikan', h: 'Ukuran 1200 x 630 piksel. Tampil di WhatsApp, LinkedIn, dan lainnya.' } ] },
       { title: 'Slogan', fields: [
         { k: 'slogan', t: 'bi', l: 'Slogan (bagian awal)', suffix: ['sloganId', 'sloganEn'] },
@@ -59,9 +63,10 @@
         { k: 'linkedin', t: 'text', l: 'LinkedIn (alamat lengkap)' }, { k: 'instagram', t: 'text', l: 'Instagram' },
         { k: 'facebook', t: 'text', l: 'Facebook' }, { k: 'youtube', t: 'text', l: 'YouTube' },
         { k: 'x', t: 'text', l: 'X (Twitter)' }, { k: 'tiktok', t: 'text', l: 'TikTok' } ] },
+      list('hours', 5, 'DaysId', [{ k: 'Days', t: 'bi', l: 'Hari (mis. Senin - Jumat)' }, { k: 'Time', t: 'bi', l: 'Jam (mis. 08.00 - 17.00 WIB)' }], 'Jam operasional'),
     ] },
     { group: 'Isi halaman' },
-    { id: 'services', icon: '🛠️', title: 'Bidang usaha', help: 'Layanan atau lini bisnis. Kosongkan judul untuk menghapus.', blocks: [
+    { id: 'services', icon: '🛠️', title: 'Bidang usaha', help: 'Layanan atau lini bisnis perusahaan. Tambah, hapus, dan ubah urutannya di sini.', blocks: [
       list('service', 8, 'TitleId', [
         { k: 'Code', t: 'text', l: 'Kode unik (huruf kecil, tanpa spasi)', h: 'Dipakai tombol filter proyek. Jangan diubah bila sudah dipakai proyek.' },
         { k: 'Icon', t: 'icon', l: 'Ikon' },
@@ -77,14 +82,14 @@
         { k: 'Location', t: 'text', l: 'Lokasi' }, { k: 'Year', t: 'num', l: 'Tahun' }, { k: 'Client', t: 'text', l: 'Klien' },
         { k: 'Detail1', t: 'biarea', l: 'Rincian paragraf 1' }, { k: 'Detail2', t: 'biarea', l: 'Rincian paragraf 2' },
         { k: 'Detail3', t: 'biarea', l: 'Rincian paragraf 3' }, { k: 'Detail4', t: 'biarea', l: 'Rincian paragraf 4' } ], 'Proyek'),
-      { title: 'Dipercaya oleh (nama klien)', fields: Array.from({ length: 12 }, (_, i) => ({ k: 'client' + (i + 1), t: 'text', l: 'Klien ' + (i + 1) })) },
+      list('client', 12, '', [{ k: '', t: 'text', l: 'Nama klien' }], 'Klien (dipercaya oleh)'),
       list('testimony', 6, 'Name', [
         { k: 'Quote', t: 'biarea', l: 'Kutipan' }, { k: 'Name', t: 'text', l: 'Nama' }, { k: 'Role', t: 'bi', l: 'Jabatan' }, { k: 'Company', t: 'text', l: 'Perusahaan' } ], 'Testimoni') ] },
-    { id: 'team', icon: '👥', title: 'Tim manajemen', help: 'Kartu pimpinan. Kosongkan nama untuk menghapus.', blocks: [
+    { id: 'team', icon: '👥', title: 'Tim manajemen', help: 'Kartu pimpinan. Tambah, hapus, dan ubah urutannya di sini.', blocks: [
       list('member', 8, 'Name', [
         { k: 'Name', t: 'text', l: 'Nama' }, { k: 'Initials', t: 'text', l: 'Inisial', h: 'Dipakai bila tidak ada foto.' },
         { k: 'Photo', t: 'image', l: 'Foto' }, { k: 'Role', t: 'bi', l: 'Jabatan' }, { k: 'Bio', t: 'biarea', l: 'Profil singkat' } ], 'Anggota tim') ] },
-    { id: 'news', icon: '📰', title: 'Berita', help: 'Kabar terbaru perusahaan.', blocks: [
+    { id: 'news', icon: '📰', title: 'Berita', help: 'Kabar terbaru perusahaan. Urutan tampil mengikuti urutan di sini.', blocks: [
       list('news', 6, 'TitleId', [
         { k: 'Code', t: 'text', l: 'Kode unik (huruf kecil)' }, { k: 'Date', t: 'date', l: 'Tanggal' }, { k: 'Icon', t: 'icon', l: 'Ikon' },
         { k: 'Category', t: 'bi', l: 'Kategori' }, { k: 'Title', t: 'bi', l: 'Judul' }, { k: 'Excerpt', t: 'biarea', l: 'Ringkasan' },
@@ -95,7 +100,7 @@
         { k: 'Title', t: 'bi', l: 'Posisi' }, { k: 'Dept', t: 'bi', l: 'Divisi / bidang' }, { k: 'Location', t: 'bi', l: 'Lokasi' }, { k: 'Type', t: 'bi', l: 'Jenis kerja', h: 'Mis. Penuh waktu, Kontrak, Magang' },
         { k: 'Req1', t: 'bi', l: 'Persyaratan 1' }, { k: 'Req2', t: 'bi', l: 'Persyaratan 2' }, { k: 'Req3', t: 'bi', l: 'Persyaratan 3' },
         { k: 'Req4', t: 'bi', l: 'Persyaratan 4' }, { k: 'Req5', t: 'bi', l: 'Persyaratan 5' } ], 'Lowongan') ] },
-    { id: 'faq', icon: '❓', title: 'Pertanyaan umum (FAQ)', help: 'Kosongkan pertanyaan untuk menghapus.', blocks: [
+    { id: 'faq', icon: '❓', title: 'Pertanyaan umum (FAQ)', help: 'Pertanyaan yang sering diajukan. Tambah, hapus, dan ubah urutannya di sini.', blocks: [
       list('faq', 10, 'QId', [{ k: 'Q', t: 'bi', l: 'Pertanyaan' }, { k: 'A', t: 'biarea', l: 'Jawaban' }], 'Pertanyaan') ] },
     { id: 'about', icon: '🏛️', title: 'Profil perusahaan', help: 'Teks "Tentang Kami": paragraf, misi, linimasa, nilai, dan sertifikasi.', blocks: [
       list('aboutPara', 4, 'Id', [{ k: '', t: 'biarea', l: 'Isi paragraf', suffixOnly: true }], 'Paragraf'),
@@ -103,6 +108,51 @@
       list('timeline', 8, 'TextId', [{ k: 'Year', t: 'text', l: 'Tahun', h: 'Kosong = tahun berdiri.' }, { k: 'Text', t: 'bi', l: 'Kejadian' }], 'Linimasa'),
       list('value', 8, 'TitleId', [{ k: 'Icon', t: 'icon', l: 'Ikon' }, { k: 'Title', t: 'bi', l: 'Nilai' }, { k: 'Text', t: 'biarea', l: 'Penjelasan' }], 'Nilai perusahaan'),
       list('cert', 8, 'NameId', [{ k: 'Icon', t: 'icon', l: 'Ikon' }, { k: 'Name', t: 'bi', l: 'Nama sertifikat / legalitas' }, { k: 'Detail', t: 'bi', l: 'Keterangan' }], 'Sertifikasi') ] },
+    { id: 'texts', icon: '\u270F\uFE0F', title: 'Teks halaman', help: 'Judul bagian, kalimat pengantar, nama menu, tombol, dan formulir. Kosongkan satu bahasa agar memakai bahasa lainnya.', blocks: [
+      { title: 'Menu navigasi (atas halaman)', fields: [
+        bi2('navAbout', 'Tentang'), bi2('navServices', 'Bidang usaha'), bi2('navProjects', 'Proyek'), bi2('navTeam', 'Tim'),
+        bi2('navNews', 'Berita'), bi2('navCareers', 'Karir'), bi2('navFaq', 'FAQ'), bi2('navContact', 'Kontak'),
+        bi2('brandSub', 'Teks kecil di bawah nama', 'Boleh memakai {year}. Mis. "Sejak {year}".') ] },
+      { title: 'Bagian Tentang kami', fields: [
+        bi2('aboutEyebrow', 'Teks kecil di atas judul'), bi2('aboutTitle', 'Judul', 'Boleh memakai {city}, {name}, {short}, {year}.'),
+        bi2('aboutVisionTitle', 'Judul Visi'), bi2('aboutMissionTitle', 'Judul Misi'), bi2('aboutTimelineTitle', 'Judul Linimasa'),
+        bi2('aboutValuesTitle', 'Judul Nilai-nilai'), bi2('aboutCertTitle', 'Judul Sertifikasi') ] },
+      { title: 'Angka pencapaian', fields: [
+        bi2('statsTitle', 'Judul (untuk pembaca layar)'), bi2('statYearsLabel', 'Keterangan "tahun pengalaman"'), bi2('statProjectsLabel', 'Keterangan jumlah proyek'),
+        bi2('statClientsLabel', 'Keterangan jumlah klien'), bi2('statStaffLabel', 'Keterangan jumlah karyawan') ] },
+      { title: 'Bagian Bidang usaha', fields: [
+        bi2('servicesEyebrow', 'Teks kecil di atas judul'), bi2('servicesTitle', 'Judul'), bi2('servicesLead', 'Kalimat pengantar', '', true) ] },
+      { title: 'Bagian Proyek dan klien', fields: [
+        bi2('projectsEyebrow', 'Teks kecil di atas judul'), bi2('projectsTitle', 'Judul'), bi2('projectsLead', 'Kalimat pengantar', '', true),
+        bi2('projectsFilterAll', 'Tombol filter "Semua"'), bi2('projectsShowing', 'Kalimat jumlah proyek', 'Wajib memuat {n}, yaitu tempat angka jumlah proyek.'),
+        bi2('projectsEmpty', 'Pesan bila filter kosong'), bi2('projectsClientsTitle', 'Judul daftar klien'), bi2('projectsTestimonialsTitle', 'Judul testimoni'),
+        bi2('projectsClientLabel', 'Label "Klien"'), bi2('projectsLocationLabel', 'Label "Lokasi"'), bi2('projectsDialogCta', 'Tombol di jendela rincian proyek') ] },
+      { title: 'Bagian Tim', fields: [ bi2('teamEyebrow', 'Teks kecil di atas judul'), bi2('teamTitle', 'Judul'), bi2('teamLead', 'Kalimat pengantar', '', true) ] },
+      { title: 'Bagian Berita', fields: [ bi2('newsEyebrow', 'Teks kecil di atas judul'), bi2('newsTitle', 'Judul', 'Boleh memakai {short}.'), bi2('newsLead', 'Kalimat pengantar', '', true), bi2('newsClose', 'Tombol tutup') ] },
+      { title: 'Bagian Karir', fields: [
+        bi2('careersEyebrow', 'Teks kecil di atas judul'), bi2('careersTitle', 'Judul'), bi2('careersLead', 'Kalimat pengantar', '', true),
+        bi2('careersGeneral', 'Kalimat bila tidak ada posisi yang cocok', 'Diikuti alamat email lamaran kerja secara otomatis.'), bi2('careersSubjectPrefix', 'Awalan subjek email lamaran') ] },
+      { title: 'Bagian FAQ', fields: [ bi2('faqEyebrow', 'Teks kecil di atas judul'), bi2('faqTitle', 'Judul'), bi2('faqLead', 'Kalimat pengantar', '', true) ] },
+      { title: 'Bagian Kontak', fields: [
+        bi2('contactEyebrow', 'Teks kecil di atas judul'), bi2('contactTitle', 'Judul'), bi2('contactLead', 'Kalimat pengantar', '', true),
+        bi2('contactAddressLabel', 'Label "Alamat"'), bi2('contactPhoneLabel', 'Label "Telepon"'), bi2('contactEmailLabel', 'Label "Email"'),
+        bi2('contactWhatsappLabel', 'Label "WhatsApp"'), bi2('contactHoursLabel', 'Label "Jam operasional"'), bi2('contactFollowLabel', 'Label "Ikuti kami"') ] },
+      { title: 'Formulir pesan', fields: [
+        bi2('formTitle', 'Judul formulir'), bi2('formNameLabel', 'Label nama'), bi2('formEmailLabel', 'Label email'), bi2('formPhoneLabel', 'Label telepon'),
+        bi2('formServiceLabel', 'Label pilihan layanan'), bi2('formServiceGeneral', 'Pilihan "umum"'), bi2('formMessageLabel', 'Label pesan'),
+        bi2('formSubmit', 'Tombol kirim'), bi2('formSending', 'Teks saat mengirim'), bi2('formSuccess', 'Pesan berhasil terkirim', '', true), bi2('formError', 'Pesan gagal terkirim', '', true),
+        { k: 'formShowPhone', t: 'bool', l: 'Tampilkan kolom telepon' }, { k: 'formShowService', t: 'bool', l: 'Tampilkan pilihan layanan' } ] },
+      { title: 'Tombol dan tautan', fields: [
+        bi2('ctaContact', 'Tombol "Hubungi kami"'), bi2('ctaServices', 'Tombol lihat bidang usaha'), bi2('ctaDownload', 'Tombol unduh company profile'),
+        bi2('ctaConsult', 'Tombol konsultasi'), bi2('ctaReadMore', 'Tombol baca selengkapnya'), bi2('ctaApply', 'Tombol lamar'),
+        bi2('ctaDirections', 'Tombol petunjuk arah'), bi2('ctaChat', 'Tombol chat WhatsApp'), bi2('ctaViewDetails', 'Tombol lihat rincian') ] },
+      { title: 'Footer (bagian paling bawah)', fields: [
+        bi2('footerQuick', 'Judul tautan cepat'), bi2('footerServices', 'Judul daftar bidang usaha'), bi2('footerContact', 'Judul kontak'),
+        bi2('footerRights', 'Kalimat hak cipta', 'Boleh memakai {thisYear} dan {name}.') ] },
+      { title: 'Halaman tidak ditemukan (404)', hint: 'Teks di halaman 404 dikirim server, sehingga ikut berubah setelah disimpan.', fields: [
+        bi2('notFoundTitle', 'Judul'), bi2('notFoundText', 'Kalimat penjelasan', '', true), bi2('notFoundHome', 'Tombol kembali'), bi2('notFoundContact', 'Tombol hubungi') ] },
+      { title: 'Pesan WhatsApp otomatis', fields: [ bi2('whatsappMessage', 'Isi pesan awal saat pengunjung menekan tombol WhatsApp', 'Boleh memakai {name}.', true) ] },
+    ] },
     { group: 'Tampilan' },
     { id: 'look', icon: '🎨', title: 'Warna dan tampilan', help: 'Warna merek dan pengaturan tampil/sembunyi.', blocks: [
       { title: 'Warna utama', hint: 'Cukup ubah dua warna ini. Sistem menjaga teks tetap terbaca. Warna pendamping memakai bawaan.', fields: [
@@ -123,6 +173,7 @@
 
   /* ---------------- STATE ---------------- */
   let defaults = {}, overrides = {}, work = {}, dirtyKeys = new Set(), current = 'identity';
+  const pending = {}; let openAt = null;  // item baru yang baru ditambah dan belum berjudul
   const val = (k) => (k in work ? work[k] : defaults[k]);
   const setVal = (k, v) => { work[k] = v; dirtyKeys.add(k); markDirty(); };
   const markDirty = () => { $('#dirty').hidden = dirtyKeys.size === 0; };
@@ -200,27 +251,75 @@
 
   /* ---------------- DAFTAR ITEM ---------------- */
   function renderList(b) {
+    const keysFor = (n) => b.fields.flatMap((f) => keysOf(b.prefix, n, f));
+    const titleOf = (n) => { const tk = b.prefix + n + b.titleKey; return String(val(tk) || val(tk.replace(/Id$/, 'En')) || '').trim(); };
+    const filled = () => { const a = []; for (let n = 1; n <= b.count; n++) if (titleOf(n)) a.push(n); return a; };
+    const clearVal = (k) => (typeof defaults[k] === 'number' ? 0 : '');
+    const rowsOf = () => filled().map((n) => keysFor(n).map((k) => val(k)));
+    // Tulis ulang semua slot dari urutan baris: item terisi dirapatkan ke atas, sisanya dikosongkan.
+    const rewrite = (rows) => {
+      for (let n = 1; n <= b.count; n++) {
+        keysFor(n).forEach((k, i) => {
+          const nv = rows[n - 1] ? (rows[n - 1][i] ?? clearVal(k)) : clearVal(k);
+          if ((val(k) ?? '') !== nv) setVal(k, nv);
+        });
+      }
+    };
+    const lower = b.label.toLowerCase();
+    if (pending[b.prefix] && titleOf(pending[b.prefix])) delete pending[b.prefix];  // item baru sudah berjudul: bukan "baru" lagi
+    const rows0 = rowsOf();
     const box = el('div', { class: 'items' });
+    let shown = 0;
     for (let n = 1; n <= b.count; n++) {
-      const tk = b.prefix + n + b.titleKey;
-      const title = () => String(val(tk) || val(tk.replace(/Id$/, 'En')) || '').trim();
+      const isFilled = titleOf(n) !== '', isPending = pending[b.prefix] === n;
+      if (!isFilled && !isPending) continue;
+      const pos = isFilled ? filled().indexOf(n) : -1;
+      shown++;
       const item = el('div', { class: 'item' });
       const label = el('span', { class: 'item-title' });
-      const refresh = () => { const t = title(); label.textContent = t || '(kosong — isi untuk menambah ' + b.label.toLowerCase() + ')'; item.classList.toggle('empty', !t); };
-      const head = el('div', { class: 'item-head', onclick: () => item.classList.toggle('open') }, el('span', { class: 'item-no', text: n }), label, el('span', { class: 'chev', text: '▶' }));
+      const refresh = () => { const t = titleOf(n); label.textContent = t || '(judul masih kosong — isi agar tampil di website)'; item.classList.toggle('empty', !t); };
+      const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
+      const up = el('button', { class: 'btn small icon', type: 'button', title: 'Naikkan', 'aria-label': 'Naikkan', text: '\u25B2', disabled: pos <= 0, onclick: stop(() => { const r = rowsOf(); [r[pos - 1], r[pos]] = [r[pos], r[pos - 1]]; rewrite(r); render(); }) });
+      const down = el('button', { class: 'btn small icon', type: 'button', title: 'Turunkan', 'aria-label': 'Turunkan', text: '\u25BC', disabled: pos < 0 || pos >= rows0.length - 1, onclick: stop(() => { const r = rowsOf(); [r[pos + 1], r[pos]] = [r[pos], r[pos + 1]]; rewrite(r); render(); }) });
+      const head = el('div', { class: 'item-head', onclick: () => item.classList.toggle('open') }, el('span', { class: 'item-no', text: shown }), label, up, down, el('span', { class: 'chev', text: '\u25B6' }));
       const body = el('div', { class: 'item-body' });
       const grid = el('div', { class: 'grid' });
       b.fields.forEach((f) => grid.append(control(f, keysOf(b.prefix, n, f))));
-      body.append(grid);
-      body.append(el('div', { class: 'item-actions' }, el('button', { class: 'btn small danger', type: 'button', text: 'Kosongkan item ini', onclick: () => {
-        if (!confirm('Kosongkan ' + b.label.toLowerCase() + ' nomor ' + n + '? Item ini akan hilang dari website setelah Anda menyimpan.')) return;
-        b.fields.forEach((f) => keysOf(b.prefix, n, f).forEach((k) => { if (typeof defaults[k] === 'number') setVal(k, 0); else setVal(k, ''); }));
-        render(); } })));
-      body.addEventListener('input', refresh); item.append(head, body); refresh(); box.append(item);
+      body.append(grid, el('div', { class: 'item-actions' }, el('button', { class: 'btn small danger', type: 'button', text: 'Hapus item ini', onclick: () => {
+        const warn = b.prefix === 'service' ? ' Proyek yang memakai kode bidang usaha ini akan kehilangan filternya.' : '';
+        if (!confirm('Hapus ' + lower + ' "' + (titleOf(n) || 'tanpa judul') + '"? Item di bawahnya naik satu nomor, dan item ini hilang dari website setelah Anda menyimpan.' + warn)) return;
+        const r = rowsOf(); if (pos >= 0) r.splice(pos, 1);
+        delete pending[b.prefix]; rewrite(r); render(); } })));
+      let hadTitle = isFilled;
+      body.addEventListener('input', () => {
+        refresh();
+        const has = titleOf(n) !== '';
+        if (has === hadTitle) return;
+        // Judul berubah dari kosong ke terisi (atau sebaliknya): urutan, penghitung, dan batas harus dihitung ulang.
+        // Gambar ulang daftar ini saja, lalu kembalikan fokus ke kolom yang sedang diketik supaya tidak loncat.
+        hadTitle = has;
+        const active = document.activeElement, key = active && active.dataset ? active.dataset.key : null, pos2 = active && active.selectionStart;
+        const open = new Set(); $$('.item.open', box).forEach((it) => open.add($('.item-no', it).textContent));
+        const card = box.closest('.card'); const fresh = renderList(b);
+        card.replaceWith(fresh);
+        $$('.item', fresh).forEach((it) => { if (open.has($('.item-no', it).textContent)) it.classList.add('open'); });
+        if (key) { const again = fresh.querySelector('[data-key="' + key + '"]'); if (again) { again.focus({ preventScroll: true }); try { again.setSelectionRange(pos2, pos2); } catch (e) { /* bukan kolom teks */ } } }
+      });
+      item.append(head, body); refresh(); box.append(item);
+      if (openAt && openAt.prefix === b.prefix && openAt.n === n) {
+        item.classList.add('open'); openAt = null;
+        setTimeout(() => { item.scrollIntoView({ block: 'center', behavior: 'smooth' }); const f = $('input,textarea', body); if (f) f.focus({ preventScroll: true }); }, 0);
+      }
     }
-    return el('div', { class: 'card' }, el('h3', { text: b.label }), el('p', { class: 'hint', text: 'Klik satu baris untuk membuka dan mengubahnya. Kosongkan judul untuk menyembunyikan item.' }), box);
+    if (!shown) box.append(el('p', { class: 'muted empty-note', text: 'Belum ada ' + lower + '. Tekan tombol Tambah di bawah. Selama kosong, bagian ini tidak tampil di website.' }));
+    const full = rows0.length >= b.count;
+    const add = el('button', { class: 'btn primary', type: 'button', disabled: full, text: full ? 'Batas ' + b.count + ' tercapai' : '+ Tambah ' + lower, onclick: () => {
+      const rows = rowsOf(); if (rows.length >= b.count) return;
+      rewrite(rows); pending[b.prefix] = rows.length + 1; openAt = { prefix: b.prefix, n: rows.length + 1 }; render(); } });
+    return el('div', { class: 'card' }, el('h3', { text: b.label }),
+      el('p', { class: 'hint', text: 'Klik satu baris untuk membuka dan mengubahnya. Tombol \u25B2 \u25BC mengubah urutan. Item dengan judul kosong tidak tampil di website.' }),
+      box, el('div', { class: 'item-actions list-foot' }, add, el('span', { class: 'muted', text: rows0.length + ' dari maksimal ' + b.count })));
   }
-
   /* ---------------- PESAN & AKUN ---------------- */
   async function renderMessages(root) {
     root.append(el('p', { class: 'muted', text: 'Memuat…' }));
@@ -241,6 +340,39 @@
   }
   function updateBadge(n) { const b = $('#badge-messages'); if (b) { b.textContent = n; b.hidden = !n; } }
 
+  function usersCard() {
+    const list = el('div', { class: 'userlist' }), msg = el('div', { class: 'err' });
+    const nu = el('input', { autocomplete: 'off', placeholder: 'nama pengguna baru' }), np = el('input', { type: 'password', autocomplete: 'new-password', placeholder: 'kata sandi (min. 8 karakter)' });
+    async function refresh() {
+      list.innerHTML = '';
+      try {
+        const d = await api('/api/admin/users');
+        d.users.forEach((u) => {
+          const mine = u.username === d.me;
+          list.append(el('div', { class: 'userrow' },
+            el('div', {}, el('b', { text: u.username }), mine ? el('span', { class: 'muted', text: '  (Anda)' }) : null, el('div', { class: 'muted', text: 'dibuat ' + u.created_at })),
+            el('div', { class: 'item-actions' },
+              el('button', { class: 'btn small', type: 'button', text: 'Atur ulang sandi', onclick: async () => {
+                const p = prompt('Kata sandi baru untuk "' + u.username + '" (minimal 8 karakter):'); if (p == null) return;
+                if (p.length < 8) { toast('Kata sandi minimal 8 karakter.', 'bad'); return; }
+                try { await api('/api/admin/users/' + encodeURIComponent(u.username) + '/password', { method: 'POST', body: JSON.stringify({ password: p }) }); toast('Kata sandi "' + u.username + '" diganti.', 'good'); } catch (e) { toast(e.message, 'bad'); } } }),
+              mine ? null : el('button', { class: 'btn small danger', type: 'button', text: 'Hapus', onclick: async () => {
+                if (!confirm('Hapus akun "' + u.username + '"? Orang itu tidak bisa masuk lagi.')) return;
+                try { await api('/api/admin/users/' + encodeURIComponent(u.username), { method: 'DELETE' }); toast('Akun dihapus.', 'good'); refresh(); } catch (e) { toast(e.message, 'bad'); } } }))));
+        });
+      } catch (e) { list.append(el('div', { class: 'err', text: e.message })); }
+    }
+    refresh();
+    const add = el('button', { class: 'btn primary', type: 'button', text: 'Tambah admin', onclick: async () => {
+      msg.textContent = '';
+      if (nu.value.trim().length < 3) { msg.textContent = 'Nama pengguna minimal 3 karakter (huruf, angka, titik, strip, garis bawah).'; return; }
+      if (np.value.length < 8) { msg.textContent = 'Kata sandi minimal 8 karakter.'; return; }
+      try { await api('/api/admin/users', { method: 'POST', body: JSON.stringify({ username: nu.value.trim(), password: np.value }) }); nu.value = np.value = ''; toast('Admin ditambahkan.', 'good'); refresh(); } catch (e) { msg.textContent = e.message; } } });
+    return el('div', { class: 'card' }, el('h3', { text: 'Kelola admin' }),
+      el('p', { class: 'hint', text: 'Satu akun untuk tiap orang. Akun yang dihapus langsung tidak bisa dipakai lagi, termasuk bila orangnya sedang masuk.' }),
+      list, el('div', { class: 'grid' }, el('div', { class: 'field' }, el('label', { text: 'Admin baru' }), nu), el('div', { class: 'field' }, el('label', { text: 'Kata sandi' }), np)), msg, el('div', { class: 'item-actions' }, add));
+  }
+
   function renderAccount(root) {
     const cur = el('input', { type: 'password', autocomplete: 'current-password' }), nw = el('input', { type: 'password', autocomplete: 'new-password' }), nw2 = el('input', { type: 'password', autocomplete: 'new-password' });
     const msg = el('div', { class: 'err' });
@@ -254,6 +386,7 @@
       try { await api('/api/admin/reset', { method: 'POST' }); toast('Isi dikembalikan ke bawaan.', 'good'); await load(); render(); } catch (e) { toast(e.message, 'bad'); } } });
     root.append(el('div', { class: 'card' }, el('h3', { text: 'Ganti kata sandi' }), el('div', { class: 'grid' },
       el('div', { class: 'field full' }, el('label', { text: 'Kata sandi sekarang' }), cur), el('div', { class: 'field' }, el('label', { text: 'Kata sandi baru (minimal 8 karakter)' }), nw), el('div', { class: 'field' }, el('label', { text: 'Ulangi kata sandi baru' }), nw2)), msg, el('div', { class: 'item-actions' }, btn)),
+      usersCard(),
       el('div', { class: 'card' }, el('h3', { text: 'Cadangkan dan pulihkan isi' }),
         el('p', { class: 'hint', text: 'Unduh seluruh perubahan isi website ke satu berkas, atau pulihkan dari berkas cadangan. Memulihkan akan MENGGANTI semua isi saat ini. Pesan masuk dan akun admin tidak ikut.' }),
         el('div', { class: 'item-actions' },
@@ -317,9 +450,9 @@
   async function load() { const d = await api('/api/admin/defaults'); defaults = d.defaults; overrides = d.overrides; work = { ...overrides }; dirtyKeys.clear(); markDirty(); }
   async function showLogin() {
     $('#app-view').hidden = true; $('#login-view').hidden = false;
-    let needed = false;
-    try { needed = (await (await fetch('/api/admin/setup')).json()).needed === true; } catch (e) { /* anggap sudah ada akun */ }
-    $('#setup-form').hidden = !needed; $('#login-form').hidden = needed;
+    let needed = false, needsKey = false;
+    try { const s = await (await fetch('/api/admin/setup')).json(); needed = s.needed === true; needsKey = s.needs_key === true; } catch (e) { /* anggap sudah ada akun */ }
+    $('#setup-form').hidden = !needed; $('#login-form').hidden = needed; $('#su-key-wrap').hidden = !needsKey;
     (needed ? $('#su-user') : $('#lg-user')).focus();
   }
   $('#setup-form').addEventListener('submit', async (e) => {
@@ -327,8 +460,8 @@
     if ($('#su-pass').value.length < 8) { err.textContent = 'Kata sandi minimal 8 karakter.'; return; }
     if ($('#su-pass').value !== $('#su-pass2').value) { err.textContent = 'Pengulangan kata sandi tidak sama.'; return; }
     try {
-      await api('/api/admin/setup', { method: 'POST', body: JSON.stringify({ username: $('#su-user').value.trim(), password: $('#su-pass').value }) });
-      $('#su-pass').value = $('#su-pass2').value = ''; showApp();
+      await api('/api/admin/setup', { method: 'POST', body: JSON.stringify({ username: $('#su-user').value.trim(), password: $('#su-pass').value, key: $('#su-key').value }) });
+      $('#su-pass').value = $('#su-pass2').value = $('#su-key').value = ''; showApp();
     } catch (x) { err.textContent = x.message; }
   });
   async function showApp() { $('#login-view').hidden = true; $('#app-view').hidden = false; await load(); render(); try { const m = await api('/api/admin/messages'); updateBadge(m.messages.filter((x) => !x.is_read).length); } catch (e) { /* abaikan */ } }

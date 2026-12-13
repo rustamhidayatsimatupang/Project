@@ -75,12 +75,27 @@ window.VARIABEL = {
   x: "",                                   // X (Twitter): isi alamat akun untuk menampilkannya
   tiktok: "",                              // TikTok: isi alamat akun untuk menampilkannya
 
-  /* ---- Jam operasional (tiap baris satu { days, time }; tulis dua bahasa berdampingan) ---- */
-  hours: [
-    { days: { id: "Senin – Jumat", en: "Monday – Friday" }, time: { id: "08.00 – 17.00 WIB", en: "08:00 – 17:00 WIB" } },
-    { days: { id: "Sabtu", en: "Saturday" }, time: { id: "08.00 – 12.00 WIB", en: "08:00 – 12:00 WIB" } },
-    { days: { id: "Minggu & hari libur", en: "Sunday & public holidays" }, time: { id: "Tutup", en: "Closed" } }
-  ],
+  /* ---- Jam operasional (slot 1-5; kosongkan hari untuk menghapus baris) ---- */
+  hours1DaysId: "Senin – Jumat",
+  hours1DaysEn: "Monday – Friday",
+  hours1TimeId: "08.00 – 17.00 WIB",
+  hours1TimeEn: "08:00 – 17:00 WIB",
+  hours2DaysId: "Sabtu",
+  hours2DaysEn: "Saturday",
+  hours2TimeId: "08.00 – 12.00 WIB",
+  hours2TimeEn: "08:00 – 12:00 WIB",
+  hours3DaysId: "Minggu & hari libur",
+  hours3DaysEn: "Sunday & public holidays",
+  hours3TimeId: "Tutup",
+  hours3TimeEn: "Closed",
+  hours4DaysId: "",
+  hours4DaysEn: "",
+  hours4TimeId: "",
+  hours4TimeEn: "",
+  hours5DaysId: "",
+  hours5DaysEn: "",
+  hours5TimeId: "",
+  hours5TimeEn: "",
 
   /* =====================================================================
      WARNA MEREK  (kode warna 6 digit: #rrggbb)
@@ -493,6 +508,7 @@ window.VARIABEL = {
      ===================================================================== */
   logoFile: "assets/logo.svg",             // logo di header, footer, dan halaman 404 (alamat relatif dari folder website)
   faviconFile: "assets/favicon.svg",       // ikon di tab browser (.svg, .png, atau .ico)
+  appIconFile: "",                         // ikon aplikasi ponsel (PNG persegi, minimal 512x512). Kosong = pakai assets/icon-192.png, icon-512.png, dan apple-touch-icon.png bawaan
 
 
   /* #####################################################################
@@ -1197,7 +1213,7 @@ window.VARIABEL = {
   career1TypeId: "Penuh waktu",
   career1TypeEn: "Full-time",
   career1Req1Id: "S1 Teknik Sipil, pengalaman minimal 2 tahun",
-  career1Req1En: "Bachelorâ€™s in Civil Engineering, 2+ years of experience",
+  career1Req1En: "Bachelor’s in Civil Engineering, 2+ years of experience",
   career1Req2Id: "Mampu membaca gambar kerja dan menyusun laporan progres",
   career1Req2En: "Able to read shop drawings and write progress reports",
   career1Req3Id: "Bersedia ditempatkan di lokasi proyek",
@@ -1235,7 +1251,7 @@ window.VARIABEL = {
   career3TypeId: "Kontrak 1 tahun",
   career3TypeEn: "1-year contract",
   career3Req1Id: "D3/S1 semua jurusan, teliti dan rapi dalam pencatatan",
-  career3Req1En: "Diploma/Bachelorâ€™s in any field, careful and tidy with records",
+  career3Req1En: "Diploma/Bachelor’s in any field, careful and tidy with records",
   career3Req2Id: "Menguasai Excel; pengalaman sistem gudang menjadi nilai tambah",
   career3Req2En: "Proficient in Excel; warehouse system experience is a plus",
   career3Req3Id: "Bersedia bekerja dengan jadwal bergilir",

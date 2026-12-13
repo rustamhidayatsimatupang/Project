@@ -93,7 +93,7 @@ input[type=color] { width:46px; height:36px; padding:2px; border:1px solid #c7d2
 .row input { flex:1; }
 
 @media (max-width: 860px) {
-  #app-view { grid-template-columns:1fr; }
+  #app-view { grid-template-columns:minmax(0,1fr); }
   .side { position:static; height:auto; }
   #nav { display:flex; flex-wrap:wrap; gap:4px; }
   #nav .grp { display:none; }
@@ -101,3 +101,28 @@ input[type=color] { width:46px; height:36px; padding:2px; border:1px solid #c7d2
   .grid, .langs { grid-template-columns:1fr; }
   .topbar { flex-direction:column; align-items:flex-start; }
 }
+
+@media (max-width: 600px) {
+  .side-foot { flex-direction:row; align-items:center; }
+  #nav { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:10px; }
+  #nav button { white-space:nowrap; padding:11px 14px; }
+  .content { padding:16px 14px 80px; max-width:100vw; }
+  .item-head { flex-wrap:wrap; }
+  .item-title { white-space:normal; }
+  .btn { min-height:42px; }
+  input, select, textarea { font-size:16px; }  /* mencegah iOS memperbesar layar saat mengetik */
+  .toast { left:12px; right:12px; max-width:none; }
+  .userrow { flex-direction:column; align-items:flex-start; }
+}
+
+/* kelola admin */
+.userrow { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--line); flex-wrap:wrap; }
+.userrow:first-child { border-top:0; }
+.userlist { margin-bottom:12px; }
+
+/* daftar item: tombol urutan dan tambah */
+.btn.icon { padding:2px 8px; min-width:30px; font-size:.75em; flex-shrink:0; }
+.btn.icon:disabled { opacity:.3; cursor:default; }
+.list-foot { align-items:center; margin-top:14px; }
+.empty-note { padding:10px 2px; margin:0; }
+.btn:disabled { opacity:.55; cursor:not-allowed; }
