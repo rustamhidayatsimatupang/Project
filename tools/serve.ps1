@@ -33,19 +33,30 @@ $mime = @{
   '.xml'  = 'application/xml; charset=utf-8'; '.woff2' = 'font/woff2'
 }
 
-$listener = New-Object System.Net.HttpListener
-$prefix = "http://localhost:$Port/"
-$listener.Prefixes.Add($prefix)
+# Coba port yang diminta, lalu naik satu per satu (sampai 10 port) bila sedang dipakai program lain.
+# Rentang 8080-8090 diizinkan oleh API formulir (ALLOWED_ORIGINS), jadi formulir tetap bisa mengirim pesan.
+$listener = $null
+$prefix = $null
+$lastError = $null
+for ($try = $Port; $try -le ($Port + 10); $try++) {
+  $l = New-Object System.Net.HttpListener
+  $l.Prefixes.Add("http://localhost:$try/")
+  try {
+    $l.Start()
+    $listener = $l
+    $prefix = "http://localhost:$try/"
+    if ($try -ne $Port) { Write-Host "  Port $Port sedang dipakai program lain, memakai port $try." -ForegroundColor Yellow }
+    break
+  } catch {
+    $lastError = $_.Exception.Message
+    $l.Close()
+  }
+}
 
-try {
-  $listener.Start()
-} catch {
+if (-not $listener) {
   Write-Host ""
-  Write-Host "Gagal memulai server di port $Port." -ForegroundColor Red
-  Write-Host "Kemungkinan port itu sedang dipakai program lain. Coba port lain, misalnya:" -ForegroundColor Yellow
-  Write-Host "  powershell -ExecutionPolicy Bypass -File tools\serve.ps1 -Port 9000"
-  Write-Host ""
-  Write-Host "Rincian: $($_.Exception.Message)" -ForegroundColor DarkGray
+  Write-Host "Gagal memulai server (port $Port sampai $($Port + 10) semuanya terpakai)." -ForegroundColor Red
+  Write-Host "Rincian: $lastError" -ForegroundColor DarkGray
   exit 1
 }
 
