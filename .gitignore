@@ -9,3 +9,6 @@
 *.pem
 learn
 learn.pub
+
+# Hasil build (dibuat ulang dengan tools\buat-paket.ps1)
+dist/
