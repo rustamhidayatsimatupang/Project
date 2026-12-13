@@ -108,21 +108,23 @@
         { k: 'Req4', t: 'bi', l: 'Persyaratan 4' }, { k: 'Req5', t: 'bi', l: 'Persyaratan 5' } ], 'Lowongan') ] },
     { id: 'faq', icon: '❓', title: 'Pertanyaan umum (FAQ)', help: 'Pertanyaan yang sering diajukan. Tambah, hapus, dan ubah urutannya di sini.', blocks: [
       list('faq', 10, 'QId', [{ k: 'Q', t: 'bi', l: 'Pertanyaan' }, { k: 'A', t: 'biarea', l: 'Jawaban' }], 'Pertanyaan') ] },
-    { id: 'about', icon: '🏛️', title: 'Profil perusahaan', help: 'Teks "Tentang Kami": paragraf, misi, linimasa, nilai, dan sertifikasi.', blocks: [
+    { id: 'about', icon: '🏛️', title: 'Profil perusahaan', help: 'Seluruh bagian "Tentang Kami": judul, paragraf, visi, misi, jejak perjalanan, nilai, dan sertifikasi.', blocks: [
+      { title: 'Judul bagian Tentang Kami', hint: 'Mis. "Berakar di {city}, Bekerja untuk Seluruh Negeri". Boleh memakai {city}, {name}, {short}, {year}.', fields: [
+        bi2('aboutEyebrow', 'Teks kecil di atas judul'), bi2('aboutTitle', 'Judul utama') ] },
+      { title: 'Judul sub-bagian', hint: 'Judul kecil di atas Visi, Misi, linimasa, nilai, dan sertifikasi.', fields: [
+        bi2('aboutVisionTitle', 'Judul Visi'), bi2('aboutMissionTitle', 'Judul Misi'), bi2('aboutTimelineTitle', 'Judul Jejak Perjalanan (linimasa)'),
+        bi2('aboutValuesTitle', 'Judul Nilai-nilai'), bi2('aboutCertTitle', 'Judul Sertifikasi') ] },
+      { title: 'Visi', fields: [ { k: 'vision', t: 'biarea', l: 'Isi Visi', suffix: ['visionId', 'visionEn'] } ] },
       list('aboutPara', 4, 'Id', [{ k: '', t: 'biarea', l: 'Isi paragraf', suffixOnly: true }], 'Paragraf'),
       list('mission', 6, 'Id', [{ k: '', t: 'bi', l: 'Misi', suffixOnly: true }], 'Misi'),
       list('timeline', 8, 'TextId', [{ k: 'Year', t: 'text', l: 'Tahun', h: 'Kosong = tahun berdiri.' }, { k: 'Text', t: 'bi', l: 'Kejadian' }], 'Linimasa'),
       list('value', 8, 'TitleId', [{ k: 'Icon', t: 'icon', l: 'Ikon' }, { k: 'Title', t: 'bi', l: 'Nilai' }, { k: 'Text', t: 'biarea', l: 'Penjelasan' }], 'Nilai perusahaan'),
       list('cert', 8, 'NameId', [{ k: 'Icon', t: 'icon', l: 'Ikon' }, { k: 'Name', t: 'bi', l: 'Nama sertifikat / legalitas' }, { k: 'Detail', t: 'bi', l: 'Keterangan' }], 'Sertifikasi') ] },
-    { id: 'texts', icon: '\u270F\uFE0F', title: 'Teks halaman', help: 'Judul bagian, kalimat pengantar, nama menu, tombol, dan formulir. Kosongkan satu bahasa agar memakai bahasa lainnya.', blocks: [
+    { id: 'texts', icon: '\u270F\uFE0F', title: 'Teks halaman', help: 'Judul bagian, kalimat pengantar, nama menu, tombol, dan formulir. Judul bagian Tentang Kami ada di menu Profil perusahaan. Kosongkan satu bahasa agar memakai bahasa lainnya.', blocks: [
       { title: 'Menu navigasi (atas halaman)', fields: [
         bi2('navAbout', 'Tentang'), bi2('navServices', 'Bidang usaha'), bi2('navProjects', 'Proyek'), bi2('navTeam', 'Tim'),
         bi2('navNews', 'Berita'), bi2('navCareers', 'Karir'), bi2('navFaq', 'FAQ'), bi2('navContact', 'Kontak'),
         bi2('brandSub', 'Teks kecil di bawah nama', 'Boleh memakai {year}. Mis. "Sejak {year}".') ] },
-      { title: 'Bagian Tentang kami', fields: [
-        bi2('aboutEyebrow', 'Teks kecil di atas judul'), bi2('aboutTitle', 'Judul', 'Boleh memakai {city}, {name}, {short}, {year}.'),
-        bi2('aboutVisionTitle', 'Judul Visi'), bi2('aboutMissionTitle', 'Judul Misi'), bi2('aboutTimelineTitle', 'Judul Linimasa'),
-        bi2('aboutValuesTitle', 'Judul Nilai-nilai'), bi2('aboutCertTitle', 'Judul Sertifikasi') ] },
       { title: 'Angka pencapaian', fields: [
         bi2('statsTitle', 'Judul (untuk pembaca layar)'), bi2('statYearsLabel', 'Keterangan "tahun pengalaman"'), bi2('statProjectsLabel', 'Keterangan jumlah proyek'),
         bi2('statClientsLabel', 'Keterangan jumlah klien'), bi2('statStaffLabel', 'Keterangan jumlah karyawan') ] },
@@ -167,6 +169,10 @@
       { title: 'Halaman tidak ditemukan (404)', hint: 'Teks di halaman 404 dikirim server, sehingga ikut berubah setelah disimpan.', fields: [
         bi2('notFoundTitle', 'Judul'), bi2('notFoundText', 'Kalimat penjelasan', '', true), bi2('notFoundHome', 'Tombol kembali'), bi2('notFoundContact', 'Tombol hubungi') ] },
       { title: 'Pesan WhatsApp otomatis', fields: [ bi2('whatsappMessage', 'Isi pesan awal saat pengunjung menekan tombol WhatsApp', 'Boleh memakai {name}.', true) ] },
+      { title: 'Teks untuk pembaca layar dan navigasi', hint: 'Tidak terlihat di layar, dibacakan alat bantu bagi pengguna tunanetra. Terjemahkan saja bila bahasa diganti.', fields: [
+        bi2('skipLink', 'Tautan "lewati ke konten"'), bi2('navLabel', 'Nama menu utama'), bi2('openMenu', 'Tombol buka menu (ponsel)'),
+        bi2('closeMenu', 'Tombol tutup menu (ponsel)'), bi2('langLabel', 'Pilihan bahasa'),
+        bi2('projectsFilterLabel', 'Saringan proyek'), bi2('projectsRating', 'Penilaian bintang') ] },
     ] },
     { group: 'Tampilan' },
     { id: 'look', icon: '🎨', title: 'Warna dan tampilan', help: 'Warna merek dan pengaturan tampil/sembunyi.', blocks: [

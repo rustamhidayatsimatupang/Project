@@ -69,7 +69,7 @@
 <tr><td>Berita</td><td>Hingga 6 berita</td></tr>
 <tr><td>Lowongan kerja</td><td>Hingga 8 lowongan, masing-masing 5 persyaratan</td></tr>
 <tr><td>Pertanyaan umum (FAQ)</td><td>Hingga 10 pertanyaan dan jawaban</td></tr>
-<tr><td>Profil perusahaan</td><td>Paragraf, misi, linimasa, nilai, dan sertifikasi</td></tr>
+<tr><td>Profil perusahaan</td><td>Judul bagian Tentang Kami, visi, paragraf, misi, jejak perjalanan, nilai, dan sertifikasi</td></tr>
 <tr><td>Teks halaman</td><td>Judul tiap bagian, kalimat pengantar, nama menu, tombol, formulir, footer, halaman 404, pesan WhatsApp</td></tr>
 <tr><td>Warna dan tampilan</td><td>Warna merek, serta tampilkan atau sembunyikan bagian</td></tr>
 <tr><td>Pesan masuk</td><td>Pesan dari formulir kontak di website</td></tr>
@@ -146,7 +146,7 @@ Pengunjung --> mengisi formulir ------+                 dan pesan masuk)</div>
 <tr><td>Berita</td><td>Tanggal dipilih dari kalender dan tampil di kartu berita. Urutan kartu mengikuti nomor baris (1, 2, 3, ...), bukan tanggal. Taruh berita terbaru di nomor paling atas.</td></tr>
 <tr><td>FAQ</td><td>Tambah, hapus, dan urutkan pertanyaan seperti daftar lainnya (maksimal 10).</td></tr>
 <tr><td>Teks halaman</td><td>Lihat 4.9.</td></tr>
-<tr><td>Profil perusahaan</td><td>Berisi paragraf Tentang Kami, misi, linimasa, nilai, dan sertifikasi. <b>Tulis hanya sertifikat yang benar-benar dimiliki</b>.</td></tr>
+<tr><td>Profil perusahaan</td><td>Berisi seluruh bagian Tentang Kami: judul (mis. "Berakar di {city}, Bekerja untuk Seluruh Negeri"), judul sub-bagian ("Jejak Perjalanan", "Visi", "Misi", dll.), visi, paragraf, misi, jejak perjalanan, nilai, dan sertifikasi. <b>Tulis hanya sertifikat yang benar-benar dimiliki</b>.</td></tr>
 <tr><td>Warna dan tampilan</td><td>Lihat 4.6.</td></tr>
 </table>
 
@@ -190,10 +190,11 @@ Pengunjung --> mengisi formulir ------+                 dan pesan masuk)</div>
 <table>
 <tr><th style="width:30%">Kelompok</th><th>Yang bisa diubah</th></tr>
 <tr><td>Menu navigasi</td><td>Nama tiap menu di atas halaman (Tentang, Bidang usaha, Proyek, dan lainnya) dan teks kecil di bawah nama perusahaan</td></tr>
-<tr><td>Bagian Tentang, Angka pencapaian, Bidang usaha, Proyek dan klien, Tim, Berita, Karir, FAQ, Kontak</td><td>Teks kecil di atas judul, judul, kalimat pengantar, dan label di dalamnya (mis. "Klien", "Lokasi", "Jam operasional")</td></tr>
+<tr><td>Angka pencapaian, Bidang usaha, Proyek dan klien, Tim, Berita, Karir, FAQ, Kontak</td><td>Teks kecil di atas judul, judul, kalimat pengantar, dan label di dalamnya (mis. "Klien", "Lokasi", "Jam operasional")</td></tr>
 <tr><td>Formulir pesan</td><td>Judul, label kolom, contoh isian, tombol kirim, pesan berhasil, gagal, dan pesan kesalahan tiap kolom, panjang minimum pesan, serta tampil/sembunyi kolom telepon dan pilihan layanan</td></tr>
 <tr><td>Tujuan formulir</td><td>Ke mana pesan dikirim. <code>/api/contact</code> (bawaan) berarti masuk ke menu <b>Pesan masuk</b> di admin ini. Bisa diganti alamat Web3Forms atau Formspree, dengan <b>Access Key</b> bila perlu. Kosong = membuka aplikasi email pengunjung.</td></tr>
 <tr><td>Tombol dan tautan</td><td>"Hubungi kami", "Konsultasikan", "Lamar", "Petunjuk arah", "Lihat rincian", dan lainnya</td></tr>
+<tr><td>Teks untuk pembaca layar</td><td>Tulisan yang tidak terlihat di layar tetapi dibacakan alat bantu bagi pengguna tunanetra: "Lewati ke konten utama", nama menu, tombol buka/tutup menu, pilihan bahasa, dan saringan proyek</td></tr>
 <tr><td>Footer, halaman 404, pesan WhatsApp</td><td>Judul footer, kalimat hak cipta, teks halaman tidak ditemukan, dan isi pesan awal WhatsApp</td></tr>
 </table>
 <ul>
@@ -340,7 +341,7 @@ docker compose up -d --build            # pasang ulang setelah pembaruan</pre>
 <li><b>Semua hal terkait merek sudah bisa diubah dari admin:</b> logo, ikon tab, ikon aplikasi ponsel, gambar pratinjau, warna, halaman 404, robots, dan sitemap.</li>
 <li><b>Sitemap hanya berisi satu halaman</b> (beranda), karena website ini satu halaman. Itu memang sesuai strukturnya.</li>
 <li><b>Admin di ponsel</b> sudah diuji pada lebar layar ponsel untuk daftar item (isi tidak meluap), tetapi <b>tidak semua menu diuji satu per satu</b> di ponsel sungguhan. Menu atas digeser ke samping. Untuk mengisi banyak data, gunakan komputer.</li>
-<li><b>Yang sengaja tidak ada di admin</b> (salah isi bisa merusak tampilan atau keamanan, atau sudah dihitung otomatis): jenis huruf, kerapatan sudut, lebar dan tinggi tata letak, warna turunan, kode bahasa dan negara untuk mesin pencari, serta tulisan untuk pembaca layar seperti "Lewati ke konten utama". Semua itu ada di <code>js/variabel.js</code> bagi pengembang. Yang lainnya, termasuk peta Google, tujuan formulir, dan Access Key, sudah di admin.</li>
+<li><b>Yang sengaja tidak ada di admin</b> (salah isi bisa merusak tampilan atau keamanan, atau sudah dihitung otomatis): jenis huruf, kerapatan sudut, lebar dan tinggi tata letak, warna turunan, serta jenis usaha, kode negara, dan format tanggal untuk Google. Semua itu ada di <code>js/variabel.js</code> bagi pengembang. Yang lainnya, termasuk peta Google, tujuan formulir, dan Access Key, sudah di admin.</li>
 </ul>
 
 <p class="sub" style="margin-top:20px">Dokumen ini tidak memuat kata sandi. Kata sandi database dan admin disimpan di berkas <code>.env</code> dan database, yang tidak ikut ke GitHub.</p>
