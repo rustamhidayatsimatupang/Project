@@ -221,6 +221,7 @@ Hampir semua isi website kini ada di **`js/variabel.js`**, termasuk daftar berik
 | Kata klien kami | `testimony1…6` | 6 |
 | Tim manajemen | `member1…8` | 8 |
 | Kabar terbaru (berita) | `news1…6` | 6, tiap berita punya 5 paragraf (`Body1…5`) |
+| Lowongan karir | `career1…8` | 8, tiap lowongan punya 5 persyaratan (`Req1…5`) |
 
 Aturan yang perlu diingat:
 
@@ -241,6 +242,7 @@ Setelah menyimpan, **muat ulang** halaman di browser. Daftar tidak memerlukan `t
 | Satu testimoni | `testimonyNQuote`, `testimonyNName`, `testimonyNRole`, `testimonyNCompany` |
 | Satu anggota tim | `memberNName`, `memberNInitials`, `memberNPhoto`, `memberNRole`, `memberNBio` |
 | Satu berita | `newsNCode` (kode unik), `newsNDate` (`"2026-12-01"`), `newsNIcon`, `newsNCategory`, `newsNTitle`, `newsNExcerpt`, `newsNBody1…5` |
+| Satu lowongan karir | `careerNTitle` (posisi), `careerNDept` (divisi), `careerNLocation` (lokasi), `careerNType` (jenis kerja), `careerNReq1…5` (persyaratan) |
 
 Contoh mengganti bidang usaha pertama:
 
@@ -260,7 +262,7 @@ Catatan khusus:
 
 ### Yang masih diedit di `js/content.js`
 
-Lowongan karir, FAQ, paragraf profil, linimasa, nilai-nilai, dan sertifikasi masih diisi di **`js/content.js`**. Teks dua bahasa di sana ditulis berdampingan:
+FAQ, paragraf profil, linimasa, nilai-nilai, dan sertifikasi masih diisi di **`js/content.js`**. Teks dua bahasa di sana ditulis berdampingan:
 
 ```js
 title: { id: "Konstruksi & Infrastruktur", en: "Construction & Infrastructure" }
@@ -269,10 +271,9 @@ title: { id: "Konstruksi & Infrastruktur", en: "Construction & Infrastructure" }
 | Ingin mengganti | Cari di `content.js` |
 |---|---|
 | Profil, linimasa, nilai, sertifikasi | `about` |
-| Lowongan | `careers` |
 | FAQ | `faq` |
 
-Menghapus bagian di sana = kosongkan daftarnya (misalnya `careers: []`). Bagian dan tautan menunya otomatis hilang.
+Menghapus bagian di sana = kosongkan daftarnya (misalnya `faq: []`). Bagian dan tautan menunya otomatis hilang.
 
 ### Foto
 
@@ -352,7 +353,7 @@ Warna logo dan favicon ikut variabel warna (bentuknya tetap). Logo ada di `asset
 - [ ] Coba klik tombol WhatsApp, telepon, email, dan Petunjuk arah
 - [ ] Sesuaikan **warna merek** di `js/variabel.js` dengan identitas perusahaan, lalu jalankan `tools\terapkan-variabel.ps1`
 - [ ] Hapus atau ganti **klien, testimoni, proyek, angka pencapaian, sertifikasi, dan nama tim** yang fiktif. Mencantumkan klien atau sertifikat yang tidak benar bisa menimbulkan masalah hukum
-- [ ] Hapus lowongan yang tidak ada (`careers`), lalu cek tujuan tombol Lamar (`careersEmail` di `variabel.js`)
+- [ ] Ganti atau kosongkan lowongan karir di `js/variabel.js` bagian LOWONGAN KARIR (`careerNTitle` dikosongkan = lowongan hilang), lalu cek tujuan tombol Lamar (`careersEmail` di `variabel.js`)
 - [ ] Ganti berita contoh dengan berita asli, atau kosongkan `news: []`
 - [ ] Pasang layanan formulir (Web3Forms atau Formspree) dan **uji kirim satu pesan**
 - [ ] Ganti logo dan favicon

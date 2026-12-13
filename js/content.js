@@ -40,7 +40,7 @@ const PL = (key) => ({ id: filled(V[key + "Id"]) ? V[key + "Id"] : V[key + "En"]
 const slotsOf = (prefix, max, field) => Array.from({ length: max }, (_, k) => k + 1).filter((i) => hasText(prefix + i + field));
 // Butir bernomor di dalam satu slot, mis. linesOf("service", 2, "Item", 5) membaca service2Item1..5.
 const linesOf = (prefix, i, field, max) => Array.from({ length: max }, (_, k) => k + 1).filter((j) => hasText(prefix + i + field + j)).map((j) => PL(prefix + i + field + j));
-const MAX = { mission: 6, service: 8, serviceItem: 5, project: 12, detail: 4, client: 12, testimony: 6, member: 8, news: 6, body: 5 };
+const MAX = { mission: 6, service: 8, serviceItem: 5, project: 12, detail: 4, client: 12, testimony: 6, member: 8, news: 6, body: 5, career: 8, req: 5 };
 
 window.SITE = {
 
@@ -399,43 +399,16 @@ window.SITE = {
     body: linesOf("news", i, "Body", MAX.body)
   })),
   /* =====================================================================
-     10. LOWONGAN KARIR  (GANTI; hapus blok jika tidak ada lowongan)
+     10. LOWONGAN KARIR  (diisi di js/variabel.js, bagian LOWONGAN KARIR; tanpa coding)
      ===================================================================== */
-  careers: [
-    {
-      title: { id: "Site Engineer (Sipil)", en: "Site Engineer (Civil)" },
-      dept: { id: "Konstruksi", en: "Construction" },
-      location: { id: "Surabaya", en: "Surabaya" },
-      type: { id: "Penuh waktu", en: "Full-time" },
-      requirements: [
-        { id: "S1 Teknik Sipil, pengalaman minimal 2 tahun", en: "Bachelor’s in Civil Engineering, 2+ years of experience" },
-        { id: "Mampu membaca gambar kerja dan menyusun laporan progres", en: "Able to read shop drawings and write progress reports" },
-        { id: "Bersedia ditempatkan di lokasi proyek", en: "Willing to be stationed at project sites" }
-      ]
-    },
-    {
-      title: { id: "Software Engineer (Full-stack)", en: "Software Engineer (Full-stack)" },
-      dept: { id: "Teknologi Informasi", en: "Information Technology" },
-      location: { id: "{city} (hibrida)", en: "{city} (hybrid)" },
-      type: { id: "Penuh waktu", en: "Full-time" },
-      requirements: [
-        { id: "Pengalaman 3+ tahun dengan JavaScript dan basis data", en: "3+ years of experience with JavaScript and databases" },
-        { id: "Terbiasa membangun dan memelihara layanan web", en: "Used to building and maintaining web services" },
-        { id: "Memahami dasar keamanan aplikasi", en: "Understands application security basics" }
-      ]
-    },
-    {
-      title: { id: "Staf Logistik & Gudang", en: "Logistics & Warehouse Officer" },
-      dept: { id: "Logistik", en: "Logistics" },
-      location: { id: "Makassar", en: "Makassar" },
-      type: { id: "Kontrak 1 tahun", en: "1-year contract" },
-      requirements: [
-        { id: "D3/S1 semua jurusan, teliti dan rapi dalam pencatatan", en: "Diploma/Bachelor’s in any field, careful and tidy with records" },
-        { id: "Menguasai Excel; pengalaman sistem gudang menjadi nilai tambah", en: "Proficient in Excel; warehouse system experience is a plus" },
-        { id: "Bersedia bekerja dengan jadwal bergilir", en: "Willing to work rotating shifts" }
-      ]
-    }
-  ],
+  careers: slotsOf("career", MAX.career, "Title").map((i) => ({
+    title: PL("career" + i + "Title"),
+    dept: PL("career" + i + "Dept"),
+    location: PL("career" + i + "Location"),
+    type: PL("career" + i + "Type"),
+    requirements: linesOf("career", i, "Req", MAX.req)
+  })),
+
 
   /* =====================================================================
      11. FAQ
