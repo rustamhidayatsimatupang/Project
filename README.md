@@ -1,3 +1,360 @@
-# Project
+# Website Profil Perusahaan — PT Arunika Daya Persada (contoh)
 
-Folder project milik rustamhidayatsimatupang. Folder ini berisi contoh portal web company profile
+Website profil perusahaan satu halaman, dua bahasa (Indonesia dan Inggris). Dibuat dengan HTML, CSS, dan JavaScript biasa, **tanpa framework dan tanpa instalasi apa pun**.
+
+> **Semua isi saat ini adalah CONTOH (perusahaan fiktif).** Ganti dengan data asli sebelum dipublikasikan. Lihat [Daftar periksa sebelum publikasi](#daftar-periksa-sebelum-publikasi).
+
+## Cara menjalankan website
+
+Ada dua cara. Tidak ada yang perlu diinstal, dan tidak ada langkah *compile* karena website ini statis.
+
+**1. Dengan server lokal (disarankan).** Klik dua kali **`jalankan.bat`**. Browser terbuka di `http://localhost:8080/`. Biarkan jendela hitamnya tetap terbuka, dan tutup jendela itu untuk berhenti. Cara ini paling mirip dengan website yang sudah dipublikasikan, termasuk halaman 404 dan tampilan peta.
+
+- Port lain: `jalankan.bat 9000`
+- Atau lewat PowerShell: `powershell -ExecutionPolicy Bypass -File tools\serve.ps1 -Port 8080 -Open`
+- Server ini hanya mendengarkan `localhost`, jadi hanya bisa dibuka dari komputer Anda sendiri, bukan dari perangkat lain di jaringan.
+- Jika port 8080 sedang dipakai program lain, server menampilkan pesan galat. Jalankan dengan port lain (`jalankan.bat 9000`).
+
+**2. Langsung klik dua kali `index.html`.** Bisa dipakai untuk melihat sekilas, tanpa server.
+
+Untuk memilih bahasa lewat alamat: `?lang=en` (Inggris) atau `?lang=id` (Indonesia).
+
+## Membuat paket untuk dipublikasikan
+
+Buka PowerShell atau Terminal di folder proyek ini, lalu jalankan:
+
+```
+powershell -ExecutionPolicy Bypass -File tools\buat-paket.ps1
+```
+
+Hasilnya `dist\website-<tanggal>.zip`, berisi hanya berkas yang dibutuhkan pengunjung (dokumen, alat bantu, dan berkas uji tidak ikut). Unggah **isi** ZIP itu ke hosting. Lihat [Cara mempublikasikan](#cara-mempublikasikan).
+
+Setelah membuat ZIP, skrip memeriksa sendiri isinya: tiap nama berkas harus berpemisah `/` dan cocok dengan berkas sumber. Bila ada yang tidak cocok, ZIP itu dihapus dan skrip berhenti dengan pesan merah, jadi paket yang salah tidak sempat terunggah. Hapus ZIP lama di `dist\` yang tidak dipakai lagi, supaya tidak tertukar.
+
+## Isi halaman
+
+| Bagian | Isi |
+|---|---|
+| Header | Logo, menu, tombol bahasa **ID / EN**, tombol Hubungi Kami |
+| Hero | Slogan perusahaan, dua tombol, ilustrasi |
+| **Tentang Kami** | Profil, jejak perjalanan, visi, misi, nilai-nilai, legalitas dan sertifikasi, tombol unduh company profile (opsional) |
+| Angka Pencapaian | Empat angka berjalan (tahun pengalaman dihitung otomatis) |
+| **Bidang Usaha** | Enam kartu layanan, masing-masing dengan tombol *Konsultasikan* yang mengisi formulir |
+| Proyek & Klien | Portofolio dengan **tombol filter** per bidang usaha, jendela rincian tiap proyek (dengan ajakan "Diskusikan proyek serupa"), deretan klien, testimoni |
+| Tim Manajemen | Kartu pimpinan |
+| Berita | Kartu berita, dibuka dalam jendela artikel |
+| Karir | Lowongan dengan tombol *Lamar* (membuka email) |
+| FAQ | Pertanyaan yang sering diajukan |
+| **Kontak** | Alamat, telepon, email, WhatsApp, jam operasional, media sosial, formulir pesan, peta Google Maps, petunjuk arah |
+| Tombol melayang | WhatsApp di pojok kanan bawah, dan tombol **kembali ke atas** yang muncul setelah menggulir |
+| Bilah progres | Garis tipis di bawah header yang menunjukkan seberapa jauh halaman sudah dibaca |
+| Tampilan cetak | Bila halaman dicetak atau disimpan sebagai PDF: latar putih, semua jawaban FAQ terbuka, tombol dan formulir disembunyikan |
+
+## Struktur file
+
+```
+index.html            Kerangka halaman, meta SEO, ikon, ilustrasi hero
+404.html              Halaman "tidak ditemukan" bermerek (dipakai otomatis oleh hosting dan server lokal)
+css/style.css         Seluruh tampilan (blok warna merek di :root diisi otomatis dari variabel.js)
+js/variabel.js        NAMA PERUSAHAAN, KONTAK, ALAMAT, DOMAIN, MEDIA SOSIAL — ditulis sekali di sini (file yang paling sering Anda edit)
+js/content.js         Lowongan, FAQ, profil, nilai, sertifikasi, dan teks antarmuka (membaca nilai dari variabel.js)
+js/main.js            Mesin yang menampilkan isi, ganti bahasa, menu, formulir (tidak perlu diedit)
+assets/               Logo, favicon, ikon aplikasi, gambar pratinjau tautan, dan folder img/ untuk foto
+robots.txt            Aturan untuk mesin pencari (ganti alamat domain)
+sitemap.xml           Peta situs untuk mesin pencari (ganti alamat domain)
+site.webmanifest      Nama dan ikon website saat disimpan di layar utama ponsel
+jalankan.bat          Menjalankan website di komputer ini (klik dua kali)
+tools/serve.ps1       Server lokal yang dipakai jalankan.bat (tanpa Node.js/Python)
+tools/terapkan-variabel.ps1  Menyelaraskan berkas statis (judul, pratinjau tautan, sitemap, manifest) dengan js/variabel.js
+tools/buat-paket.ps1  Membuat ZIP siap unggah ke hosting (hasil di folder dist/)
+RENCANA.md            Konsep, keputusan desain, dan ide pengembangan
+README.md             Panduan ini
+```
+
+## Mengganti nama perusahaan, kontak, dan alamat (variabel)
+
+Data yang paling sering berubah ditulis **sekali** di **`js/variabel.js`**, lalu dipakai di seluruh website: header, footer, hero, kalimat di profil, berita dan FAQ, pesan WhatsApp, data untuk Google, dan lainnya.
+
+| Variabel | Isi |
+|---|---|
+| `name`, `brand`, `short` | Nama lengkap, nama di header, nama pendek di kalimat (mis. "Arunika") |
+| `year`, `city` | Tahun berdiri (juga menghitung tahun pengalaman) dan kota kantor pusat |
+| `sloganId`, `sloganAccentId`, `sloganEn`, `sloganAccentEn` | Slogan dua bahasa (bagian "aksen" tampil berwarna) |
+| `descId`, `descEn` | Deskripsi singkat untuk Google dan pratinjau tautan |
+| `website` | Alamat website final, diawali `https://` dan diakhiri `/` |
+| `email`, `careersEmail`, `phone`, `whatsappNumber`, `whatsappDisplay` | Kontak |
+| `street`, `locality`, `region`, `postalCode`, `mapQuery` | Alamat kantor dan alamat untuk peta |
+| `linkedin`, `instagram`, `facebook`, `youtube`, `x`, `tiktok` | Alamat akun. Dikosongkan = tidak ditampilkan |
+| `hours` | Jam operasional |
+| `colorPrimary`, `colorAccent`, dan 15 warna lain | **Warna merek** (lihat [Mengganti warna](#mengganti-warna)) |
+| `defaultLang`, `sampleNotice`, `brochureUrl` | Bahasa awal, pita "konten contoh", alamat file company profile PDF |
+| `formEndpoint`, `formAccessKey` | Layanan formulir (lihat [Formulir pesan](#formulir-pesan)) |
+| `mapEmbedUrl`, `mapZoom` | Peta tersemat dan tingkat zoom |
+| `whatsappMessageId`, `whatsappMessageEn` | Pesan awal WhatsApp |
+| `heroEyebrowId/En`, `heroLeadId/En`, `heroBadgeId/En`, `visionId/En` | Teks di bagian atas halaman dan visi. Lencana (`heroBadge`) dikosongkan = disembunyikan |
+| `statProjects`, `statClients`, `statStaff`, `statSuffix` | Angka pencapaian (kotak "tahun pengalaman" dihitung otomatis dari `year`) |
+| `statYearsLabel`, `statProjectsLabel`, `statClientsLabel`, `statStaffLabel` (+ `Id`/`En`) | Tulisan di bawah tiap angka |
+| `showStats`, `showProjects`, `showTeam`, `showNews`, `showCareers`, `showFaq` | `true`/`false`: tampilkan atau sembunyikan bagian beserta tautan menunya |
+| `navAbout` … `navContact` (+ `Id`/`En`) | Tulisan menu navigasi dan "Tautan cepat" di footer |
+| `ctaContact`, `ctaServices`, `ctaDownload`, `brandSub`, `heroChipYear`, `heroImgAlt`, `sampleNotice`, `footerRights` (+ `Id`/`En`) | Teks tombol, keterangan di bawah merek, deskripsi gambar, pita contoh, hak cipta |
+| `aboutTitle`, `servicesEyebrow`, `servicesTitle`, `servicesLead`, … `contactLead` (+ `Id`/`En`) | Judul kecil (eyebrow), judul, dan kalimat pembuka tiap bagian |
+| `formMessagePlaceholder`, `formSuccess`, `formError` (+ `Id`/`En`) | Teks contoh isi pesan, pesan berhasil, dan pesan gagal pada formulir |
+| `colorText`, `colorMuted`, `colorLine`, `colorSurfaceAlt` | Warna netral: teks isi, teks pelengkap, garis, latar abu muda |
+| `fontFamily`, `radius` | Huruf dan kebulatan sudut kartu |
+| `countryName` (+ `Id`/`En`), `countryCode`, `schemaType`, `ogImage` | Negara, kode negara, jenis usaha untuk Google, dan gambar pratinjau tautan |
+| `localeId`, `localeEn`, `ogLocaleId`, `ogLocaleEn` | Format tanggal dan angka per bahasa, serta penanda bahasa pratinjau tautan |
+| `autoLogoColor` | `true` = warna logo dan favicon berformat `.svg` mengikuti warna merek. `false` = berkas logo Anda tidak disentuh. Berkas `.png` atau `.ico` tidak pernah diwarnai |
+| `logoFile`, `faviconFile` | Nama berkas logo dan favicon (alamat relatif, mis. `assets/logo-toko.svg`). Berkasnya harus sudah ada |
+| `ctaConsult`, `ctaReadMore`, `ctaApply`, `ctaDirections`, `ctaChat`, `ctaToTop`, `ctaViewDetails` (+ `Id`/`En`) | Teks tombol lainnya |
+| `skipLink`, `navLabel`, `openMenu`, `closeMenu`, `langLabel` (+ `Id`/`En`) | Teks untuk pembaca layar dan navigasi |
+| `aboutTimelineTitle`, `aboutVisionTitle`, `aboutMissionTitle`, `aboutValuesTitle`, `aboutCertTitle`, `statsTitle`, `projectsClientsTitle`, `projectsTestimonialsTitle`, `projectsFilterAll`, `projectsShowing`, `projectsEmpty`, … (+ `Id`/`En`) | Sub-judul di dalam bagian. Daftar lengkapnya ada di `js/variabel.js` |
+| `contactAddressLabel`, `contactPhoneLabel`, `contactHoursLabel`, `contactFollowLabel`, `contactMapTitle`, `footerQuick`, `footerServices`, `footerContact` (+ `Id`/`En`) | Label di bagian kontak dan footer |
+| `formTitle`, `formNameLabel`, `formEmailLabel`, `formPhoneLabel`, `formServiceLabel`, `formMessageLabel`, `formSubmit`, `formSending`, `formErrRequired`, `formErrEmail`, `formErrShort`, … (+ `Id`/`En`) | Label, contoh isi, dan pesan kesalahan formulir. `{formMessageMinLength}` terisi otomatis |
+| `formMessageMinLength`, `formShowPhone`, `formShowService` | Panjang minimum pesan (0 sampai 200), serta menyembunyikan kolom telepon atau pilihan layanan |
+| `notFoundTitle`, `notFoundText`, `notFoundHome`, `notFoundContact`, `noscript` (+ `Id`/`En`) | Halaman 404 dan peringatan tanpa JavaScript |
+| `containerWidth`, `headerHeight` | Lebar maksimum isi (600px sampai 2000px) dan tinggi header (48px sampai 120px) |
+| `colorFocus`, `colorDanger`, `colorDangerBg`, `colorDangerBorder`, `colorSuccess`, `colorSuccessBg`, `colorSuccessBorder`, `colorWhatsapp`, `colorWhatsappDark` | Warna status formulir, garis fokus keyboard, dan tombol WhatsApp. Kontrasnya diperiksa |
+| `showLangSwitch` | `false` = tombol ID/EN hilang dan website satu bahasa (`defaultLang`). Alamat `?lang=` dan pilihan lama pengunjung diabaikan |
+| `showReadingProgress`, `showHeroArt`, `heroImage` | Bilah progres, gambar di layar utama (mati = teks selebar penuh), dan foto pengganti ilustrasi |
+| `allowIndexing`, `sitemapChangefreq`, `sitemapPriority` | `false` menambah `noindex` dan `Disallow: /`. Dua lainnya mengisi `sitemap.xml` |
+
+**Langkahnya:**
+
+1. Edit nilai di `js/variabel.js` dan simpan.
+2. Jalankan: `powershell -ExecutionPolicy Bypass -File tools\terapkan-variabel.ps1`
+3. Muat ulang halaman di browser.
+
+Langkah 2 diperlukan karena judul halaman, pratinjau tautan (WhatsApp, LinkedIn), `robots.txt`, `sitemap.xml`, `site.webmanifest`, `404.html`, logo, favicon, dan blok warna di `css/style.css` dibaca **tanpa JavaScript**, jadi nilainya harus tertulis di berkasnya. Skrip itu menulis ulang bagian tersebut dari `variabel.js` dan menolak bekerja (tanpa mengubah apa pun) bila ada nilai yang salah, misalnya `website` tanpa `/` di akhir. `tools\terapkan-variabel.ps1 -Cek` hanya memeriksa tanpa menulis. `tools\buat-paket.ps1` menolak membuat ZIP bila langkah ini belum dijalankan.
+
+**Memakai variabel di teks.** Di `js/content.js` (dan di nilai teks `variabel.js`), tulis penanda dalam kurung kurawal dan nilainya terisi otomatis:
+
+```js
+{ id: "{short} menyelesaikan gedung ini tepat waktu.", en: "{short} completed this building on time." }
+```
+
+Penanda yang tersedia: `{name}` `{brand}` `{short}` `{city}` `{year}` `{thisYear}` (tahun berjalan), serta nama variabel lain seperti `{email}`, `{phone}`, `{website}`. Penanda yang tidak dikenal dibiarkan tampil apa adanya, jadi periksa ejaannya.
+
+Yang **bukan** variabel: bentuk logo dan gambar (`assets/`, ganti berkasnya), warna hijau tombol WhatsApp (warna merek WhatsApp), serta warna status formulir (merah galat, hijau sukses), dan bagian dalam daftar di `js/content.js` (layanan, proyek, berita, tim, lowongan, FAQ, profil, misi, nilai, sertifikasi), yang memang diisi di sana.
+
+### Memakai template ini untuk website lain
+
+1. Salin seluruh folder proyek ke folder baru (jangan `dist/`).
+2. Di `js/variabel.js`, ubah **semua kelompok**: identitas, kontak, media sosial, warna, `fontFamily`, `radius`, negara (`countryName`, `countryCode`, `localeEn`, `ogLocale…`), `schemaType` (mis. `LocalBusiness`, `Restaurant`, `EducationalOrganization`), dan **semua judul bagian serta label** (`nav…`, `cta…`, `…Title`, `…Lead`, `stat…Label`, `hero…`, `vision…`).
+3. Matikan bagian yang tidak dipakai dengan `showTeam: false` dan sejenisnya.
+4. Di `js/variabel.js` bagian "ISI DAFTAR", ganti misi, bidang usaha, proyek, klien, testimoni, tim, dan berita. Lalu di `js/content.js`, ganti lowongan, FAQ, dan teks profil.
+5. Ganti `assets/logo.svg`, `assets/favicon.svg`, `assets/og-image.png`, dan ikon aplikasi. Bila logo Anda sendiri, setel `autoLogoColor: false` agar tidak ditimpa.
+6. Jalankan `tools\terapkan-variabel.ps1`, lalu `tools\buat-paket.ps1`.
+
+**Dua catatan keamanan.** Bila `allowIndexing` diubah ke `false`, website tidak akan muncul di Google. Ubah kembali ke `true` saat website resmi dibuka. Bila `showLangSwitch` dimatikan, isi bahasa lain di `js/content.js` tetap ikut terunduh (hanya tidak ditampilkan), jadi jangan menyimpan hal rahasia di sana.
+
+**Jebakan:** teks bawaan masih bernuansa perusahaan multi-bidang (konstruksi, energi, dan seterusnya). Tanpa langkah 2 sampai 4, website baru akan memuat kalimat itu. Cari kata `Arunika`, `Jakarta`, `konstruksi`, dan `ISO` di `js/content.js` untuk memastikan tidak ada yang tertinggal.
+
+### Mengganti warna
+
+Warna merek ada di bagian **WARNA MEREK** pada `js/variabel.js`, ditulis sebagai kode `#rrggbb`:
+
+| Variabel | Dipakai untuk |
+|---|---|
+| `colorPrimary` | Warna utama (navy): teks utama, bagian gelap, `theme-color` ponsel, latar logo |
+| `colorPrimaryDeep`, `colorPrimaryMid`, `colorPrimarySoft` | Varian lebih gelap (footer), menengah (kartu proyek), dan lebih terang (kartu berita) |
+| `colorAccent` | Aksen: tombol, ikon, garis penanda, matahari pada ilustrasi |
+| `colorAccentDark` | Aksen saat tombol disorot kursor |
+| `colorAccentPale` | Aksen sangat pucat: latar pita "konten contoh" |
+| `colorAccentInk` | Aksen untuk **teks** di latar terang (harus gelap) |
+| `colorPrimaryGlow`, `colorPrimaryDim`, `colorPrimaryBright` | Ujung gradasi bagian atas halaman, bagian angka, dan kartu proyek |
+| `colorAccentLight`, `colorAccentBorder`, `colorAccentDeep` | Garis fokus keyboard, garis pita, teks pita |
+| `colorSky`, `colorSkyFar`, `colorWindow` | Langit, gedung latar belakang, dan jendela menyala pada ilustrasi |
+
+Setelah mengubah, jalankan `tools\terapkan-variabel.ps1`. Skrip itu:
+
+- menolak nilai yang bukan `#rrggbb` (6 digit),
+- **menghitung kontras** dan menolak pasangan yang membuat teks sulit dibaca (di bawah 4,5 banding 1, standar WCAG AA), misalnya teks navy di atas tombol aksen. Pesannya menyebut variabel yang perlu diubah, dan tidak ada berkas yang berubah,
+- menulis warna ke `css/style.css`, `404.html`, logo, favicon, `theme-color`, dan `site.webmanifest`.
+
+**Penting:** warna pendamping (11 variabel terakhir di tabel) **tidak dihitung otomatis dari warna utama**. Percobaan rumus campuran meleset hingga 37 tingkat dari warna bawaan, jadi nilainya dibuat eksplisit. Saat mengganti `colorPrimary` atau `colorAccent`, setel juga pendampingnya agar serasi (sedikit lebih terang atau lebih gelap dari yang sejenis). Bila lupa, tampilan tetap berfungsi tetapi gradasi dan ilustrasi masih bernuansa warna lama.
+
+Jangan mengedit blok di antara `/*MEREK-MULAI*/` dan `/*MEREK-SELESAI*/` di `css/style.css` dan `404.html`: isinya ditulis ulang oleh skrip dan perubahan manual hilang.
+
+## Cara mengganti isi lainnya
+
+Hampir semua isi website kini ada di **`js/variabel.js`**, termasuk daftar berikut. Buka berkas itu dengan editor teks (Notepad, VS Code, dan sejenisnya), lalu cari bagian **"ISI DAFTAR"**:
+
+| Bagian di halaman | Awalan variabel | Jumlah slot |
+|---|---|---|
+| Visi | `visionId`, `visionEn` | 1 |
+| Misi | `mission1…6` | 6 |
+| Bidang usaha (lini bisnis) | `service1…8` | 8, tiap bidang punya 5 butir (`Item1…5`) |
+| Portofolio (proyek) | `project1…12` | 12, tiap proyek punya 4 paragraf rincian (`Detail1…4`) |
+| Dipercaya oleh | `client1…12` | 12 |
+| Kata klien kami | `testimony1…6` | 6 |
+| Tim manajemen | `member1…8` | 8 |
+| Kabar terbaru (berita) | `news1…6` | 6, tiap berita punya 5 paragraf (`Body1…5`) |
+
+Aturan yang perlu diingat:
+
+1. **Dua bahasa berdampingan.** Nama berakhiran `Id` adalah bahasa Indonesia dan `En` bahasa Inggris, misalnya `service1TitleId` dan `service1TitleEn`. Bila hanya satu bahasa yang diisi, bahasa lain memakai teks yang sama.
+2. **Mengubah** = ganti teks di dalam tanda kutip. Pakai tanda kutip ganda `"..."`. Untuk kutipan di dalam teks gunakan `“ ”` atau `’`, bukan tanda kutip ganda lurus.
+3. **Menghapus** = kosongkan judul (atau teks utama) slot itu menjadi `""`. Slot yang kosong tidak tampil. Bila seluruh slot sebuah bagian kosong, bagian itu dan tautan menunya hilang otomatis.
+4. **Menambah** = isi slot kosong berikutnya. Teks boleh memakai `{name}`, `{short}`, `{city}`, dan `{year}`.
+5. Jangan hapus koma di akhir baris, dan jangan menambah baris variabel baru. Isi saja yang sudah tersedia.
+
+Setelah menyimpan, **muat ulang** halaman di browser. Daftar tidak memerlukan `tools\terapkan-variabel.ps1`.
+
+### Mengisi tiap bagian
+
+| Ingin mengganti | Variabel |
+|---|---|
+| Satu bidang usaha | `serviceNCode` (kode unik huruf kecil), `serviceNIcon`, `serviceNTitle`, `serviceNShort` (nama pendek untuk tombol filter), `serviceNDesc`, `serviceNItem1…5` |
+| Satu proyek | `projectNService` (isi dengan `serviceNCode` yang sesuai), `projectNIcon`, `projectNImage` (foto), `projectNTitle`, `projectNDesc`, `projectNLocation`, `projectNYear` (angka), `projectNClient`, `projectNDetail1…4` |
+| Satu testimoni | `testimonyNQuote`, `testimonyNName`, `testimonyNRole`, `testimonyNCompany` |
+| Satu anggota tim | `memberNName`, `memberNInitials`, `memberNPhoto`, `memberNRole`, `memberNBio` |
+| Satu berita | `newsNCode` (kode unik), `newsNDate` (`"2026-12-01"`), `newsNIcon`, `newsNCategory`, `newsNTitle`, `newsNExcerpt`, `newsNBody1…5` |
+
+Contoh mengganti bidang usaha pertama:
+
+```js
+service1TitleId: "Katering Acara",
+service1TitleEn: "Event Catering",
+service1Item1Id: "Prasmanan",
+service1Item1En: "Buffet",
+```
+
+Catatan khusus:
+
+- **Tombol filter proyek** dibuat otomatis dari bidang usaha yang punya proyek. Bila semua proyek berada di satu bidang usaha, tombol filter tidak ditampilkan.
+- **Tombol "Lihat rincian"** pada sebuah proyek muncul bila minimal satu `projectNDetail` terisi.
+- **Pilihan layanan di formulir** dan **daftar layanan di footer** mengikuti bidang usaha yang terisi.
+- Mengganti `serviceNCode` berarti `projectNService` yang memakainya juga harus diganti, kalau tidak proyek itu tampil tanpa kategori.
+
+### Yang masih diedit di `js/content.js`
+
+Lowongan karir, FAQ, paragraf profil, linimasa, nilai-nilai, dan sertifikasi masih diisi di **`js/content.js`**. Teks dua bahasa di sana ditulis berdampingan:
+
+```js
+title: { id: "Konstruksi & Infrastruktur", en: "Construction & Infrastructure" }
+```
+
+| Ingin mengganti | Cari di `content.js` |
+|---|---|
+| Profil, linimasa, nilai, sertifikasi | `about` |
+| Lowongan | `careers` |
+| FAQ | `faq` |
+
+Menghapus bagian di sana = kosongkan daftarnya (misalnya `careers: []`). Bagian dan tautan menunya otomatis hilang.
+
+### Foto
+
+Taruh file di `assets/img/`, lalu isi alamatnya di `js/variabel.js`:
+
+```js
+project1Image: "assets/img/gedung-bahari.jpg",   // foto proyek 1
+member1Photo: "assets/img/bagas.jpg",            // foto anggota tim 1
+```
+
+Tanpa foto, website menampilkan gambar pengganti bergradasi dan inisial nama. Kompres foto dulu (lebar sekitar 1200 px, di bawah 300 KB) agar halaman tetap cepat.
+
+### Daftar ikon
+
+Ikon pada `icon: "..."` harus salah satu nama berikut.
+
+**Umum:** `building-2` `zap` `cpu` `truck` `package` `briefcase` `map-pin` `phone` `mail` `clock` `calendar` `calendar-check` `globe` `users` `target` `eye` `heart` `handshake` `lightbulb` `leaf` `hard-hat` `shield-check` `award` `badge-check` `factory` `store` `layers` `hammer` `server` `network` `boxes` `ship` `warehouse` `sun` `plug` `route` `scale` `trending-up` `folder-check` `file-text` `graduation-cap` `settings` `chart-line` `star` `check` `circle-check`
+
+**Media sosial** (untuk `company.social`): `linkedin` `instagram` `facebook` `youtube` `x` `tiktok`
+
+Butuh ikon lain? Ambil dari [lucide.dev](https://lucide.dev) dan tambahkan ke kumpulan ikon di bagian atas `index.html` dengan format `<symbol id="i-nama-ikon" viewBox="0 0 24 24">…</symbol>`.
+
+## Memasang fitur kontak
+
+Nomor, email, dan alamat ada di `js/variabel.js`. Pengaturan lanjutan (formulir, pesan WhatsApp, peta tersemat) juga ada di `js/variabel.js`.
+
+### WhatsApp
+
+Di `js/variabel.js`:
+
+```js
+whatsappNumber: "628120000000",        // format internasional, tanpa +, spasi, atau tanda hubung (0812… → 62812…)
+whatsappDisplay: "+62 812-0000-0000",  // tampilan di halaman
+```
+
+Pesan awalnya ada di `whatsappMessageId` dan `whatsappMessageEn` pada `js/variabel.js` (boleh memakai `{name}`). Kosongkan `whatsappNumber` untuk menyembunyikan tombol WhatsApp.
+
+### Peta Google Maps
+
+Isi `mapQuery` di `js/variabel.js` dengan alamat atau nama tempat yang dikenali Google Maps, misalnya `"Menara Arunika, Jl. Jenderal Sudirman, Jakarta"`. Tombol **Petunjuk arah** memakai alamat yang sama.
+
+Untuk lokasi yang lebih tepat: buka Google Maps → cari lokasi → **Bagikan** → **Sematkan peta** → salin alamat di dalam `src="…"` ke `mapEmbedUrl` di `js/variabel.js`.
+
+### Formulir pesan
+
+Website ini statis (tidak punya server), jadi pengiriman pesan membutuhkan salah satu dari dua cara:
+
+| Cara | Pengaturan | Hasil |
+|---|---|---|
+| **Tanpa layanan (bawaan)** | `formEndpoint` dibiarkan kosong | Aplikasi email pengunjung terbuka dengan pesan yang sudah terisi. Pengunjung harus menekan Kirim sendiri |
+| **Layanan formulir (disarankan)** | Isi `formEndpoint` | Pesan terkirim langsung ke email Anda tanpa pengunjung membuka aplikasi email |
+
+Layanan gratis yang cocok:
+
+- **[Web3Forms](https://web3forms.com)**: daftar dengan email Anda, ambil *Access Key*, lalu isi di `js/variabel.js`:
+  ```js
+  formEndpoint: "https://api.web3forms.com/submit",
+  formAccessKey: "KUNCI-ANDA",
+  ```
+- **[Formspree](https://formspree.io)**: buat formulir, salin alamat endpoint-nya, lalu isi:
+  ```js
+  formEndpoint: "https://formspree.io/f/xxxxxxxx",
+  formAccessKey: "",
+  ```
+
+Formulir sudah dilengkapi validasi, perlindungan sederhana terhadap bot, dan pesan sukses atau gagal dalam dua bahasa. **Uji dengan mengirim satu pesan sungguhan** setelah mengisi endpoint.
+
+## Mengubah tampilan
+
+Warna merek diganti lewat variabel di `js/variabel.js` (lihat [Mengganti warna](#mengganti-warna)), bukan dengan mengedit `css/style.css`. Font, jarak, dan radius sudut ada di blok `:root` bagian atas `css/style.css` dan boleh diedit langsung.
+
+Warna logo dan favicon ikut variabel warna (bentuknya tetap). Logo ada di `assets/logo.svg` dan `assets/favicon.svg`. Untuk memakai logo perusahaan Anda sendiri, ganti berkasnya (SVG atau PNG, bila PNG sesuaikan nama file di `index.html` dan `content.js`).
+
+## Daftar periksa sebelum publikasi
+
+- [ ] Isi **semua variabel di `js/variabel.js`** (nama, tahun berdiri, kota, slogan, deskripsi, alamat website, telepon, email, WhatsApp, alamat kantor, media sosial, jam kerja), lalu jalankan `tools\terapkan-variabel.ps1`
+- [ ] Coba klik tombol WhatsApp, telepon, email, dan Petunjuk arah
+- [ ] Sesuaikan **warna merek** di `js/variabel.js` dengan identitas perusahaan, lalu jalankan `tools\terapkan-variabel.ps1`
+- [ ] Hapus atau ganti **klien, testimoni, proyek, angka pencapaian, sertifikasi, dan nama tim** yang fiktif. Mencantumkan klien atau sertifikat yang tidak benar bisa menimbulkan masalah hukum
+- [ ] Hapus lowongan yang tidak ada (`careers`), lalu cek tujuan tombol Lamar (`careersEmail` di `variabel.js`)
+- [ ] Ganti berita contoh dengan berita asli, atau kosongkan `news: []`
+- [ ] Pasang layanan formulir (Web3Forms atau Formspree) dan **uji kirim satu pesan**
+- [ ] Ganti logo dan favicon
+- [ ] Ubah `sampleNotice: true` menjadi `false` di `js/variabel.js` (menghilangkan pita "konten contoh")
+- [ ] Judul, deskripsi, `canonical`, `hreflang`, `og:`, `robots.txt`, `sitemap.xml`, `site.webmanifest`, dan `404.html` **tidak perlu diedit manual**. Semuanya diisi `tools\terapkan-variabel.ps1` dari `variabel.js`. Pratinjau tautan hanya satu bahasa (Indonesia), karena WhatsApp dan mesin pencari tidak menjalankan JavaScript
+- [ ] Ganti `assets/icon-192.png`, `icon-512.png`, `apple-touch-icon.png` dengan logo perusahaan (ukuran persis 192, 512, dan 180 px)
+- [ ] Buat gambar pratinjau `assets/og-image.png` (1200 × 630 px) dan unggah bersama website
+- [ ] Isi `brochureUrl` di `js/variabel.js` bila ada file company profile PDF (taruh di `assets/`)
+- [ ] Baca ulang kedua bahasa. Terjemahan sebaiknya diperiksa oleh penutur asli
+- [ ] Buka di ponsel dan di komputer, lalu coba ganti bahasa
+
+## Cara mempublikasikan
+
+Buat paketnya dengan `tools\buat-paket.ps1` (lihat di atas), lalu unggah **isi** ZIP ke salah satu layanan berikut. Halaman `404.html` dikenali otomatis oleh Netlify, Cloudflare Pages, GitHub Pages, dan kebanyakan hosting.
+
+| Layanan | Biaya | Catatan |
+|---|---|---|
+| [Netlify](https://www.netlify.com) | Gratis | Tarik folder ke halaman Netlify Drop, langsung online |
+| [Cloudflare Pages](https://pages.cloudflare.com) | Gratis | Cepat, mendukung domain sendiri |
+| [GitHub Pages](https://pages.github.com) | Gratis | Cocok bila kode disimpan di GitHub |
+| Hosting lokal (cPanel) | Berbayar | Unggah isi folder ke `public_html` lewat File Manager atau FTP |
+
+Untuk memakai alamat sendiri seperti `www.namaperusahaan.co.id`, beli domain di penyedia domain (misalnya Niagahoster, Rumahweb, atau Cloudflare Registrar), lalu arahkan ke layanan hosting di atas. Penyedia hosting biasanya menyediakan panduannya.
+
+## Keterbatasan yang perlu diketahui
+
+- **Konten dimuat lewat JavaScript.** Google dapat membacanya, tetapi pratinjau tautan di WhatsApp atau Facebook hanya membaca judul dan deskripsi statis di `index.html`. Itu sebabnya bagian tersebut perlu diedit manual.
+- **Satu halaman panjang.** Cocok untuk profil perusahaan sampai sekitar belasan bagian. Bila konten sudah sangat banyak, pertimbangkan halaman terpisah per layanan.
+- **Perubahan isi dilakukan dengan mengedit file.** Belum ada panel admin. Lihat `RENCANA.md` untuk ide pengembangan.
+- **Peta memerlukan internet** karena memuat Google Maps.
+- **Bergantung pada JavaScript.** Bila JavaScript dimatikan di browser, pengunjung hanya melihat pesan untuk mengaktifkannya.
+
+## Lisensi pihak ketiga
+
+- Ikon umum: [Lucide](https://lucide.dev), lisensi ISC.
+- Ikon media sosial: [Simple Icons](https://simpleicons.org), lisensi CC0.
+- Logo dan ilustrasi hero dibuat khusus untuk contoh ini dan bebas dipakai.

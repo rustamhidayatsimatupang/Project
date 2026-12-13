@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>404 — Halaman tidak ditemukan | PT Rustam Hidayat Simatupang</title>
+  <meta name="theme-color" content="#0b1f3a">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      /*MEREK-MULAI*/
+      --navy-800: #0b1f3a;
+      --navy-750: #0d2a52;
+      --amber-500: #f5a524;
+      --amber-600: #e0920f;
+      --amber-300: #ffd37a;
+      --amber-500-rgb: 245, 165, 36;
+      --f-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+      /*MEREK-SELESAI*/
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      display: grid; place-items: center; padding: 24px; text-align: center; color: #fff;
+      font-family: var(--f-family); line-height: 1.6;
+      background:
+        radial-gradient(800px 480px at 90% 0%, rgba(var(--amber-500-rgb), .22), transparent 60%),
+        linear-gradient(180deg, var(--navy-800), var(--navy-750));
+    }
+    main { max-width: 560px; }
+    img { width: 72px; height: 72px; border-radius: 18px; }
+    .code { margin: 18px 0 0; font-size: clamp(4.5rem, 3rem + 8vw, 7.5rem); font-weight: 800; line-height: 1; letter-spacing: -.04em; color: var(--amber-500); }
+    h1 { margin: 8px 0 12px; font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.1rem); }
+    p { margin: 0 0 8px; color: #c9d6ea; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+    a.btn {
+      display: inline-flex; align-items: center; min-height: 48px; padding: .75rem 1.5rem; border-radius: 10px;
+      border: 1.5px solid transparent; font-weight: 700; text-decoration: none; background: var(--amber-500); color: var(--navy-800);
+    }
+    a.btn:hover { background: var(--amber-600); }
+    a.btn.ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .45); }
+    a.btn.ghost:hover { background: rgba(255, 255, 255, .12); }
+    a:focus-visible { outline: 3px solid var(--amber-300); outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/assets/logo.svg" alt="" width="72" height="72">
+    <p class="code" aria-hidden="true">404</p>
+    <h1 id="t">Halaman tidak ditemukan</h1>
+    <p id="d">Alamat yang Anda buka tidak tersedia atau sudah dipindahkan.</p>
+    <p id="d2" lang="en" style="font-size:.95rem">The page you are looking for does not exist or has been moved.</p>
+    <div class="actions">
+      <a class="btn" href="/" id="home">Kembali ke Beranda</a>
+      <a class="btn ghost" href="/#contact" id="contact">Hubungi Kami</a>
+    </div>
+  </main>
+  <script>
+    // Tampilkan bahasa Inggris bila pengunjung terakhir memilih EN.
+    try {
+      if (localStorage.getItem('site-lang') === 'en') {
+        document.documentElement.lang = 'en';
+        document.getElementById('t').textContent = 'Page not found';
+        document.getElementById('d').textContent = 'The page you are looking for does not exist or has been moved.';
+        document.getElementById('d2').hidden = true;
+        document.getElementById('home').textContent = 'Back to Home';
+        document.getElementById('contact').textContent = 'Contact Us';
+        document.title = '404 — Page not found | PT Rustam Hidayat Simatupang';
+      }
+    } catch (e) { /* abaikan */ }
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Alamat di bawah diisi otomatis dari js/variabel.js (website). Ubah di sana, lalu jalankan tools\terapkan-variabel.ps1. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://www.rustamhidayatsimatupang.com/</loc>
+    <xhtml:link rel="alternate" hreflang="id" href="https://www.rustamhidayatsimatupang.com/?lang=id"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.rustamhidayatsimatupang.com/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.rustamhidayatsimatupang.com/"/>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
