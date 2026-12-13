@@ -1,8 +1,11 @@
 # Jalankan di VM: docker compose up -d --build
-# network_mode: host agar API bisa menjangkau Postgres yang hanya mendengarkan di 127.0.0.1:5432
+# network_mode: host dipakai agar API bisa menjangkau Postgres yang hanya mendengarkan di 127.0.0.1:5432,
+# dan build memakai jaringan host karena DNS bridge Docker di VM ini tidak berfungsi.
 services:
   website-api:
-    build: .
+    build:
+      context: .
+      network: host
     network_mode: host
     env_file: .env
     restart: unless-stopped
