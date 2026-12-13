@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin Website</title>
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+<!-- Halaman masuk -->
+<div id="login-view" class="login-wrap" hidden>
+  <form id="login-form" class="login-card" autocomplete="on">
+    <h1>Admin Website</h1>
+    <p class="muted">Masuk untuk mengubah isi website.</p>
+    <label>Nama pengguna <input id="lg-user" name="username" autocomplete="username" required></label>
+    <label>Kata sandi <input id="lg-pass" name="password" type="password" autocomplete="current-password" required></label>
+    <div id="lg-err" class="err" role="alert"></div>
+    <button class="btn primary" type="submit">Masuk</button>
+  </form>
+</div>
+
+<!-- Aplikasi admin -->
+<div id="app-view" hidden>
+  <aside class="side">
+    <div class="side-brand">Admin Website</div>
+    <nav id="nav"></nav>
+    <div class="side-foot">
+      <a href="/" target="_blank" class="link">Lihat website ↗</a>
+      <button id="btn-logout" class="btn ghost small">Keluar</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h2 id="page-title"></h2>
+        <p id="page-help" class="muted"></p>
+      </div>
+      <div class="topbar-actions">
+        <span id="dirty" class="dirty" hidden>Ada perubahan yang belum disimpan</span>
+        <button id="btn-save" class="btn primary">Simpan perubahan</button>
+      </div>
+    </header>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <section id="content" class="content"></section>
+  </main>
+</div>
+
+<script src="/admin/admin.js"></script>
+</body>
+</html>

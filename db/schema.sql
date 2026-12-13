@@ -9,3 +9,30 @@ CREATE TABLE IF NOT EXISTS contact_messages (
   lang       CHAR(2),
   created_at TIMESTAMP DEFAULT now()
 );
+
+-- ---------------------------------------------------------------
+-- Halaman admin: perubahan isi website disimpan sebagai pasangan kunci-nilai.
+-- Hanya nilai yang DIUBAH yang disimpan; sisanya memakai bawaan js/variabel.js.
+-- ---------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS site_settings (
+  key        VARCHAR(120) PRIMARY KEY,
+  value      JSONB NOT NULL,
+  updated_at TIMESTAMP DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS admin_users (
+  id            SERIAL PRIMARY KEY,
+  username      VARCHAR(60) UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  created_at    TIMESTAMP DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS admin_audit (
+  id         SERIAL PRIMARY KEY,
+  username   VARCHAR(60),
+  action     VARCHAR(40),
+  detail     TEXT,
+  created_at TIMESTAMP DEFAULT now()
+);
+
+ALTER TABLE contact_messages ADD COLUMN IF NOT EXISTS is_read BOOLEAN DEFAULT FALSE;

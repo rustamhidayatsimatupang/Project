@@ -1,6 +1,7 @@
-# Jalankan di VM: docker compose up -d --build
-# network_mode: host dipakai agar API bisa menjangkau Postgres yang hanya mendengarkan di 127.0.0.1:5432,
-# dan build memakai jaringan host karena DNS bridge Docker di VM ini tidak berfungsi.
+# Jalankan di server: docker compose up -d --build
+# - network_mode: host   : agar bisa menjangkau Postgres yang hanya mendengarkan di 127.0.0.1:5432,
+#                          dan build memakai jaringan host (DNS bridge Docker di VM ini bermasalah).
+# - volume ..:/site      : seluruh folder website disajikan dari sini; unggahan gambar tersimpan di assets/img.
 services:
   website-api:
     build:
@@ -8,4 +9,7 @@ services:
       network: host
     network_mode: host
     env_file: .env
+    volumes:
+      - ..:/site
+    user: "${APP_UID:-0}:${APP_GID:-0}"
     restart: unless-stopped

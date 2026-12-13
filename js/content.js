@@ -283,24 +283,9 @@ window.SITE = {
      Ikon yang tersedia ada di README.md (bagian "Daftar ikon").
      ===================================================================== */
   about: {
-    paragraphs: [
-      {
-        id: "{name} berdiri pada tahun {year} di {city} sebagai kontraktor sipil skala menengah. Berkat kepercayaan klien dan disiplin pada mutu, kami tumbuh menjadi perusahaan dengan enam bidang usaha yang saling melengkapi: konstruksi, energi, teknologi informasi, logistik, perdagangan, dan konsultansi bisnis.",
-        en: "{name} was founded in {year} in {city} as a mid-sized civil contractor. Thanks to our clients’ trust and our discipline on quality, we have grown into a company with six complementary business lines: construction, energy, information technology, logistics, trading, and business consulting."
-      },
-      {
-        id: "Hari ini ratusan profesional bekerja di kantor pusat dan lokasi proyek di berbagai provinsi. Kami memegang teguh keselamatan kerja, kepatuhan hukum, dan transparansi dalam setiap kontrak, karena kepercayaan adalah modal terbesar kami.",
-        en: "Today hundreds of professionals work at our head office and at project sites across many provinces. We hold firmly to workplace safety, legal compliance, and transparency in every contract, because trust is our greatest asset."
-      }
-    ],
+    paragraphs: slotsOf("aboutPara", 4, "").map((i) => PL("aboutPara" + i)),
 
-    timeline: [
-      { year: String(V.year), text: { id: "Berdiri di {city} sebagai kontraktor sipil.", en: "Founded in {city} as a civil contractor." } },
-      { year: "2014", text: { id: "Memperluas layanan ke logistik dan perdagangan umum.", en: "Expanded into logistics and general trading." } },
-      { year: "2018", text: { id: "Memasuki sektor energi dengan proyek jaringan listrik pertama.", en: "Entered the energy sector with our first power-grid project." } },
-      { year: "2021", text: { id: "Meraih sertifikasi ISO 9001, ISO 14001, dan ISO 45001.", en: "Achieved ISO 9001, ISO 14001, and ISO 45001 certification." } },
-      { year: "2025", text: { id: "Meluncurkan divisi teknologi informasi dan membuka kantor perwakilan kedua.", en: "Launched the information technology division and opened a second representative office." } }
-    ],
+    timeline: slotsOf("timeline", 8, "Text").map((i) => ({ year: filled(V["timeline" + i + "Year"]) ? V["timeline" + i + "Year"] : String(V.year), text: PL("timeline" + i + "Text") })),
 
     vision: {
       id: V.visionId,
@@ -308,23 +293,10 @@ window.SITE = {
     },
 
     mission: slotsOf("mission", MAX.mission, "").map((i) => PL("mission" + i)),
-    values: [
-      { icon: "shield-check", title: { id: "Integritas", en: "Integrity" }, text: { id: "Jujur dalam ucapan dan kontrak. Kami menolak segala bentuk suap.", en: "Honest in word and contract. We reject every form of bribery." } },
-      { icon: "award", title: { id: "Profesional", en: "Professionalism" }, text: { id: "Bekerja dengan standar tinggi, berbasis data, dan tanggung jawab yang jelas.", en: "We work to high standards, driven by data and clear accountability." } },
-      { icon: "handshake", title: { id: "Kolaborasi", en: "Collaboration" }, text: { id: "Klien, mitra, dan tim adalah satu kesatuan dalam mencapai hasil.", en: "Clients, partners, and teams work as one to reach results." } },
-      { icon: "lightbulb", title: { id: "Inovasi", en: "Innovation" }, text: { id: "Terus mencari cara yang lebih efisien dan lebih aman.", en: "Always looking for more efficient and safer ways." } },
-      { icon: "hard-hat", title: { id: "Keselamatan", en: "Safety" }, text: { id: "Pulang dengan selamat adalah target pertama di setiap lokasi kerja.", en: "Going home safe is the first target at every work site." } },
-      { icon: "leaf", title: { id: "Keberlanjutan", en: "Sustainability" }, text: { id: "Menjaga lingkungan agar pembangunan hari ini tidak merugikan esok.", en: "Protecting the environment so today’s development does not cost tomorrow." } }
-    ],
+    values: slotsOf("value", 8, "Title").map((i) => ({ icon: V["value" + i + "Icon"] || "award", title: PL("value" + i + "Title"), text: PL("value" + i + "Text") })),
 
     // GANTI — tulis hanya legalitas dan sertifikat yang benar-benar dimiliki perusahaan
-    certifications: [
-      { icon: "badge-check", name: { id: "NIB & Izin Usaha", en: "Business ID & Licenses" }, detail: { id: "Terdaftar resmi melalui sistem OSS", en: "Officially registered through the OSS system" } },
-      { icon: "award", name: "ISO 9001:2015", detail: { id: "Sistem manajemen mutu", en: "Quality management system" } },
-      { icon: "leaf", name: "ISO 14001:2015", detail: { id: "Sistem manajemen lingkungan", en: "Environmental management system" } },
-      { icon: "hard-hat", name: "ISO 45001:2018", detail: { id: "Keselamatan dan kesehatan kerja", en: "Occupational health and safety" } },
-      { icon: "shield-check", name: { id: "SBU Konstruksi", en: "Construction SBU" }, detail: { id: "Sertifikat Badan Usaha Jasa Konstruksi", en: "Construction Services Business Certificate" } }
-    ]
+    certifications: slotsOf("cert", 8, "Name").map((i) => ({ icon: V["cert" + i + "Icon"] || "badge-check", name: PL("cert" + i + "Name"), detail: PL("cert" + i + "Detail") }))
   },
 
   /* =====================================================================
@@ -413,48 +385,5 @@ window.SITE = {
   /* =====================================================================
      11. FAQ
      ===================================================================== */
-  faq: [
-    {
-      q: { id: "Bidang usaha apa saja yang dilayani {short}?", en: "Which business lines does {short} serve?" },
-      a: {
-        id: "Kami melayani enam bidang: konstruksi dan infrastruktur, energi dan utilitas, teknologi informasi, logistik dan distribusi, perdagangan umum, serta konsultansi bisnis. Anda bisa memakai satu layanan saja atau menggabungkannya dalam satu kontrak.",
-        en: "We serve six areas: construction and infrastructure, energy and utilities, information technology, logistics and distribution, general trading, and business consulting. You can use a single service or combine several under one contract."
-      }
-    },
-    {
-      q: { id: "Bagaimana cara meminta penawaran?", en: "How do I request a quotation?" },
-      a: {
-        id: "Isi formulir di bagian Kontak, kirim pesan lewat WhatsApp, atau email kami. Sertakan lingkup pekerjaan, lokasi, dan perkiraan jadwal. Tim kami membalas dalam 1×24 jam kerja.",
-        en: "Fill in the form in the Contact section, message us on WhatsApp, or email us. Include the scope of work, location, and expected schedule. Our team replies within one business day."
-      }
-    },
-    {
-      q: { id: "Apakah {short} menangani proyek di luar {city}?", en: "Do you take on projects outside {city}?" },
-      a: {
-        id: "Ya. Kami pernah bekerja di berbagai provinsi dan memiliki kantor perwakilan untuk mendukung proyek di kawasan timur Indonesia.",
-        en: "Yes. We have worked in many provinces and keep a representative office to support projects in eastern Indonesia."
-      }
-    },
-    {
-      q: { id: "Sertifikasi apa yang dimiliki {short}?", en: "What certifications does {short} hold?" },
-      a: {
-        id: "Kami memiliki ISO 9001 (mutu), ISO 14001 (lingkungan), ISO 45001 (keselamatan dan kesehatan kerja), serta SBU Konstruksi. Salinan dokumen tersedia atas permintaan.",
-        en: "We hold ISO 9001 (quality), ISO 14001 (environment), ISO 45001 (occupational health and safety), and a Construction SBU. Copies are available on request."
-      }
-    },
-    {
-      q: { id: "Apakah {short} menerima kerja sama sebagai mitra atau subkontraktor?", en: "Do you work with partners or subcontractors?" },
-      a: {
-        id: "Ya, kami terbuka bagi pemasok dan subkontraktor yang memenuhi standar mutu serta keselamatan kami. Kirim profil perusahaan Anda ke email kami untuk proses verifikasi.",
-        en: "Yes, we welcome suppliers and subcontractors that meet our quality and safety standards. Send your company profile to our email for verification."
-      }
-    },
-    {
-      q: { id: "Bagaimana cara melamar pekerjaan?", en: "How do I apply for a job?" },
-      a: {
-        id: "Lihat lowongan di bagian Karir, lalu tekan tombol Lamar atau kirim CV ke email karir kami. Hanya kandidat yang sesuai kualifikasi yang akan dihubungi.",
-        en: "See the openings in the Careers section, then press Apply or send your CV to our careers email. Only candidates who match the qualifications will be contacted."
-      }
-    }
-  ]
+  faq: slotsOf("faq", 10, "Q").map((i) => ({ q: PL("faq" + i + "Q"), a: PL("faq" + i + "A") }))
 };

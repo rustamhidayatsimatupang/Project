@@ -1339,6 +1339,221 @@ window.VARIABEL = {
   career8Req4En: "",
   career8Req5Id: "",
   career8Req5En: "",
+  /* =====================================================================
+     PROFIL PERUSAHAAN: PARAGRAF (4 slot; kosongkan = tidak tampil)
+     aboutParaNId / aboutParaNEn : isi paragraf. Boleh memakai {name}, {year}, {city}.
+     ===================================================================== */
+
+  aboutPara1Id: "{name} berdiri pada tahun {year} di {city} sebagai kontraktor sipil skala menengah. Berkat kepercayaan klien dan disiplin pada mutu, kami tumbuh menjadi perusahaan dengan enam bidang usaha yang saling melengkapi: konstruksi, energi, teknologi informasi, logistik, perdagangan, dan konsultansi bisnis.",
+  aboutPara1En: "{name} was founded in {year} in {city} as a mid-sized civil contractor. Thanks to our clients’ trust and our discipline on quality, we have grown into a company with six complementary business lines: construction, energy, information technology, logistics, trading, and business consulting.",
+
+  aboutPara2Id: "Hari ini ratusan profesional bekerja di kantor pusat dan lokasi proyek di berbagai provinsi. Kami memegang teguh keselamatan kerja, kepatuhan hukum, dan transparansi dalam setiap kontrak, karena kepercayaan adalah modal terbesar kami.",
+  aboutPara2En: "Today hundreds of professionals work at our head office and at project sites across many provinces. We hold firmly to workplace safety, legal compliance, and transparency in every contract, because trust is our greatest asset.",
+
+  aboutPara3Id: "",
+  aboutPara3En: "",
+
+  aboutPara4Id: "",
+  aboutPara4En: "",
+
+  /* =====================================================================
+     LINIMASA / JEJAK PERJALANAN (8 slot; "Text" dikosongkan = tidak tampil)
+     timelineNYear : tahun (kosong = memakai tahun berdiri). timelineNTextId / En : kejadian.
+     ===================================================================== */
+
+  timeline1Year: "",
+  timeline1TextId: "Berdiri di {city} sebagai kontraktor sipil.",
+  timeline1TextEn: "Founded in {city} as a civil contractor.",
+
+  timeline2Year: "2014",
+  timeline2TextId: "Memperluas layanan ke logistik dan perdagangan umum.",
+  timeline2TextEn: "Expanded into logistics and general trading.",
+
+  timeline3Year: "2018",
+  timeline3TextId: "Memasuki sektor energi dengan proyek jaringan listrik pertama.",
+  timeline3TextEn: "Entered the energy sector with our first power-grid project.",
+
+  timeline4Year: "2021",
+  timeline4TextId: "Meraih sertifikasi ISO 9001, ISO 14001, dan ISO 45001.",
+  timeline4TextEn: "Achieved ISO 9001, ISO 14001, and ISO 45001 certification.",
+
+  timeline5Year: "2025",
+  timeline5TextId: "Meluncurkan divisi teknologi informasi dan membuka kantor perwakilan kedua.",
+  timeline5TextEn: "Launched the information technology division and opened a second representative office.",
+
+  timeline6Year: "",
+  timeline6TextId: "",
+  timeline6TextEn: "",
+
+  timeline7Year: "",
+  timeline7TextId: "",
+  timeline7TextEn: "",
+
+  timeline8Year: "",
+  timeline8TextId: "",
+  timeline8TextEn: "",
+
+  /* =====================================================================
+     NILAI-NILAI PERUSAHAAN (8 slot; "Title" dikosongkan = tidak tampil)
+     valueNIcon : nama ikon. valueNTitle : judul. valueNText : penjelasan singkat.
+     ===================================================================== */
+
+  value1Icon: "shield-check",
+  value1TitleId: "Integritas",
+  value1TitleEn: "Integrity",
+  value1TextId: "Jujur dalam ucapan dan kontrak. Kami menolak segala bentuk suap.",
+  value1TextEn: "Honest in word and contract. We reject every form of bribery.",
+
+  value2Icon: "award",
+  value2TitleId: "Profesional",
+  value2TitleEn: "Professionalism",
+  value2TextId: "Bekerja dengan standar tinggi, berbasis data, dan tanggung jawab yang jelas.",
+  value2TextEn: "We work to high standards, driven by data and clear accountability.",
+
+  value3Icon: "handshake",
+  value3TitleId: "Kolaborasi",
+  value3TitleEn: "Collaboration",
+  value3TextId: "Klien, mitra, dan tim adalah satu kesatuan dalam mencapai hasil.",
+  value3TextEn: "Clients, partners, and teams work as one to reach results.",
+
+  value4Icon: "lightbulb",
+  value4TitleId: "Inovasi",
+  value4TitleEn: "Innovation",
+  value4TextId: "Terus mencari cara yang lebih efisien dan lebih aman.",
+  value4TextEn: "Always looking for more efficient and safer ways.",
+
+  value5Icon: "hard-hat",
+  value5TitleId: "Keselamatan",
+  value5TitleEn: "Safety",
+  value5TextId: "Pulang dengan selamat adalah target pertama di setiap lokasi kerja.",
+  value5TextEn: "Going home safe is the first target at every work site.",
+
+  value6Icon: "leaf",
+  value6TitleId: "Keberlanjutan",
+  value6TitleEn: "Sustainability",
+  value6TextId: "Menjaga lingkungan agar pembangunan hari ini tidak merugikan esok.",
+  value6TextEn: "Protecting the environment so today’s development does not cost tomorrow.",
+
+  value7Icon: "",
+  value7TitleId: "",
+  value7TitleEn: "",
+  value7TextId: "",
+  value7TextEn: "",
+
+  value8Icon: "",
+  value8TitleId: "",
+  value8TitleEn: "",
+  value8TextId: "",
+  value8TextEn: "",
+
+  /* =====================================================================
+     LEGALITAS DAN SERTIFIKASI (8 slot; "Name" dikosongkan = tidak tampil)
+     Tulis hanya legalitas dan sertifikat yang benar-benar dimiliki perusahaan.
+     certNIcon : ikon. certNName : nama sertifikat. certNDetail : keterangan.
+     ===================================================================== */
+
+  cert1Icon: "badge-check",
+  cert1NameId: "NIB & Izin Usaha",
+  cert1NameEn: "Business ID & Licenses",
+  cert1DetailId: "Terdaftar resmi melalui sistem OSS",
+  cert1DetailEn: "Officially registered through the OSS system",
+
+  cert2Icon: "award",
+  cert2NameId: "ISO 9001:2015",
+  cert2NameEn: "ISO 9001:2015",
+  cert2DetailId: "Sistem manajemen mutu",
+  cert2DetailEn: "Quality management system",
+
+  cert3Icon: "leaf",
+  cert3NameId: "ISO 14001:2015",
+  cert3NameEn: "ISO 14001:2015",
+  cert3DetailId: "Sistem manajemen lingkungan",
+  cert3DetailEn: "Environmental management system",
+
+  cert4Icon: "hard-hat",
+  cert4NameId: "ISO 45001:2018",
+  cert4NameEn: "ISO 45001:2018",
+  cert4DetailId: "Keselamatan dan kesehatan kerja",
+  cert4DetailEn: "Occupational health and safety",
+
+  cert5Icon: "shield-check",
+  cert5NameId: "SBU Konstruksi",
+  cert5NameEn: "Construction SBU",
+  cert5DetailId: "Sertifikat Badan Usaha Jasa Konstruksi",
+  cert5DetailEn: "Construction Services Business Certificate",
+
+  cert6Icon: "",
+  cert6NameId: "",
+  cert6NameEn: "",
+  cert6DetailId: "",
+  cert6DetailEn: "",
+
+  cert7Icon: "",
+  cert7NameId: "",
+  cert7NameEn: "",
+  cert7DetailId: "",
+  cert7DetailEn: "",
+
+  cert8Icon: "",
+  cert8NameId: "",
+  cert8NameEn: "",
+  cert8DetailId: "",
+  cert8DetailEn: "",
+
+  /* =====================================================================
+     PERTANYAAN YANG SERING DIAJUKAN / FAQ (10 slot; pertanyaan dikosongkan = tidak tampil)
+     faqNQId / faqNQEn : pertanyaan. faqNAId / faqNAEn : jawaban.
+     ===================================================================== */
+
+  faq1QId: "Bidang usaha apa saja yang dilayani {short}?",
+  faq1QEn: "Which business lines does {short} serve?",
+  faq1AId: "Kami melayani enam bidang: konstruksi dan infrastruktur, energi dan utilitas, teknologi informasi, logistik dan distribusi, perdagangan umum, serta konsultansi bisnis. Anda bisa memakai satu layanan saja atau menggabungkannya dalam satu kontrak.",
+  faq1AEn: "We serve six areas: construction and infrastructure, energy and utilities, information technology, logistics and distribution, general trading, and business consulting. You can use a single service or combine several under one contract.",
+
+  faq2QId: "Bagaimana cara meminta penawaran?",
+  faq2QEn: "How do I request a quotation?",
+  faq2AId: "Isi formulir di bagian Kontak, kirim pesan lewat WhatsApp, atau email kami. Sertakan lingkup pekerjaan, lokasi, dan perkiraan jadwal. Tim kami membalas dalam 1×24 jam kerja.",
+  faq2AEn: "Fill in the form in the Contact section, message us on WhatsApp, or email us. Include the scope of work, location, and expected schedule. Our team replies within one business day.",
+
+  faq3QId: "Apakah {short} menangani proyek di luar {city}?",
+  faq3QEn: "Do you take on projects outside {city}?",
+  faq3AId: "Ya. Kami pernah bekerja di berbagai provinsi dan memiliki kantor perwakilan untuk mendukung proyek di kawasan timur Indonesia.",
+  faq3AEn: "Yes. We have worked in many provinces and keep a representative office to support projects in eastern Indonesia.",
+
+  faq4QId: "Sertifikasi apa yang dimiliki {short}?",
+  faq4QEn: "What certifications does {short} hold?",
+  faq4AId: "Kami memiliki ISO 9001 (mutu), ISO 14001 (lingkungan), ISO 45001 (keselamatan dan kesehatan kerja), serta SBU Konstruksi. Salinan dokumen tersedia atas permintaan.",
+  faq4AEn: "We hold ISO 9001 (quality), ISO 14001 (environment), ISO 45001 (occupational health and safety), and a Construction SBU. Copies are available on request.",
+
+  faq5QId: "Apakah {short} menerima kerja sama sebagai mitra atau subkontraktor?",
+  faq5QEn: "Do you work with partners or subcontractors?",
+  faq5AId: "Ya, kami terbuka bagi pemasok dan subkontraktor yang memenuhi standar mutu serta keselamatan kami. Kirim profil perusahaan Anda ke email kami untuk proses verifikasi.",
+  faq5AEn: "Yes, we welcome suppliers and subcontractors that meet our quality and safety standards. Send your company profile to our email for verification.",
+
+  faq6QId: "Bagaimana cara melamar pekerjaan?",
+  faq6QEn: "How do I apply for a job?",
+  faq6AId: "Lihat lowongan di bagian Karir, lalu tekan tombol Lamar atau kirim CV ke email karir kami. Hanya kandidat yang sesuai kualifikasi yang akan dihubungi.",
+  faq6AEn: "See the openings in the Careers section, then press Apply or send your CV to our careers email. Only candidates who match the qualifications will be contacted.",
+
+  faq7QId: "",
+  faq7QEn: "",
+  faq7AId: "",
+  faq7AEn: "",
+
+  faq8QId: "",
+  faq8QEn: "",
+  faq8AId: "",
+  faq8AEn: "",
+
+  faq9QId: "",
+  faq9QEn: "",
+  faq9AId: "",
+  faq9AEn: "",
+
+  faq10QId: "",
+  faq10QEn: "",
+  faq10AId: "",
+  faq10AEn: "",
   /*DAFTAR-SELESAI*/
 
   /* =====================================================================
