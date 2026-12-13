@@ -124,7 +124,7 @@ window.VARIABEL = {
      PENGATURAN WEBSITE
      ===================================================================== */
   defaultLang: "id",                       // bahasa awal: "id" atau "en"
-  sampleNotice: true,                      // true = tampilkan pita "konten contoh". Ubah ke false setelah data asli terpasang
+  sampleNotice: false,                     // true = tampilkan pita "konten contoh". Ubah ke false setelah data asli terpasang
   brochureUrl: "",                         // contoh: "assets/company-profile.pdf". Kosong = tombol unduh disembunyikan
   formEndpoint: "http://192.168.91.128:8000/api/contact",                        // alamat layanan formulir (Web3Forms/Formspree). Kosong = pesan dikirim lewat aplikasi email pengunjung
   formAccessKey: "",                       // khusus Web3Forms: isi Access Key Anda

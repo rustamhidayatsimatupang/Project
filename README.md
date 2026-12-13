@@ -2,7 +2,7 @@
 
 Website profil perusahaan satu halaman, dua bahasa (Indonesia dan Inggris). Dibuat dengan HTML, CSS, dan JavaScript biasa, **tanpa framework dan tanpa instalasi apa pun**.
 
-> **Status:** identitas perusahaan (nama, kontak, media sosial, alamat website) sudah diisi di `js/variabel.js`. Isi daftar seperti **alamat kantor, proyek, klien, testimoni, tim manajemen, dan berita masih CONTOH (fiktif)**, dan pita "konten contoh" masih tampil (`sampleNotice: true`). Ganti dengan data asli sebelum dipublikasikan. Lihat [Daftar periksa sebelum publikasi](#daftar-periksa-sebelum-publikasi).
+> **Status:** ini adalah **template** website profil perusahaan. Identitas (nama, kontak, media sosial, alamat website) sudah diisi di `js/variabel.js`. Isi daftar seperti **alamat kantor, proyek, klien, testimoni, tim manajemen, dan berita** masih berupa isi bawaan template, jadi sesuaikan dengan data asli sebelum dipublikasikan. Pita "konten contoh" sudah dimatikan (`sampleNotice: false`). Lihat [Daftar periksa sebelum publikasi](#daftar-periksa-sebelum-publikasi).
 
 ## Ringkasan isi website saat ini
 
