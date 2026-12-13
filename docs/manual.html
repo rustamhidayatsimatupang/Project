@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Manual Operasional Website Profil Perusahaan</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1f2937; font-size: 10.5pt; line-height: 1.6; margin: 0; }
+  h1 { font-size: 25pt; color: #0b1f3a; margin: 0 0 6px; line-height: 1.2; }
+  h2 { font-size: 15.5pt; color: #0b1f3a; border-bottom: 2px solid #f5a524; padding-bottom: 4px; margin: 28px 0 10px; page-break-after: avoid; }
+  h3 { font-size: 12pt; color: #12305a; margin: 18px 0 6px; page-break-after: avoid; }
+  p { margin: 6px 0; }
+  .sub { color: #52607a; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; }
+  tr { page-break-inside: avoid; }
+  th { background: #0b1f3a; color: #fff; text-align: left; padding: 6px 8px; font-size: 9.8pt; }
+  td { border: 1px solid #dde4ef; padding: 5px 8px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafd; }
+  code { background: #eef2f8; padding: 1px 5px; border-radius: 3px; font-family: Consolas, monospace; font-size: 9.3pt; }
+  pre { background: #0b1f3a; color: #e8eefc; padding: 10px 12px; border-radius: 6px; font-family: Consolas, monospace; font-size: 9pt; line-height: 1.5; white-space: pre-wrap; page-break-inside: avoid; }
+  .box { border: 1px solid #f1dcae; background: #fff8e8; border-radius: 6px; padding: 8px 12px; margin: 10px 0; page-break-inside: avoid; }
+  .tip { border: 1px solid #b7e0c7; background: #eefaf2; border-radius: 6px; padding: 8px 12px; margin: 10px 0; page-break-inside: avoid; }
+  .warn { border: 1px solid #f1c0bb; background: #fef3f2; border-radius: 6px; padding: 8px 12px; margin: 10px 0; page-break-inside: avoid; }
+  .diagram { font-family: Consolas, monospace; font-size: 9.2pt; background: #f3f6fb; border: 1px solid #dde4ef; border-radius: 6px; padding: 10px 14px; white-space: pre; page-break-inside: avoid; }
+  ul, ol { margin: 6px 0 6px 22px; padding: 0; }
+  li { margin: 3px 0; }
+  .cover { padding: 70px 0 24px; }
+  .pill { display: inline-block; background: #f5a524; color: #1b1300; font-weight: 700; padding: 2px 10px; border-radius: 999px; font-size: 9.5pt; }
+  .pb { page-break-before: always; }
+  .step { counter-increment: s; }
+  .num { display:inline-block; background:#0b1f3a; color:#fff; width:20px; height:20px; border-radius:50%; text-align:center; font-size:9pt; line-height:20px; margin-right:6px; font-weight:700; }
+  .toc td { border: 0; padding: 2px 8px; background: transparent !important; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <span class="pill">MANUAL OPERASIONAL</span>
+  <h1>Website Profil Perusahaan<br>dengan Halaman Admin</h1>
+  <p class="sub">Panduan memasang, mengisi, dan merawat website. Ditulis agar bisa diikuti tanpa kemampuan coding.</p>
+  <p class="sub">Versi 1.0 &nbsp;|&nbsp; Desember 2026</p>
+</div>
+
+<h2>Daftar isi</h2>
+<table class="toc">
+<tr><td>1.</td><td>Apa yang Anda dapatkan</td></tr>
+<tr><td>2.</td><td>Cara kerja secara singkat</td></tr>
+<tr><td>3.</td><td>Masuk ke halaman admin</td></tr>
+<tr><td>4.</td><td>Mengisi website langkah demi langkah (tiap menu admin)</td></tr>
+<tr><td>5.</td><td>Mengelola pesan dari pengunjung</td></tr>
+<tr><td>6.</td><td>Akun, kata sandi, dan keamanan</td></tr>
+<tr><td>7.</td><td>Memasang untuk perusahaan baru (untuk penjual / penyedia template)</td></tr>
+<tr><td>8.</td><td>Perawatan rutin dan pencadangan</td></tr>
+<tr><td>9.</td><td>Mengatasi masalah</td></tr>
+<tr><td>10.</td><td>Daftar periksa sebelum website dipublikasikan</td></tr>
+<tr><td>11.</td><td>Batasan yang perlu Anda ketahui</td></tr>
+</table>
+
+<h2 class="pb">1. Apa yang Anda dapatkan</h2>
+<p>Satu paket website profil perusahaan dua bahasa (Indonesia dan Inggris) yang <b>isinya bisa diubah sendiri lewat halaman admin</b>, tanpa membuka kode. Isi yang bisa diubah:</p>
+<table>
+<tr><th style="width:30%">Menu admin</th><th>Yang bisa Anda isi</th></tr>
+<tr><td>Identitas perusahaan</td><td>Nama, slogan, deskripsi, visi, angka pencapaian</td></tr>
+<tr><td>Kontak dan alamat</td><td>Email, telepon, WhatsApp, alamat kantor, media sosial</td></tr>
+<tr><td>Bidang usaha</td><td>Hingga 8 layanan, lengkap dengan ikon dan butir layanan</td></tr>
+<tr><td>Proyek dan klien</td><td>Hingga 12 proyek (dengan foto), 12 klien, 6 testimoni</td></tr>
+<tr><td>Tim manajemen</td><td>Hingga 8 orang, dengan foto</td></tr>
+<tr><td>Berita</td><td>Hingga 6 berita</td></tr>
+<tr><td>Lowongan kerja</td><td>Hingga 8 lowongan, masing-masing 5 persyaratan</td></tr>
+<tr><td>Pertanyaan umum (FAQ)</td><td>Hingga 10 pertanyaan dan jawaban</td></tr>
+<tr><td>Profil perusahaan</td><td>Paragraf, misi, linimasa, nilai, dan sertifikasi</td></tr>
+<tr><td>Warna dan tampilan</td><td>Warna merek, serta tampilkan atau sembunyikan bagian</td></tr>
+<tr><td>Pesan masuk</td><td>Pesan dari formulir kontak di website</td></tr>
+<tr><td>Akun</td><td>Ganti kata sandi, kembalikan isi ke bawaan</td></tr>
+</table>
+
+<h2>2. Cara kerja secara singkat</h2>
+<div class="diagram">Pengunjung --> membuka website  ----+
+                                      |
+Admin (Anda) --> /admin --> mengisi --+--> Server --> Database
+                                      |                (isi website
+Pengunjung --> mengisi formulir ------+                 dan pesan masuk)</div>
+<ul>
+<li>Satu server menyajikan <b>website</b> (alamat utama) dan <b>halaman admin</b> (alamat utama + <code>/admin</code>).</li>
+<li>Setiap kali Anda menekan <b>Simpan perubahan</b>, isi tersimpan di database. Pengunjung langsung melihat isi terbaru begitu halaman dimuat ulang.</li>
+<li>Isi bawaan template tidak pernah terhapus. Anda bisa kapan saja menekan <b>Kembalikan semua isi ke bawaan</b>.</li>
+<li>Untuk setiap isian ada dua kolom: <b>Indonesia</b> dan <b>English</b>. Bila Anda hanya mengisi satu bahasa, bahasa lain memakai teks yang sama.</li>
+</ul>
+
+<h2 class="pb">3. Masuk ke halaman admin</h2>
+<ol>
+<li>Buka browser, lalu ketik alamat website Anda diikuti <code>/admin</code>. Contoh: <code>http://192.168.91.128:8000/admin</code> (alamat ini berbeda untuk tiap pemasangan).</li>
+<li>Isi <b>nama pengguna</b> dan <b>kata sandi</b>, lalu tekan <b>Masuk</b>.</li>
+<li>Setelah masuk, menu ada di sebelah kiri. Tekan <b>Keluar</b> di kiri bawah bila selesai.</li>
+</ol>
+<div class="box"><b>Sesi otomatis berakhir setelah 8 jam.</b> Bila sesi berakhir sebelum Anda menyimpan, perubahan terakhir bisa tidak tersimpan. Biasakan menekan <b>Simpan perubahan</b> secara berkala dan sebelum meninggalkan komputer.</div>
+<div class="warn"><b>Salah kata sandi berkali-kali:</b> setelah 8 percobaan dalam 5 menit, login dikunci sementara. Tunggu beberapa menit lalu coba lagi.</div>
+
+<h2>4. Mengisi website langkah demi langkah</h2>
+<h3>4.1 Pola umum semua menu</h3>
+<ol>
+<li>Pilih menu di sebelah kiri.</li>
+<li>Ubah isian. Teks di bawah kolom menjelaskan fungsinya.</li>
+<li>Tekan <b>Simpan perubahan</b> (kanan atas) atau <code>Ctrl + S</code>.</li>
+<li>Buka tab website, lalu muat ulang dengan <code>Ctrl + F5</code> untuk melihat hasilnya.</li>
+</ol>
+<div class="tip"><b>Penanda "perubahan belum disimpan"</b> tampil berwarna oranye di kanan atas. Bila muncul, berarti ada isian yang belum disimpan.</div>
+
+<h3>4.2 Menu berbentuk daftar (Lowongan, Berita, Proyek, dan lainnya)</h3>
+<p>Menu ini berisi barisan bernomor. Satu baris adalah satu item.</p>
+<table>
+<tr><th style="width:26%">Ingin</th><th>Caranya</th></tr>
+<tr><td><b>Mengubah</b> item</td><td>Klik barisnya sampai terbuka, ubah isian, lalu simpan.</td></tr>
+<tr><td><b>Menambah</b> item</td><td>Buka baris bernomor kosong (tertulis "kosong, isi untuk menambah…"), isi judulnya, lalu simpan.</td></tr>
+<tr><td><b>Menghapus</b> item</td><td>Buka barisnya, tekan <b>Kosongkan item ini</b>, setujui, lalu <b>simpan</b>. Item hilang dari website.</td></tr>
+<tr><td><b>Menyembunyikan seluruh bagian</b></td><td>Kosongkan semua item, atau matikan bagian di menu <b>Warna dan tampilan</b>.</td></tr>
+</table>
+<div class="box"><b>Aturan penting:</b> item tampil di website <b>hanya bila judul/nama utamanya terisi</b>. Item yang judulnya kosong dianggap tidak ada.</div>
+
+<h3>4.3 Contoh: menambah lowongan kerja</h3>
+<ol>
+<li>Pilih menu <b>Lowongan kerja</b>.</li>
+<li>Buka baris kosong pertama (misalnya nomor 4).</li>
+<li>Isi: <b>Posisi</b> "Akuntan", <b>Divisi</b> "Keuangan", <b>Lokasi</b> "Jakarta", <b>Jenis kerja</b> "Penuh waktu".</li>
+<li>Isi 1 sampai 5 <b>Persyaratan</b>. Yang dikosongkan tidak tampil.</li>
+<li>Tekan <b>Simpan perubahan</b>, lalu muat ulang website. Lowongan baru muncul sebagai kartu.</li>
+</ol>
+<p>Tombol <b>Lamar</b> pada lowongan membuka email ke alamat <b>Email untuk lamaran kerja</b> di menu <b>Kontak dan alamat</b>.</p>
+
+<h3>4.4 Menu per menu</h3>
+<table>
+<tr><th style="width:24%">Menu</th><th>Catatan penting</th></tr>
+<tr><td>Identitas perusahaan</td><td>Di deskripsi dan teks lain boleh menulis <code>{name}</code>, <code>{short}</code>, <code>{city}</code>, <code>{year}</code>. Nilainya terisi otomatis. Contoh: "{short} berdiri tahun {year}".</td></tr>
+<tr><td>Kontak dan alamat</td><td>Nomor WhatsApp ditulis tanpa tanda +, spasi, atau strip, dengan awalan 62 (contoh 62812…). Kosongkan untuk menyembunyikan tombol WhatsApp. Akun media sosial yang kosong tidak ditampilkan.</td></tr>
+<tr><td>Bidang usaha</td><td><b>Kode unik</b> (huruf kecil tanpa spasi, mis. <code>konstruksi</code>) dipakai proyek untuk menautkan ke bidang usaha. Jangan diubah bila sudah dipakai proyek.</td></tr>
+<tr><td>Proyek dan klien</td><td>Isi <b>Kode bidang usaha</b> dengan kode dari menu Bidang usaha agar muncul pada tombol filter. Foto bisa diunggah langsung (lihat 4.5).</td></tr>
+<tr><td>Tim manajemen</td><td>Tanpa foto, website menampilkan lingkaran berisi <b>Inisial</b>.</td></tr>
+<tr><td>Berita</td><td>Tanggal dipilih dari kalender dan tampil di kartu berita. Urutan kartu mengikuti nomor baris (1, 2, 3, ...), bukan tanggal. Taruh berita terbaru di nomor paling atas.</td></tr>
+<tr><td>FAQ</td><td>Pertanyaan dikosongkan = tidak tampil.</td></tr>
+<tr><td>Profil perusahaan</td><td>Berisi paragraf Tentang Kami, misi, linimasa, nilai, dan sertifikasi. <b>Tulis hanya sertifikat yang benar-benar dimiliki</b>.</td></tr>
+<tr><td>Warna dan tampilan</td><td>Lihat 4.6.</td></tr>
+</table>
+
+<h3>4.5 Mengunggah foto atau dokumen</h3>
+<ol>
+<li>Pada kolom foto (di Proyek atau Tim), tekan <b>Unggah berkas</b>.</li>
+<li>Pilih berkas dari komputer. Jenis yang diterima: JPG, PNG, WEBP, GIF, SVG. Ukuran maksimal <b>3 MB</b>.</li>
+<li>Alamat berkas terisi otomatis dan pratinjau muncul. Tekan <b>Simpan perubahan</b>.</li>
+</ol>
+<div class="tip"><b>Tips foto:</b> kecilkan dulu hingga lebar sekitar 1200 piksel dan di bawah 300 KB agar halaman tetap cepat. Foto orang sebaiknya persegi.</div>
+<p>Untuk brosur profil perusahaan (PDF), pakai kolom <b>Berkas company profile</b> di menu Warna dan tampilan.</p>
+
+<h3>4.6 Mengubah warna</h3>
+<ol>
+<li>Pilih menu <b>Warna dan tampilan</b>.</li>
+<li>Ubah <b>Warna utama</b> (judul dan bagian gelap) dan <b>Warna aksen</b> (tombol dan ikon). Klik kotak warna atau ketik kode seperti <code>#14532d</code>.</li>
+<li>Tekan <b>Simpan perubahan</b>.</li>
+</ol>
+<p>Warna pendamping (lebih terang, lebih gelap, dan lainnya) dihitung otomatis. Sistem juga <b>menolak</b> pasangan warna yang membuat tulisan sulit dibaca, misalnya warna utama yang terlalu terang. Anda akan melihat pesan penjelasan dan perlu memilih warna yang lebih gelap.</p>
+<div class="box"><b>Logo dan favicon</b> tidak berubah warna otomatis. Ganti berkas <code>assets/logo.svg</code> dan <code>assets/favicon.svg</code> bila perlu (lihat bagian 7).</div>
+
+<h3>4.7 Menampilkan atau menyembunyikan bagian</h3>
+<p>Di menu <b>Warna dan tampilan</b>, matikan pilihan seperti <b>Berita</b> atau <b>Tim manajemen</b> bila perusahaan belum memilikinya. Bagian beserta menunya hilang dari website. Pilihan <b>Boleh muncul di Google</b> sebaiknya dimatikan selama website masih dalam pengerjaan.</p>
+
+<h2 class="pb">5. Mengelola pesan dari pengunjung</h2>
+<p>Menu <b>Pesan masuk</b> menampilkan pesan dari formulir kontak. Lencana merah di menu menunjukkan jumlah pesan yang belum dibaca.</p>
+<table>
+<tr><th style="width:30%">Tombol</th><th>Fungsi</th></tr>
+<tr><td>Balas lewat email</td><td>Membuka aplikasi email dengan alamat pengirim terisi</td></tr>
+<tr><td>Tandai sudah dibaca</td><td>Menghilangkan penanda oranye di sisi kiri pesan</td></tr>
+<tr><td>Hapus</td><td>Menghapus pesan selamanya (ada pertanyaan konfirmasi)</td></tr>
+</table>
+<div class="box"><b>Perlindungan spam:</b> satu alamat IP hanya bisa mengirim 5 pesan per menit, dan alamat email yang tidak valid ditolak. Pesan yang tersimpan hanya bisa dilihat oleh admin yang masuk.</div>
+<div class="warn"><b>Data pribadi:</b> pesan berisi nama, email, dan telepon pengunjung. Jaga kerahasiaannya dan hapus pesan yang sudah tidak diperlukan.</div>
+
+<h2>6. Akun, kata sandi, dan keamanan</h2>
+<h3>6.1 Mengganti kata sandi</h3>
+<p>Menu <b>Akun</b> → isi kata sandi sekarang, kata sandi baru (minimal 8 karakter), dan ulangi → <b>Ganti kata sandi</b>.</p>
+<h3>6.2 Lupa kata sandi atau menambah admin</h3>
+<p>Tidak ada tombol "lupa kata sandi" demi keamanan. Pengelola server membuat ulang akun dengan perintah ini (di folder <code>api</code> pada server):</p>
+<pre>docker compose exec website-api python create_admin.py NAMA_PENGGUNA</pre>
+<p>Kata sandi diminta tanpa tampil di layar. Nama yang sudah ada akan diganti kata sandinya. Nama baru berarti menambah admin baru.</p>
+<h3>6.3 Aturan keamanan yang dianjurkan</h3>
+<ul>
+<li>Pakai kata sandi panjang dan unik, bukan yang dipakai di tempat lain.</li>
+<li>Jangan membagikan akun. Buat akun terpisah untuk tiap orang.</li>
+<li>Pasang <b>HTTPS</b> (gembok di browser) sebelum website dipakai untuk umum (lihat bagian 11).</li>
+<li>Klik <b>Keluar</b> bila memakai komputer bersama.</li>
+</ul>
+
+<h2 class="pb">7. Memasang untuk perusahaan baru</h2>
+<p><i>Bagian ini untuk penjual atau penyedia template.</i> Pola yang dianjurkan: <b>satu server atau satu paket Docker per perusahaan</b>, masing-masing dengan database dan akun admin sendiri, sehingga data tiap pelanggan benar-benar terpisah.</p>
+<h3>7.1 Prasyarat</h3>
+<ul>
+<li>Server Linux dengan Docker dan Docker Compose.</li>
+<li>PostgreSQL (bisa berupa container). Buat database dan pengguna khusus per perusahaan.</li>
+<li>Git, untuk mengambil kode.</li>
+</ul>
+<h3>7.2 Langkah pemasangan</h3>
+<table>
+<tr><th style="width:5%">No</th><th>Langkah</th><th style="width:48%">Perintah / catatan</th></tr>
+<tr><td>1</td><td>Ambil kode</td><td><code>git clone https://github.com/rustamhidayatsimatupang/Project.git</code></td></tr>
+<tr><td>2</td><td>Buat database dan pengguna</td><td>Di PostgreSQL: <code>CREATE USER pelanggan1 PASSWORD '…'; CREATE DATABASE pelanggan1 OWNER pelanggan1;</code></td></tr>
+<tr><td>3</td><td>Buat tabel</td><td>Jalankan <code>db/schema.sql</code> pada database itu.</td></tr>
+<tr><td>4</td><td>Isi pengaturan</td><td>Di folder <code>api</code>: <code>cp .env.example .env</code>, lalu isi <code>DATABASE_URL</code>, <code>ALLOWED_ORIGINS</code>, dan <code>SESSION_SECRET</code> (teks acak panjang). <code>chmod 600 .env</code></td></tr>
+<tr><td>5</td><td>Siapkan folder unggahan</td><td><code>mkdir -p assets/img &amp;&amp; chown 10001:10001 assets/img</code></td></tr>
+<tr><td>6</td><td>Jalankan</td><td><code>docker compose up -d --build</code></td></tr>
+<tr><td>7</td><td>Buat akun admin</td><td><code>docker compose exec website-api python create_admin.py admin</code></td></tr>
+<tr><td>8</td><td>Uji</td><td>Buka <code>/api/health</code> (harus <code>{"success":true}</code>), lalu <code>/admin</code>.</td></tr>
+</table>
+<h3>7.3 Menyesuaikan untuk pelanggan</h3>
+<ol>
+<li>Masuk ke <code>/admin</code> dan isi semua menu dengan data pelanggan.</li>
+<li>Ganti berkas logo di folder <code>assets</code>: <code>logo.svg</code>, <code>favicon.svg</code>, <code>og-image.png</code> (1200×630), serta <code>icon-192.png</code>, <code>icon-512.png</code>, <code>apple-touch-icon.png</code>.</li>
+<li>Isi <b>alamat website</b> yang benar agar mesin pencari dan pratinjau tautan akurat (lihat catatan di bawah).</li>
+</ol>
+<div class="warn"><b>Judul tab dan pratinjau tautan tidak ikut berubah dari admin.</b> Judul di tab browser awal, <code>robots.txt</code>, <code>sitemap.xml</code>, dan pratinjau saat tautan dibagikan di WhatsApp dibaca tanpa JavaScript, sehingga berasal dari berkas di server. Pada pelanggan baru, isi dulu data dasar (nama, deskripsi, alamat website, warna) di <code>js/variabel.js</code>, lalu jalankan sekali <code>tools\terapkan-variabel.ps1</code> di komputer Windows sebelum dipasang. Skrip itu membaca berkas, bukan perubahan dari admin.</div>
+<h3>7.4 Memperbarui versi template</h3>
+<pre>cd Project &amp;&amp; git pull
+cd api &amp;&amp; docker compose up -d --build</pre>
+<p>Isi yang diubah lewat admin tersimpan di database dan <b>tidak tertimpa</b> oleh pembaruan.</p>
+
+<h2>8. Perawatan rutin dan pencadangan</h2>
+<table>
+<tr><th style="width:28%">Kapan</th><th>Yang dilakukan</th></tr>
+<tr><td>Setiap hari</td><td>Cek <b>Pesan masuk</b> dan balas pengunjung.</td></tr>
+<tr><td>Setiap minggu</td><td>Cadangkan database (perintah di bawah).</td></tr>
+<tr><td>Setiap bulan</td><td>Cek kata sandi, hapus akun admin yang tidak dipakai, dan <code>git pull</code> bila ada pembaruan.</td></tr>
+<tr><td>Sebelum perubahan besar</td><td>Cadangkan database dan folder <code>assets/img</code>.</td></tr>
+</table>
+<h3>Mencadangkan</h3>
+<pre># database (ganti nama container, pengguna, dan database sesuai pemasangan)
+docker exec NAMA_CONTAINER_POSTGRES pg_dump -U PENGGUNA NAMA_DATABASE &gt; cadangan-$(date +%F).sql
+
+# foto yang diunggah
+tar czf gambar-$(date +%F).tgz assets/img</pre>
+<h3>Memulihkan</h3>
+<pre>docker exec -i NAMA_CONTAINER_POSTGRES psql -U PENGGUNA NAMA_DATABASE &lt; cadangan-TANGGAL.sql</pre>
+<div class="warn">Simpan cadangan di tempat <b>berbeda dari server</b> (komputer lain atau penyimpanan awan). Cadangan yang sama-sama berada di server ikut hilang bila server rusak.</div>
+
+<h2 class="pb">9. Mengatasi masalah</h2>
+<table>
+<tr><th style="width:34%">Gejala</th><th>Penyebab dan cara mengatasi</th></tr>
+<tr><td>Perubahan tersimpan tetapi website tidak berubah</td><td>Muat ulang dengan <code>Ctrl + F5</code>. Bila tetap sama, pastikan item yang diubah memiliki judul/nama utama yang terisi.</td></tr>
+<tr><td>Lowongan atau berita yang ditambah tidak muncul</td><td>Judul/posisi masih kosong. Item tanpa judul dianggap tidak ada.</td></tr>
+<tr><td>Pesan "Warna utama terlalu terang…"</td><td>Pilih warna yang lebih gelap agar teks putih tetap terbaca, atau jauhkan warna utama dari warna aksen.</td></tr>
+<tr><td>Pesan "Sesi berakhir"</td><td>Masuk lagi. Sesi habis setelah 8 jam atau setelah server dimulai ulang.</td></tr>
+<tr><td>Login terkunci</td><td>Terlalu banyak percobaan salah. Tunggu beberapa menit.</td></tr>
+<tr><td>Unggah foto gagal</td><td>Cek jenis berkas (JPG/PNG/WEBP/GIF/SVG) dan ukuran maksimal 3 MB.</td></tr>
+<tr><td>Formulir kontak di website gagal mengirim</td><td>Buka <code>/api/health</code>. Bila tidak menjawab <code>{"success":true}</code>, server atau database bermasalah. Cek bagian di bawah.</td></tr>
+<tr><td>Halaman admin tidak terbuka sama sekali</td><td>Server mati atau alamat salah. Di server: <code>docker compose ps</code>, lalu <code>docker compose logs --tail 50</code>.</td></tr>
+<tr><td>Ingin membatalkan semua perubahan</td><td>Menu <b>Akun</b> → <b>Kembalikan semua isi ke bawaan</b>. Pesan masuk tidak terhapus.</td></tr>
+</table>
+<h3>Perintah dasar di server</h3>
+<pre>docker compose ps                       # status
+docker compose logs --tail 50           # catatan kesalahan
+docker compose restart                  # mulai ulang
+docker compose up -d --build            # pasang ulang setelah pembaruan</pre>
+
+<h2>10. Daftar periksa sebelum website dipublikasikan</h2>
+<table>
+<tr><th style="width:6%">&#9744;</th><th>Item</th></tr>
+<tr><td>&#9744;</td><td>Nama, slogan, deskripsi, dan visi sudah milik perusahaan.</td></tr>
+<tr><td>&#9744;</td><td>Email, telepon, WhatsApp, dan alamat sudah benar. Coba klik tiap tombolnya.</td></tr>
+<tr><td>&#9744;</td><td>Proyek, klien, testimoni, tim, dan berita adalah data asli. Yang bawaan sudah diganti atau disembunyikan.</td></tr>
+<tr><td>&#9744;</td><td>Sertifikasi yang ditulis benar-benar dimiliki (kesalahan di sini bisa berdampak hukum).</td></tr>
+<tr><td>&#9744;</td><td>Warna merek sesuai identitas, dan logo/favicon sudah diganti.</td></tr>
+<tr><td>&#9744;</td><td>Kirim satu pesan lewat formulir, lalu pastikan masuk ke menu Pesan masuk.</td></tr>
+<tr><td>&#9744;</td><td>Kedua bahasa sudah dibaca ulang, sebaiknya oleh penutur asli.</td></tr>
+<tr><td>&#9744;</td><td>Dibuka di ponsel dan komputer.</td></tr>
+<tr><td>&#9744;</td><td>Kata sandi admin sudah diganti dari yang awal, dan HTTPS terpasang.</td></tr>
+<tr><td>&#9744;</td><td>Cadangan pertama sudah dibuat.</td></tr>
+<tr><td>&#9744;</td><td>Pilihan <b>Boleh muncul di Google</b> dinyalakan.</td></tr>
+</table>
+
+<h2>11. Batasan yang perlu Anda ketahui</h2>
+<ul>
+<li><b>HTTPS belum otomatis.</b> Paket ini melayani HTTP biasa. Untuk dipakai publik, pasang pengaman di depannya, misalnya Caddy atau Nginx dengan sertifikat Let's Encrypt, atau Cloudflare. Tanpa HTTPS, kata sandi admin bisa disadap di jaringan umum, jadi <b>jangan</b> memakai admin lewat internet tanpa HTTPS.</li>
+<li><b>Jumlah item terbatas</b> (misalnya 8 lowongan, 6 berita, 12 proyek). Itu cukup untuk profil perusahaan. Untuk jumlah yang besar, template perlu dikembangkan.</li>
+<li><b>Satu pemasangan untuk satu perusahaan.</b> Satu server belum melayani banyak perusahaan sekaligus. Buat pemasangan terpisah untuk tiap pelanggan.</li>
+<li><b>Judul tab dan pratinjau tautan</b> (WhatsApp, LinkedIn, Google) berasal dari berkas statis dan <b>tidak</b> ikut berubah saat nama diubah di admin. Nama di halaman website sendiri ikut berubah. Untuk pratinjau yang benar, isi data dasar di <code>js/variabel.js</code> dan jalankan <code>tools\terapkan-variabel.ps1</code> sebelum pemasangan.</li>
+<li><b>Logo dan gambar pratinjau</b> diganti dengan mengganti berkas di folder <code>assets</code>, belum lewat admin.</li>
+<li>Pengujian menyeluruh sudah dilakukan terhadap login, penyimpanan isi, tampilnya perubahan di website, validasi warna, dan perlindungan berkas. <b>Tampilan tiap menu admin belum diuji satu per satu pada ponsel.</b> Gunakan komputer untuk mengisi.</li>
+</ul>
+
+<p class="sub" style="margin-top:20px">Dokumen ini tidak memuat kata sandi. Kata sandi database dan admin disimpan di berkas <code>.env</code> dan database, yang tidak ikut ke GitHub.</p>
+
+</body>
+</html>
