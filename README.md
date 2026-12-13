@@ -4,6 +4,15 @@ Website profil perusahaan satu halaman, dua bahasa (Indonesia dan Inggris). Dibu
 
 > **Status:** ini adalah **template** website profil perusahaan. Identitas (nama, kontak, media sosial, alamat website) sudah diisi di `js/variabel.js`. Isi daftar seperti **alamat kantor, proyek, klien, testimoni, tim manajemen, dan berita** masih berupa isi bawaan template, jadi sesuaikan dengan data asli sebelum dipublikasikan. Pita "konten contoh" sudah dimatikan (`sampleNotice: false`). Lihat [Daftar periksa sebelum publikasi](#daftar-periksa-sebelum-publikasi).
 
+## Dua cara memakai template ini
+
+| Cara | Untuk siapa | Bagaimana |
+|---|---|---|
+| **Halaman admin** (disarankan) | Staf perusahaan, tanpa coding | Jalankan server di folder [`api/`](api/README.md) (Docker + PostgreSQL), buka `/admin`, buat akun pertama lewat browser, lalu isi semua menu. Panduan lengkap: [`docs/Manual-Operasional.pdf`](docs/Manual-Operasional.pdf) |
+| **Berkas statis** | Pengembang, tanpa server | Ubah `js/variabel.js`, lalu jalankan `tools\terapkan-variabel.ps1`. Bagian di bawah menjelaskan cara ini |
+
+Dengan server admin, judul, deskripsi, pratinjau tautan, warna, logo, `robots.txt`, `sitemap.xml`, `site.webmanifest`, dan halaman 404 dibuat otomatis dari isian admin. `variabel.js` tetap menjadi **isi bawaan**, dan perubahan admin disimpan di database tanpa mengubah berkas. Ringkasan pekerjaan: [`docs/Laporan-Pekerjaan.pdf`](docs/Laporan-Pekerjaan.pdf).
+
 ## Ringkasan isi website saat ini
 
 Semua nilai di bawah berasal dari `js/variabel.js`.

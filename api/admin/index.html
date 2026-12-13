@@ -19,6 +19,17 @@
     <div id="lg-err" class="err" role="alert"></div>
     <button class="btn primary" type="submit">Masuk</button>
   </form>
+
+  <!-- Hanya tampil selama belum ada akun admin sama sekali -->
+  <form id="setup-form" class="login-card" autocomplete="off" hidden>
+    <h1>Buat akun admin</h1>
+    <p class="muted">Belum ada akun admin. Buat yang pertama sekarang. Kata sandi hanya Anda yang tahu.</p>
+    <label>Nama pengguna <input id="su-user" autocomplete="username" minlength="3" required></label>
+    <label>Kata sandi (minimal 8 karakter) <input id="su-pass" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label>Ulangi kata sandi <input id="su-pass2" type="password" autocomplete="new-password" minlength="8" required></label>
+    <div id="su-err" class="err" role="alert"></div>
+    <button class="btn primary" type="submit">Buat akun dan masuk</button>
+  </form>
 </div>
 
 <!-- Aplikasi admin -->

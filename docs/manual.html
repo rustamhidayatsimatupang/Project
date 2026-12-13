@@ -39,7 +39,7 @@
   <span class="pill">MANUAL OPERASIONAL</span>
   <h1>Website Profil Perusahaan<br>dengan Halaman Admin</h1>
   <p class="sub">Panduan memasang, mengisi, dan merawat website. Ditulis agar bisa diikuti tanpa kemampuan coding.</p>
-  <p class="sub">Versi 1.0 &nbsp;|&nbsp; Desember 2026</p>
+  <p class="sub">Versi 1.1 &nbsp;|&nbsp; Desember 2026</p>
 </div>
 
 <h2>Daftar isi</h2>
@@ -72,7 +72,7 @@
 <tr><td>Profil perusahaan</td><td>Paragraf, misi, linimasa, nilai, dan sertifikasi</td></tr>
 <tr><td>Warna dan tampilan</td><td>Warna merek, serta tampilkan atau sembunyikan bagian</td></tr>
 <tr><td>Pesan masuk</td><td>Pesan dari formulir kontak di website</td></tr>
-<tr><td>Akun</td><td>Ganti kata sandi, kembalikan isi ke bawaan</td></tr>
+<tr><td>Akun</td><td>Ganti kata sandi, unduh dan pulihkan cadangan isi, kembalikan isi ke bawaan</td></tr>
 </table>
 
 <h2>2. Cara kerja secara singkat</h2>
@@ -94,6 +94,9 @@ Pengunjung --> mengisi formulir ------+                 dan pesan masuk)</div>
 <li>Isi <b>nama pengguna</b> dan <b>kata sandi</b>, lalu tekan <b>Masuk</b>.</li>
 <li>Setelah masuk, menu ada di sebelah kiri. Tekan <b>Keluar</b> di kiri bawah bila selesai.</li>
 </ol>
+<h3>Pertama kali: membuat akun admin</h3>
+<p>Pada pemasangan baru belum ada akun. Saat <code>/admin</code> dibuka, yang tampil adalah formulir <b>Buat akun admin</b> (bukan formulir masuk). Isi nama pengguna (minimal 3 karakter), kata sandi (minimal 8 karakter), ulangi kata sandi, lalu tekan <b>Buat akun dan masuk</b>. Kata sandi diketik sendiri di browser, tidak perlu lewat terminal atau orang lain.</p>
+<div class="warn"><b>Buat akun segera setelah website dipasang.</b> Formulir ini terbuka untuk siapa saja yang membuka <code>/admin</code> pertama kali, sampai akun pertama dibuat. Setelah ada satu akun, formulir hilang selamanya dan server menolak pembuatan akun lewat jalur ini. Karena itu, buat akun sebelum alamat website diumumkan atau dibuka ke internet.</div>
 <div class="box"><b>Sesi otomatis berakhir setelah 8 jam.</b> Bila sesi berakhir sebelum Anda menyimpan, perubahan terakhir bisa tidak tersimpan. Biasakan menekan <b>Simpan perubahan</b> secara berkala dan sebelum meninggalkan komputer.</div>
 <div class="warn"><b>Salah kata sandi berkali-kali:</b> setelah 8 percobaan dalam 5 menit, login dikunci sementara. Tunggu beberapa menit lalu coba lagi.</div>
 
@@ -190,11 +193,18 @@ Pengunjung --> mengisi formulir ------+                 dan pesan masuk)</div>
 <h2>6. Akun, kata sandi, dan keamanan</h2>
 <h3>6.1 Mengganti kata sandi</h3>
 <p>Menu <b>Akun</b> → isi kata sandi sekarang, kata sandi baru (minimal 8 karakter), dan ulangi → <b>Ganti kata sandi</b>.</p>
-<h3>6.2 Lupa kata sandi atau menambah admin</h3>
+<h3>6.2 Cadangkan dan pulihkan isi website</h3>
+<p>Menu <b>Akun</b> → kartu <b>Cadangkan dan pulihkan isi</b>:</p>
+<ul>
+<li><b>Unduh cadangan</b> menyimpan semua isi yang pernah Anda ubah ke satu berkas <code>pengaturan-website.json</code>. Berkas ini tidak berisi kata sandi.</li>
+<li><b>Pulihkan dari berkas…</b> memasukkan kembali isi dari berkas cadangan. Isi saat ini <b>diganti seluruhnya</b>. Pesan masuk dan akun admin tidak ikut berubah. Bila berkas tidak valid atau warnanya tidak lolos pemeriksaan, tidak ada yang berubah.</li>
+<li>Cara ini juga berguna untuk memindahkan isi dari satu pemasangan ke pemasangan lain, atau untuk menyiapkan website pelanggan di komputer sendiri lalu memasangnya di server pelanggan.</li>
+</ul>
+<h3>6.3 Lupa kata sandi atau menambah admin</h3>
 <p>Tidak ada tombol "lupa kata sandi" demi keamanan. Pengelola server membuat ulang akun dengan perintah ini (di folder <code>api</code> pada server):</p>
 <pre>docker compose exec website-api python create_admin.py NAMA_PENGGUNA</pre>
 <p>Kata sandi diminta tanpa tampil di layar. Nama yang sudah ada akan diganti kata sandinya. Nama baru berarti menambah admin baru.</p>
-<h3>6.3 Aturan keamanan yang dianjurkan</h3>
+<h3>6.4 Aturan keamanan yang dianjurkan</h3>
 <ul>
 <li>Pakai kata sandi panjang dan unik, bukan yang dipakai di tempat lain.</li>
 <li>Jangan membagikan akun. Buat akun terpisah untuk tiap orang.</li>
@@ -219,7 +229,7 @@ Pengunjung --> mengisi formulir ------+                 dan pesan masuk)</div>
 <tr><td>4</td><td>Isi pengaturan</td><td>Di folder <code>api</code>: <code>cp .env.example .env</code>, lalu isi <code>DATABASE_URL</code>, <code>ALLOWED_ORIGINS</code>, dan <code>SESSION_SECRET</code> (teks acak panjang). <code>chmod 600 .env</code></td></tr>
 <tr><td>5</td><td>Siapkan folder unggahan</td><td><code>mkdir -p assets/img &amp;&amp; chown 10001:10001 assets/img</code></td></tr>
 <tr><td>6</td><td>Jalankan</td><td><code>docker compose up -d --build</code></td></tr>
-<tr><td>7</td><td>Buat akun admin</td><td><code>docker compose exec website-api python create_admin.py admin</code></td></tr>
+<tr><td>7</td><td>Buat akun admin</td><td>Buka <code>/admin</code> di browser, isi formulir <b>Buat akun admin</b> (lihat bagian 3). Alternatif lewat terminal: <code>docker compose exec website-api python create_admin.py admin</code></td></tr>
 <tr><td>8</td><td>Uji</td><td>Buka <code>/api/health</code> (harus <code>{"success":true}</code>), lalu <code>/admin</code>.</td></tr>
 </table>
 <h3>7.3 Menyesuaikan untuk pelanggan</h3>
@@ -228,7 +238,7 @@ Pengunjung --> mengisi formulir ------+                 dan pesan masuk)</div>
 <li>Unggah logo, ikon, dan gambar pratinjau lewat menu Identitas (lihat 4.8). Untuk ikon aplikasi ponsel, ganti berkas <code>icon-192.png</code>, <code>icon-512.png</code>, dan <code>apple-touch-icon.png</code> di folder <code>assets</code>.</li>
 <li>Isi <b>alamat website</b> yang benar di menu Identitas agar mesin pencari dan pratinjau tautan akurat.</li>
 </ol>
-<div class="box"><b>Berkas yang masih statis:</b> <code>robots.txt</code>, <code>sitemap.xml</code>, dan <code>site.webmanifest</code> belum mengikuti admin. Sebelum dipasang pada pelanggan baru, isi data dasar (nama, alamat website) di <code>js/variabel.js</code>, lalu jalankan sekali <code>tools\terapkan-variabel.ps1</code> di komputer Windows. Judul tab, deskripsi, dan pratinjau tautan sudah otomatis dari admin.</div>
+<div class="box"><b>Yang otomatis mengikuti admin:</b> judul tab, deskripsi, pratinjau tautan, logo, ikon tab, warna, <code>robots.txt</code>, <code>sitemap.xml</code>, <code>site.webmanifest</code>, dan halaman 404 (nama, warna, logo). Anda tidak perlu mengedit berkas apa pun. Yang masih berupa berkas hanya ikon aplikasi ponsel (lihat langkah 2 di atas).</div>
 <h3>7.4 Memperbarui versi template</h3>
 <pre>cd Project &amp;&amp; git pull
 cd api &amp;&amp; docker compose up -d --build</pre>
@@ -238,6 +248,7 @@ cd api &amp;&amp; docker compose up -d --build</pre>
 <table>
 <tr><th style="width:28%">Kapan</th><th>Yang dilakukan</th></tr>
 <tr><td>Setiap hari</td><td>Cek <b>Pesan masuk</b> dan balas pengunjung.</td></tr>
+<tr><td>Setiap kali selesai mengubah isi</td><td>Menu <b>Akun</b> → <b>Unduh cadangan</b> (bagian 6.2), simpan berkasnya di tempat lain.</td></tr>
 <tr><td>Setiap minggu</td><td>Cadangkan database (perintah di bawah).</td></tr>
 <tr><td>Setiap bulan</td><td>Cek kata sandi, hapus akun admin yang tidak dipakai, dan <code>git pull</code> bila ada pembaruan.</td></tr>
 <tr><td>Sebelum perubahan besar</td><td>Cadangkan database dan folder <code>assets/img</code>.</td></tr>
@@ -263,6 +274,9 @@ tar czf gambar-$(date +%F).tgz assets/img</pre>
 <tr><td>Unggah foto gagal</td><td>Cek jenis berkas (JPG/PNG/WEBP/GIF/SVG) dan ukuran maksimal 3 MB.</td></tr>
 <tr><td>Formulir kontak di website gagal mengirim</td><td>Buka <code>/api/health</code>. Bila tidak menjawab <code>{"success":true}</code>, server atau database bermasalah. Cek bagian di bawah.</td></tr>
 <tr><td>Halaman admin tidak terbuka sama sekali</td><td>Server mati atau alamat salah. Di server: <code>docker compose ps</code>, lalu <code>docker compose logs --tail 50</code>.</td></tr>
+<tr><td>Formulir "Buat akun admin" muncul padahal sudah punya akun</td><td>Server terhubung ke database yang berbeda atau kosong. Jangan buat akun baru dulu. Periksa <code>DATABASE_URL</code> di <code>.env</code>, lalu <code>docker compose restart</code>.</td></tr>
+<tr><td>"Akun admin sudah ada" saat mencoba membuat akun</td><td>Sudah benar: jalur ini hanya untuk akun pertama. Masuk dengan akun yang ada. Untuk menambah admin atau mengatur ulang kata sandi, pakai perintah di bagian 6.3.</td></tr>
+<tr><td>Berkas cadangan ditolak saat dipulihkan</td><td>Berkas harus hasil <b>Unduh cadangan</b> dan tidak diubah isinya. Pesan warna berarti warna di dalam cadangan terlalu terang. Tidak ada isi yang berubah bila pemulihan ditolak.</td></tr>
 <tr><td>Ingin membatalkan semua perubahan</td><td>Menu <b>Akun</b> → <b>Kembalikan semua isi ke bawaan</b>. Pesan masuk tidak terhapus.</td></tr>
 </table>
 <h3>Perintah dasar di server</h3>
@@ -292,8 +306,8 @@ docker compose up -d --build            # pasang ulang setelah pembaruan</pre>
 <li><b>HTTPS belum otomatis.</b> Paket ini melayani HTTP biasa. Untuk dipakai publik, pasang pengaman di depannya, misalnya Caddy atau Nginx dengan sertifikat Let's Encrypt, atau Cloudflare. Tanpa HTTPS, kata sandi admin bisa disadap di jaringan umum, jadi <b>jangan</b> memakai admin lewat internet tanpa HTTPS.</li>
 <li><b>Jumlah item terbatas</b> (misalnya 8 lowongan, 6 berita, 12 proyek). Itu cukup untuk profil perusahaan. Untuk jumlah yang besar, template perlu dikembangkan.</li>
 <li><b>Satu pemasangan untuk satu perusahaan.</b> Satu server belum melayani banyak perusahaan sekaligus. Buat pemasangan terpisah untuk tiap pelanggan.</li>
-<li><b>robots.txt, sitemap.xml, dan site.webmanifest</b> masih berasal dari berkas dan belum mengikuti admin (lihat 7.3). Judul tab, deskripsi, dan pratinjau tautan sudah mengikuti admin.</li>
-<li><b>Logo di halaman 404 dan ikon aplikasi ponsel</b> masih diganti lewat berkas di folder <code>assets</code>. Logo di halaman utama, ikon tab, dan gambar pratinjau sudah bisa diganti lewat admin.</li>
+<li><b>Ikon aplikasi ponsel</b> (<code>icon-192.png</code>, <code>icon-512.png</code>, <code>apple-touch-icon.png</code>) masih diganti lewat berkas di folder <code>assets</code>. Semua hal lain yang berkaitan dengan merek (logo, ikon tab, gambar pratinjau, warna, halaman 404, robots, sitemap) sudah mengikuti admin.</li>
+<li><b>Sitemap hanya berisi satu halaman</b> (beranda), karena website ini satu halaman. Itu memang sesuai strukturnya.</li>
 <li>Pengujian menyeluruh sudah dilakukan terhadap login, penyimpanan isi, tampilnya perubahan di website, validasi warna, dan perlindungan berkas. <b>Tampilan tiap menu admin belum diuji satu per satu pada ponsel.</b> Gunakan komputer untuk mengisi.</li>
 </ul>
 

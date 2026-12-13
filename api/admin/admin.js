@@ -254,6 +254,23 @@
       try { await api('/api/admin/reset', { method: 'POST' }); toast('Isi dikembalikan ke bawaan.', 'good'); await load(); render(); } catch (e) { toast(e.message, 'bad'); } } });
     root.append(el('div', { class: 'card' }, el('h3', { text: 'Ganti kata sandi' }), el('div', { class: 'grid' },
       el('div', { class: 'field full' }, el('label', { text: 'Kata sandi sekarang' }), cur), el('div', { class: 'field' }, el('label', { text: 'Kata sandi baru (minimal 8 karakter)' }), nw), el('div', { class: 'field' }, el('label', { text: 'Ulangi kata sandi baru' }), nw2)), msg, el('div', { class: 'item-actions' }, btn)),
+      el('div', { class: 'card' }, el('h3', { text: 'Cadangkan dan pulihkan isi' }),
+        el('p', { class: 'hint', text: 'Unduh seluruh perubahan isi website ke satu berkas, atau pulihkan dari berkas cadangan. Memulihkan akan MENGGANTI semua isi saat ini. Pesan masuk dan akun admin tidak ikut.' }),
+        el('div', { class: 'item-actions' },
+          el('a', { class: 'btn', href: '/api/admin/export', download: 'pengaturan-website.json', text: 'Unduh cadangan' }),
+          (() => {
+            const f = el('input', { type: 'file', accept: 'application/json,.json', hidden: true });
+            f.addEventListener('change', async () => {
+              const file = f.files[0]; if (!file) return;
+              if (!confirm('Semua isi saat ini akan diganti dengan isi dari berkas "' + file.name + '". Lanjutkan?')) { f.value = ''; return; }
+              try {
+                const body = await file.text(); JSON.parse(body);
+                const r = await api('/api/admin/import', { method: 'POST', body });
+                toast('Dipulihkan: ' + r.imported + ' isian' + (r.skipped ? ' (' + r.skipped + ' dilewati)' : '') + '.', 'good'); await load(); render();
+              } catch (e) { toast(e.message || 'Berkas tidak valid.', 'bad'); } finally { f.value = ''; }
+            });
+            return el('span', {}, f, el('button', { class: 'btn', type: 'button', text: 'Pulihkan dari berkas…', onclick: () => f.click() }));
+          })())),
       el('div', { class: 'card' }, el('h3', { text: 'Mulai dari awal' }), el('p', { class: 'hint', text: 'Menghapus semua perubahan yang pernah Anda simpan, sehingga website kembali ke isi bawaan template.' }), reset));
   }
 
@@ -298,7 +315,22 @@
   }
 
   async function load() { const d = await api('/api/admin/defaults'); defaults = d.defaults; overrides = d.overrides; work = { ...overrides }; dirtyKeys.clear(); markDirty(); }
-  function showLogin() { $('#app-view').hidden = true; $('#login-view').hidden = false; $('#lg-user').focus(); }
+  async function showLogin() {
+    $('#app-view').hidden = true; $('#login-view').hidden = false;
+    let needed = false;
+    try { needed = (await (await fetch('/api/admin/setup')).json()).needed === true; } catch (e) { /* anggap sudah ada akun */ }
+    $('#setup-form').hidden = !needed; $('#login-form').hidden = needed;
+    (needed ? $('#su-user') : $('#lg-user')).focus();
+  }
+  $('#setup-form').addEventListener('submit', async (e) => {
+    e.preventDefault(); const err = $('#su-err'); err.textContent = '';
+    if ($('#su-pass').value.length < 8) { err.textContent = 'Kata sandi minimal 8 karakter.'; return; }
+    if ($('#su-pass').value !== $('#su-pass2').value) { err.textContent = 'Pengulangan kata sandi tidak sama.'; return; }
+    try {
+      await api('/api/admin/setup', { method: 'POST', body: JSON.stringify({ username: $('#su-user').value.trim(), password: $('#su-pass').value }) });
+      $('#su-pass').value = $('#su-pass2').value = ''; showApp();
+    } catch (x) { err.textContent = x.message; }
+  });
   async function showApp() { $('#login-view').hidden = true; $('#app-view').hidden = false; await load(); render(); try { const m = await api('/api/admin/messages'); updateBadge(m.messages.filter((x) => !x.is_read).length); } catch (e) { /* abaikan */ } }
 
   $('#login-form').addEventListener('submit', async (e) => {

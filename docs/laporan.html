@@ -35,8 +35,8 @@
 
 <div class="cover">
   <span class="pill">LAPORAN PEKERJAAN</span>
-  <h1>Website Profil Perusahaan, Database, dan Keamanan Server</h1>
-  <p class="sub">Ringkasan lengkap dan mudah dipahami tentang apa saja yang sudah dikerjakan.</p>
+  <h1>Website Profil Perusahaan, Halaman Admin, Database, dan Keamanan Server</h1>
+  <p class="sub">Ringkasan lengkap dan mudah dipahami tentang apa saja yang sudah dikerjakan. Diperbarui setelah halaman admin selesai.</p>
   <div class="meta">
     <b>Pemilik:</b> Rustam Hidayat Simatupang &nbsp;|&nbsp; <b>Tanggal:</b> 13 Desember 2026<br>
     <b>Repositori GitHub:</b> github.com/rustamhidayatsimatupang/Project (cabang <code>main</code> dan <code>RustamPC</code>)
@@ -44,25 +44,25 @@
 </div>
 
 <h2>1. Gambaran singkat</h2>
-<p>Pekerjaan ini terdiri dari empat bagian besar yang saling terhubung:</p>
+<p>Tujuan akhirnya: website ini menjadi <b>template yang bisa dijual</b>, dan staf perusahaan pembeli bisa mengisi isinya sendiri tanpa coding. Pekerjaan terdiri dari lima bagian besar yang saling terhubung:</p>
 <ol>
   <li><b>Git dan GitHub.</b> Folder <code>Project</code> dihubungkan ke GitHub, lalu website dimasukkan dan dibuatkan cabang <code>RustamPC</code>.</li>
   <li><b>Server virtual (VMware).</b> Server Linux di VMware dinyalakan, jaringannya diperbaiki, dan bisa dibuka dari VS Code.</li>
-  <li><b>Database dan API.</b> Dibuat database khusus website dan sebuah API supaya pesan dari formulir kontak tersimpan di database.</li>
-  <li><b>Perapian website dan keamanan.</b> Isi website dirapikan, lowongan karir dibuat mudah diubah, dan beberapa celah keamanan ditutup.</li>
+  <li><b>Database dan API.</b> Database khusus website dan sebuah API: pesan formulir kontak tersimpan, dan isi website yang diubah admin juga tersimpan di sana.</li>
+  <li><b>Halaman admin.</b> Halaman <code>/admin</code> untuk mengisi lowongan, layanan, proyek, berita, FAQ, profil, warna, logo, dan lainnya tanpa coding (bagian 7 dan 8).</li>
+  <li><b>Perapian website dan keamanan.</b> Isi website dirapikan dan beberapa celah keamanan ditutup.</li>
 </ol>
 
 <h3>Bagaimana semua bagian bekerja bersama</h3>
-<div class="diagram">Pengunjung membuka website         (di komputer Windows Anda)
-        |
-        |  mengisi formulir kontak
-        v
-API (FastAPI, port 8000)          (di server Linux / VMware, dalam Docker)
-        |
-        |  menyimpan pesan
-        v
-Database PostgreSQL "website"     (di server yang sama, tabel contact_messages)</div>
-<p>Website itu sendiri hanya berisi HTML, CSS, dan JavaScript. Website <b>tidak boleh</b> berhubungan langsung dengan database, karena kalau begitu kata sandi database bisa terlihat oleh siapa saja. Karena itu dipasang API sebagai perantara.</p>
+<div class="diagram">Pengunjung --> membuka website ----+
+                                  |
+Admin --> /admin --> mengisi -----+--> Server (FastAPI, Docker, port 8000)
+                                  |        |
+Pengunjung --> formulir kontak ---+        v
+                                  Database PostgreSQL "website"
+                                  (isi yang diubah admin, pesan masuk,
+                                   akun admin, catatan aktivitas)</div>
+<p>Satu server kini menyajikan <b>website</b>, <b>halaman admin</b>, dan <b>API</b> sekaligus. Berkas website asli tidak pernah diubah oleh admin: server menambahkan perubahan admin di atas isi bawaan saat halaman dikirim ke pengunjung. Website <b>tidak boleh</b> berhubungan langsung dengan database, karena kata sandi database bisa terlihat oleh siapa saja. Karena itu server berperan sebagai perantara.</p>
 
 <h2>2. Git dan GitHub</h2>
 <table>
@@ -91,7 +91,7 @@ Database PostgreSQL "website"     (di server yang sama, tabel contact_messages)<
 <tr><th style="width:34%">Hal</th><th>Keterangan</th></tr>
 <tr><td>Database</td><td><code>website</code> (terpisah dari database <code>airflow</code>)</td></tr>
 <tr><td>Pengguna</td><td><code>website_user</code> dengan kata sandi acak 24 karakter, disimpan di berkas <code>.env</code> yang tidak masuk Git</td></tr>
-<tr><td>Tabel</td><td><code>contact_messages</code>: nama, email, telepon, layanan, pesan, bahasa, waktu kirim</td></tr>
+<tr><td>Tabel</td><td><code>contact_messages</code> (pesan formulir, dengan penanda sudah dibaca), <code>site_settings</code> (isi yang diubah admin), <code>admin_users</code> (akun admin, kata sandi disimpan terenkripsi satu arah), <code>admin_audit</code> (catatan siapa mengubah apa dan kapan)</td></tr>
 <tr><td>Isolasi</td><td>Diuji: <code>website_user</code> <b>ditolak</b> saat mencoba masuk ke database <code>airflow</code></td></tr>
 </table>
 <div class="box"><b>Kenapa tabelnya tidak terlihat di DBeaver?</b> Koneksi DBeaver Anda membuka database <code>airflow</code>, sedangkan tabel website ada di database <code>website</code>. Buat koneksi baru ke database <code>website</code> dengan pengguna <code>website_user</code>.</div>
@@ -104,9 +104,10 @@ Database PostgreSQL "website"     (di server yang sama, tabel contact_messages)<
 <tr><td><code>GET /api/health</code></td><td>Mengecek API dan database berjalan</td></tr>
 <tr><td>Validasi</td><td>Email yang salah ditolak (status 422)</td></tr>
 <tr><td>Batas kiriman</td><td>Maksimal 5 kiriman per menit per alamat IP; berikutnya ditolak (status 429)</td></tr>
-<tr><td>CORS</td><td>Hanya website di <code>localhost</code> port 8080 sampai 8091 yang diizinkan</td></tr>
+<tr><td>CORS</td><td>Hanya website di <code>localhost</code> port 8080 sampai 8091 dan alamat server sendiri yang diizinkan</td></tr>
+<tr><td>Cara menjalankan</td><td>Sebagai pengguna biasa (bukan root), folder website hanya-baca, hanya <code>assets/img</code> yang bisa ditulis, tanpa hak istimewa tambahan</td></tr>
 </table>
-<p><b>Hasil uji:</b> pesan dikirim dari Windows lewat API dan tersimpan di database di server. Data uji sudah dihapus, tabel sekarang kosong.</p>
+<p><b>Hasil uji:</b> pesan dikirim dari Windows lewat API dan tersimpan di database di server. Tabel berisi satu pesan milik Anda sendiri ("Testing website") yang sengaja tidak dihapus.</p>
 <p>Di <code>js/variabel.js</code>, <code>formEndpoint</code> sudah diarahkan ke <code>http://192.168.91.128:8000/api/contact</code>.</p>
 
 <h2 class="pb">5. Keamanan</h2>
@@ -130,42 +131,77 @@ Database PostgreSQL "website"     (di server yang sama, tabel contact_messages)<
 <tr><td><b>Lowongan karir bisa diubah tanpa coding</b></td><td>Lihat bagian 7.</td></tr>
 </table>
 
-<h2>7. Lowongan karir tanpa coding</h2>
-<p>Sebelumnya lowongan ditulis sebagai struktur kode di <code>js/content.js</code>, sehingga orang non-programmer sulit mengubahnya. Sekarang lowongan diisi di <b><code>js/variabel.js</code></b> pada bagian <b>LOWONGAN KARIR</b>, dengan pola yang sama seperti layanan dan berita.</p>
+<h2>7. Halaman admin: isi website tanpa coding</h2>
+<p>Awalnya isi website diubah dengan mengedit <code>js/variabel.js</code>, lalu lowongan dibuat berbentuk "slot" yang mudah diisi. Tujuan akhirnya lebih jauh: staf perusahaan pembeli tidak perlu membuka berkas sama sekali. Karena itu dibuat <b>halaman admin</b> di alamat <code>/admin</code>.</p>
+<h3>7.1 Yang bisa diisi lewat admin</h3>
 <table>
-<tr><th style="width:30%">Isian</th><th>Fungsi</th></tr>
-<tr><td><code>careerNTitle</code></td><td>Nama posisi, mis. "Akuntan"</td></tr>
-<tr><td><code>careerNDept</code></td><td>Divisi atau bidang, mis. "Keuangan"</td></tr>
-<tr><td><code>careerNLocation</code></td><td>Lokasi kerja, mis. "Jakarta (hibrida)"</td></tr>
-<tr><td><code>careerNType</code></td><td>Jenis kerja, mis. "Penuh waktu"</td></tr>
-<tr><td><code>careerNReq1</code> sampai <code>careerNReq5</code></td><td>Persyaratan, satu per baris</td></tr>
+<tr><th style="width:30%">Menu</th><th>Isi</th></tr>
+<tr><td>Identitas</td><td>Nama, slogan, deskripsi, visi, angka pencapaian, alamat website, logo, ikon tab, gambar pratinjau tautan</td></tr>
+<tr><td>Kontak</td><td>Email, telepon, WhatsApp, alamat, media sosial</td></tr>
+<tr><td>Bidang usaha</td><td>Hingga 8 layanan</td></tr>
+<tr><td>Proyek</td><td>Hingga 12 proyek (dengan foto), 12 klien, 6 testimoni</td></tr>
+<tr><td>Tim</td><td>Hingga 8 orang (dengan foto)</td></tr>
+<tr><td>Berita</td><td>Hingga 6 berita</td></tr>
+<tr><td>Lowongan</td><td>Hingga 8 lowongan, masing-masing 5 persyaratan</td></tr>
+<tr><td>FAQ</td><td>Hingga 10 pertanyaan dan jawaban</td></tr>
+<tr><td>Profil</td><td>Paragraf profil, misi, linimasa, nilai, sertifikasi</td></tr>
+<tr><td>Warna dan tampilan</td><td>Warna merek, tampil/sembunyi tiap bagian, bahasa awal, izin muncul di Google, tautan brosur</td></tr>
+<tr><td>Pesan masuk</td><td>Membaca, menandai, dan menghapus pesan dari formulir kontak</td></tr>
+<tr><td>Akun</td><td>Ganti kata sandi, cadangkan dan pulihkan isi, kembalikan ke bawaan</td></tr>
 </table>
-<p><code>N</code> adalah nomor slot (1 sampai 8). Akhiran <code>Id</code> adalah bahasa Indonesia dan <code>En</code> bahasa Inggris.</p>
-<h3>Cara memakai</h3>
-<ol>
-  <li>Buka <code>js/variabel.js</code> dengan editor teks.</li>
-  <li>Cari tulisan <b>LOWONGAN KARIR</b>.</li>
-  <li><b>Mengubah:</b> ganti teks di dalam tanda kutip.</li>
-  <li><b>Menambah:</b> isi slot kosong berikutnya (slot 4 sampai 8).</li>
-  <li><b>Menghapus:</b> kosongkan <code>careerNTitleId</code> dan <code>careerNTitleEn</code> menjadi <code>""</code>. Bila semua kosong, bagian Karir beserta menunya hilang otomatis.</li>
-  <li>Simpan, lalu muat ulang halaman. Tidak perlu menjalankan skrip tambahan.</li>
-</ol>
-<pre>career4TitleId: "Akuntan",
-career4DeptId: "Keuangan",
-career4LocationId: "Jakarta",
-career4TypeId: "Penuh waktu",
-career4Req1Id: "S1 Akuntansi, pengalaman minimal 2 tahun",
-career4Req2Id: "Menguasai Excel dan software akuntansi",</pre>
-<p><span class="ok">Hasil uji:</span> halaman dirender dengan Chrome tanpa tampilan. Ketiga lowongan lama tampil sama seperti sebelumnya (3 kartu, masing-masing 3 persyaratan, dan 3 tombol Lamar). Tombol Lamar membuka email ke alamat <code>careersEmail</code>.</p>
+<p>Agar ini mungkin, bagian profil, linimasa, nilai, sertifikasi, dan FAQ di <code>variabel.js</code> juga diubah menjadi slot (sama seperti lowongan). Teks halaman sebelum dan sesudah perubahan dibandingkan dan <b>identik</b> (11.962 karakter).</p>
 
+<h3>7.2 Cara kerja di balik layar</h3>
+<ul>
+<li>Perubahan admin disimpan di tabel <code>site_settings</code>. Berkas website <b>tidak diubah</b>. Server menambahkan perubahan itu di atas isi bawaan saat <code>variabel.js</code> dikirim.</li>
+<li>Bila nilai yang disimpan sama dengan bawaan, perubahannya dihapus, sehingga item itu tetap ikut pembaruan template berikutnya.</li>
+<li><b>Warna:</b> dua warna (utama dan aksen) diubah menjadi seluruh rangkaian warna turunan di server. Pasangan warna yang membuat tulisan sulit dibaca (kontras di bawah 4,5:1) ditolak dengan pesan yang jelas.</li>
+<li><b>Judul tab, deskripsi, pratinjau tautan, logo, favicon</b> ditulis langsung ke HTML oleh server, karena Google dan WhatsApp tidak menjalankan JavaScript.</li>
+<li><b>robots.txt, sitemap.xml, site.webmanifest, dan halaman 404</b> juga dibuat server dari isian admin (nama, alamat website, warna, logo, izin muncul di Google). Nama yang berisi tanda kutip atau tag HTML diamankan, diuji tidak merusak halaman.</li>
+<li><b>Unggah gambar:</b> JPG, PNG, WEBP, GIF, SVG, maksimal 3 MB. SVG yang berisi skrip ditolak. Gambar disimpan di <code>assets/img</code>.</li>
+</ul>
+
+<h3>7.3 Akun dan keamanan admin</h3>
+<table>
+<tr><th style="width:34%">Hal</th><th>Keterangan</th></tr>
+<tr><td>Kata sandi</td><td>Disimpan dengan scrypt (tidak bisa dibaca kembali), minimal 8 karakter</td></tr>
+<tr><td>Sesi</td><td>Cookie bertanda tangan, <code>HttpOnly</code>, <code>SameSite=strict</code>, habis dalam 8 jam</td></tr>
+<tr><td>Anti tebak sandi</td><td>8 percobaan masuk per 5 menit per alamat IP, setelah itu dikunci sementara</td></tr>
+<tr><td>Catatan aktivitas</td><td>Setiap login, simpan, unggah, ekspor, dan impor tercatat di <code>admin_audit</code></td></tr>
+<tr><td>Berkas internal</td><td>Folder <code>api</code>, <code>db</code>, <code>docs</code>, <code>.env</code>, <code>.py</code>, <code>.sql</code> tidak bisa diunduh lewat web (diuji: 404)</td></tr>
+<tr><td>Header keamanan</td><td><code>X-Content-Type-Options</code>, <code>X-Frame-Options</code>, <code>Referrer-Policy</code>, dan tanpa cache untuk halaman admin</td></tr>
+<tr><td>Akun pertama</td><td>Dibuat <b>lewat browser</b> pada pemakaian pertama <code>/admin</code> (formulir hanya muncul selama belum ada akun, lalu terkunci selamanya). Kata sandi tidak melewati pihak lain.</td></tr>
+</table>
+
+<h3>7.4 Cadangkan dan pulihkan</h3>
+<p>Menu Akun menyediakan <b>Unduh cadangan</b> (satu berkas JSON tanpa kata sandi) dan <b>Pulihkan dari berkas</b>. Berguna untuk menyiapkan website pelanggan lebih dulu lalu memasangnya di server pelanggan. Pemulihan hanya menerima kunci yang dikenal, dan bila ada yang salah (misalnya warna) tidak ada isi yang berubah.</p>
+
+<h3>7.5 Hasil uji</h3>
+<table>
+<tr><th style="width:62%">Pemeriksaan</th><th>Hasil</th></tr>
+<tr><td>Simpan tanpa login, baca pesan tanpa login</td><td class="ok">Ditolak (401)</td></tr>
+<tr><td>Login salah / benar</td><td class="ok">401 / 200</td></tr>
+<tr><td>Perubahan admin muncul di website (mis. lowongan baru jadi kartu ke-4)</td><td class="ok">Lulus</td></tr>
+<tr><td>Kunci asing ditolak, <code>/api/.env</code> dan <code>/api/main.py</code> tidak bisa diunduh, path traversal</td><td class="ok">Lulus (404)</td></tr>
+<tr><td>Unggah <code>.exe</code> ditolak, unggah PNG berhasil</td><td class="ok">Lulus</td></tr>
+<tr><td>Warna terlalu terang ditolak dengan pesan, warna valid diterapkan</td><td class="ok">Lulus</td></tr>
+<tr><td>Judul, deskripsi, <code>og:*</code>, robots, dan logo berubah di HTML</td><td class="ok">Lulus</td></tr>
+<tr><td>Pembuatan akun pertama: sandi pendek ditolak, akun kedua lewat jalur yang sama ditolak (409), cookie langsung berlaku</td><td class="ok">Lulus</td></tr>
+<tr><td><code>robots.txt</code>, sitemap, manifest, 404 mengikuti nama, alamat, warna, dan izin Google; nama berisi kutip dan tag aman</td><td class="ok">Lulus</td></tr>
+<tr><td>Ekspor, impor, impor sampah (400), impor berwarna buruk tidak merusak isi lama</td><td class="ok">Lulus</td></tr>
+</table>
+<p>Pengujian memakai database sementara yang terpisah, sehingga tidak ada akun atau data palsu di database asli. Semua wadah dan berkas uji sudah dihapus.</p>
 <h2>8. Yang masih perlu Anda lakukan</h2>
 <table>
 <tr><th style="width:5%">No</th><th>Hal</th><th>Penjelasan</th></tr>
+<tr><td>0</td><td><b>Buat akun admin (paling dulu)</b></td><td>Akun admin di server <b>belum dibuat</b>, jadi <code>/admin</code> belum bisa dipakai. Buka <code>http://192.168.91.128:8000/admin</code>, isi formulir <b>Buat akun admin</b> dengan kata sandi minimal 8 karakter yang Anda ketik sendiri. Lakukan sebelum alamat ini dibuka untuk umum, karena siapa pun yang membukanya lebih dulu bisa membuat akun itu.</td></tr>
 <tr><td>1</td><td>Uji formulir di browser</td><td>Jalankan <code>jalankan.bat</code>, kirim satu pesan, lalu cek tabel <code>contact_messages</code> di DBeaver. Pengujian sudah dilakukan lewat API, tetapi belum lewat klik di browser.</td></tr>
-<tr><td>2</td><td>Ganti data bawaan template</td><td>Alamat kantor ("Menara Arunika"), telepon kantor, klaim "Bersertifikat ISO", proyek, klien, testimoni, tim, dan berita masih isi bawaan. Ganti atau sembunyikan (<code>showProjects</code>, <code>showTeam</code>, <code>showNews</code> = <code>false</code>).</td></tr>
+<tr><td>2</td><td>Ganti data bawaan template</td><td>Alamat kantor ("Menara Arunika"), telepon kantor, klaim "Bersertifikat ISO", proyek, klien, testimoni, tim, dan berita masih isi bawaan. Ganti lewat halaman admin, atau sembunyikan di menu <b>Warna dan tampilan</b>.</td></tr>
 <tr><td>3</td><td>Mematikan login SSH dengan kata sandi</td><td>Lakukan setelah yakin login dengan kunci stabil.</td></tr>
 <tr><td>4</td><td>Mengganti kata sandi yang sempat tampil</td><td>Kata sandi <code>airflow</code> dan <code>website_user</code>.</td></tr>
-<tr><td>5</td><td>Penerbitan untuk umum</td><td>Alamat <code>192.168.91.128</code> hanya bisa dijangkau dari komputer Anda. Agar pengunjung luar bisa mengirim formulir, API perlu ditempatkan di server publik atau memakai tunnel (mis. Cloudflare Tunnel).</td></tr>
+<tr><td>5</td><td>Penerbitan untuk umum dan HTTPS</td><td>Alamat <code>192.168.91.128</code> hanya bisa dijangkau dari komputer Anda, dan masih HTTP biasa. Untuk umum, tempatkan di server publik atau Cloudflare Tunnel, dan pasang HTTPS (Caddy/Nginx atau Cloudflare). <b>Jangan membuka admin lewat internet tanpa HTTPS</b>, karena kata sandi bisa disadap.</td></tr>
+<tr><td>5b</td><td>Ikon aplikasi ponsel</td><td><code>icon-192.png</code>, <code>icon-512.png</code>, dan <code>apple-touch-icon.png</code> masih berupa berkas di <code>assets</code>. Ganti per pelanggan. Hal lain terkait merek sudah lewat admin.</td></tr>
+<tr><td>5c</td><td>Tampilan admin di ponsel</td><td>Belum diuji menu demi menu di ponsel. Gunakan komputer untuk mengisi.</td></tr>
 <tr><td>6</td><td>Port yang tidak terpakai</td><td>Port 1521 dan 5500 (Oracle) masih terbuka di firewall server padahal Oracle belum terpasang.</td></tr>
 <tr><td>7</td><td>Oracle (opsional)</td><td>Langkah pemasangan Oracle XE 21c sudah dijelaskan. Untuk sementara website memakai PostgreSQL.</td></tr>
 </table>
@@ -173,7 +209,11 @@ career4Req2Id: "Menguasai Excel dan software akuntansi",</pre>
 <h2>9. Peta berkas penting</h2>
 <table>
 <tr><th style="width:36%">Berkas</th><th>Fungsi</th></tr>
-<tr><td><code>js/variabel.js</code></td><td>Satu tempat utama untuk mengubah isi website (nama, kontak, layanan, lowongan, dan lain-lain)</td></tr>
+<tr><td><code>js/variabel.js</code></td><td>Isi bawaan template (nilai awal). Pembeli mengubah isi lewat admin, bukan berkas ini.</td></tr>
+<tr><td><code>api/main.py</code></td><td>Server: website, admin, login, penyimpanan isi, robots/sitemap/manifest/404, formulir kontak</td></tr>
+<tr><td><code>api/admin/</code></td><td>Tampilan halaman admin (<code>index.html</code>, <code>admin.js</code>, <code>admin.css</code>)</td></tr>
+<tr><td><code>api/create_admin.py</code></td><td>Menambah admin atau mengatur ulang kata sandi lewat terminal</td></tr>
+<tr><td><code>docs/Manual-Operasional.pdf</code></td><td>Manual cara memasang dan memakai admin (untuk pembeli)</td></tr>
 <tr><td><code>js/content.js</code></td><td>Menyusun data dari <code>variabel.js</code> (jarang perlu diubah)</td></tr>
 <tr><td><code>js/main.js</code></td><td>Mesin penampil halaman dan formulir (tidak perlu diubah)</td></tr>
 <tr><td><code>api/</code></td><td>Kode API formulir, Dockerfile, dan panduan pemasangan</td></tr>
@@ -191,7 +231,9 @@ career4Req2Id: "Menguasai Excel dan software akuntansi",</pre>
 <tr><td>Cek alamat server dari Windows</td><td><code>"D:\VM\vmrun.exe" -T ws getGuestIPAddress "D:\Red Hat Enterprise Linux 8 64-bit\Red Hat Enterprise Linux 8 64-bit.vmx"</code></td></tr>
 <tr><td>Cek API</td><td><code>http://192.168.91.128:8000/api/health</code> (harus menjawab <code>{"success":true}</code>)</td></tr>
 <tr><td>Koneksi DBeaver (website)</td><td>Database <code>website</code>, pengguna <code>website_user</code>, lewat SSH tunnel ke server (kata sandi ada di <code>.env</code>)</td></tr>
-<tr><td>Menjalankan website</td><td>Klik dua kali <code>jalankan.bat</code></td></tr>
+<tr><td>Halaman admin</td><td><code>http://192.168.91.128:8000/admin</code></td></tr>
+<tr><td>Memperbarui server setelah ada perubahan kode</td><td><code>ssh rhel-vm "cd /root/Project &amp;&amp; git pull -q &amp;&amp; cd api &amp;&amp; docker compose up -d --build"</code></td></tr>
+<tr><td>Menjalankan website di komputer (tanpa admin)</td><td>Klik dua kali <code>jalankan.bat</code></td></tr>
 </table>
 <p class="sub" style="margin-top:18px">Catatan: dokumen ini sengaja tidak memuat kata sandi apa pun. Kata sandi disimpan di berkas <code>.env</code> yang tidak ikut ke GitHub.</p>
 

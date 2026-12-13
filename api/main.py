@@ -485,6 +485,172 @@ def render_index() -> str:
     return page
 
 
+SAFE_IMG = re.compile(r"^[A-Za-z0-9_./-]+\.(svg|png|jpe?g|webp|gif|ico)$")
+
+
+def _site_values() -> dict:
+    return {**default_keys(), **load_overrides()}
+
+
+def _site_url(v: dict) -> str:
+    site = str(v.get("website", "")) or "/"
+    return site if site.endswith("/") else site + "/"
+
+
+@app.get("/robots.txt")
+def robots_txt():
+    v = _site_values()
+    lines = ["User-agent: *", "Allow: /" if v.get("allowIndexing", True) else "Disallow: /", "Disallow: /admin", "",
+             f"Sitemap: {_site_url(v)}sitemap.xml", ""]
+    return Response("\n".join(lines), media_type="text/plain; charset=utf-8", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/sitemap.xml")
+def sitemap_xml():
+    import html as _html
+    u = _html.escape(_site_url(_site_values()))
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+        f"  <url>\n    <loc>{u}</loc>\n"
+        f'    <xhtml:link rel="alternate" hreflang="id" href="{u}?lang=id"/>\n'
+        f'    <xhtml:link rel="alternate" hreflang="en" href="{u}?lang=en"/>\n'
+        f'    <xhtml:link rel="alternate" hreflang="x-default" href="{u}"/>\n'
+        "    <changefreq>monthly</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>\n"
+    )
+    return Response(xml, media_type="application/xml; charset=utf-8", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/site.webmanifest")
+def webmanifest():
+    v = _site_values()
+    primary = str(v.get("colorPrimary", ""))
+    primary = primary if HEX.match(primary) else "#0b1f3a"
+    fav = str(v.get("faviconFile", "")) or "assets/favicon.svg"
+    fav = fav if SAFE_IMG.match(fav) and ".." not in fav else "assets/favicon.svg"
+    data = {
+        "name": _fill(str(v.get("name", "")), v),
+        "short_name": _fill(str(v.get("short", "")) or str(v.get("brand", "")), v),
+        "description": _fill(str(v.get("descId", "")), v),
+        "lang": str(v.get("defaultLang", "id")),
+        "start_url": "/", "scope": "/", "display": "browser",
+        "background_color": primary, "theme_color": primary,
+        "icons": [
+            {"src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png"},
+            {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png"},
+            {"src": fav, "sizes": "any", "type": "image/svg+xml" if fav.endswith(".svg") else "image/png", "purpose": "any"},
+        ],
+    }
+    return Response(json.dumps(data, ensure_ascii=False, indent=2), media_type="application/manifest+json; charset=utf-8",
+                    headers={"Cache-Control": "no-cache"})
+
+
+def render_404() -> str:
+    """404.html dengan nama perusahaan, warna, logo, dan favicon sesuai isian admin."""
+    import html as _html
+    v = _site_values()
+    page = (BASE / "404.html").read_text(encoding="utf-8")
+    name = _fill(str(v.get("name", "")), v)
+    old = "PT Rustam Hidayat Simatupang"
+    # judul (HTML) dan teks di dalam skrip (JavaScript) perlu cara pengamanan yang berbeda
+    page = re.sub(r"<title>.*?</title>", lambda m: m.group(0).replace(old, _html.escape(name)), page, count=1, flags=re.S)
+    js_name = name.replace("\\", "\\\\").replace("'", "\\'").replace("<", "\\u003c").replace("\n", " ")
+    page = page.replace(old, js_name)
+    primary, accent = str(v.get("colorPrimary", "")), str(v.get("colorAccent", ""))
+    if HEX.match(primary):
+        page = re.sub(r'(<meta name="theme-color" content=")[^"]*(")', lambda m: m.group(1) + primary + m.group(2), page, count=1)
+    if HEX.match(primary) and HEX.match(accent) and not color_problem(primary, accent):
+        extra = "      --navy-800: %s; --navy-750: %s; --amber-500: %s; --amber-600: %s; --amber-300: %s; --amber-500-rgb: %s;\n      " % (
+            primary, _shift(primary, 0.03), accent, _shift(accent, -0.06), _shift(accent, 0.18), _csv(accent))
+        page = page.replace("/*MEREK-SELESAI*/", extra + "/*MEREK-SELESAI*/", 1)
+    logo, fav = str(v.get("logoFile", "")), str(v.get("faviconFile", ""))
+    if SAFE_IMG.match(logo) and ".." not in logo:
+        page = page.replace('src="/assets/logo.svg"', 'src="/' + _html.escape(logo.lstrip("/")) + '"')
+    if SAFE_IMG.match(fav) and ".." not in fav:
+        page = re.sub(r'(<link rel="icon" href=")[^"]*(")', lambda m: m.group(1) + "/" + _html.escape(fav.lstrip("/")) + m.group(2), page, count=1)
+    return page
+
+
+# ------------------------------------------------------------------ akun admin pertama (lewat browser)
+class FirstAdmin(BaseModel):
+    username: str = Field(min_length=3, max_length=60, pattern=r"^[a-zA-Z0-9_.-]+$")
+    password: str = Field(min_length=8, max_length=200)
+
+
+def _admin_count() -> int:
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("SELECT COUNT(*) FROM admin_users")
+        return cur.fetchone()[0]
+
+
+@app.get("/api/admin/setup")
+def admin_setup_state():
+    return {"needed": _admin_count() == 0}
+
+
+@app.post("/api/admin/setup")
+def admin_setup(body: FirstAdmin, request: Request):
+    """Hanya berfungsi selama BELUM ada admin sama sekali. Sesudah itu selalu ditolak."""
+    if limited("setup", ip_of(request), 5, window=300):
+        return JSONResponse({"success": False, "message": "Terlalu banyak percobaan."}, status_code=429)
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("LOCK TABLE admin_users IN EXCLUSIVE MODE")
+        cur.execute("SELECT COUNT(*) FROM admin_users")
+        if cur.fetchone()[0] > 0:
+            return JSONResponse({"success": False, "message": "Akun admin sudah ada."}, status_code=409)
+        cur.execute("INSERT INTO admin_users (username, password_hash) VALUES (%s,%s)", (body.username, hash_password(body.password)))
+    audit(body.username, "buat-akun-pertama", "")
+    resp = JSONResponse({"success": True})
+    resp.set_cookie("admin_session", make_token(body.username), max_age=SESSION_HOURS * 3600, httponly=True, samesite="strict", path="/")
+    return resp
+
+
+# ------------------------------------------------------------------ cadangkan / pulihkan isian
+@app.get("/api/admin/export")
+def admin_export(request: Request):
+    user = current_admin(request)
+    audit(user, "ekspor", "")
+    payload = json.dumps({"format": "website-settings-v1", "values": load_overrides()}, ensure_ascii=False, indent=2)
+    return Response(payload, media_type="application/json",
+                    headers={"Content-Disposition": 'attachment; filename="pengaturan-website.json"'})
+
+
+@app.post("/api/admin/import")
+async def admin_import(request: Request):
+    user = current_admin(request)
+    try:
+        data = await request.json()
+        values = data["values"] if data.get("format") == "website-settings-v1" else None
+    except Exception:
+        values = None
+    if not isinstance(values, dict):
+        return JSONResponse({"success": False, "message": "Berkas bukan hasil cadangan pengaturan yang valid."}, status_code=400)
+    known = default_keys()
+    clean = {k: v for k, v in values.items()
+             if k in known and type(v) in (str, int, float, bool) and not (isinstance(v, str) and len(v) > 8000)}
+    if "colorPrimary" in clean or "colorAccent" in clean:
+        problem = color_problem(clean.get("colorPrimary", known.get("colorPrimary")), clean.get("colorAccent", known.get("colorAccent")))
+        if problem:
+            return JSONResponse({"success": False, "message": problem}, status_code=400)
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("DELETE FROM site_settings")
+        for k, v in clean.items():
+            cur.execute("INSERT INTO site_settings (key, value) VALUES (%s,%s)", (k, psycopg2.extras.Json(v)))
+    audit(user, "impor", f"{len(clean)} isian")
+    return {"success": True, "imported": len(clean), "skipped": len(values) - len(clean)}
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    if request.url.path.startswith(("/admin", "/api/admin")):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.get("/")
 @app.get("/index.html")
 def home():
@@ -496,8 +662,9 @@ def static_site(path: str):
     top = path.split("/")[0]
     f = (BASE / path).resolve()
     if top in BLOCKED or top.startswith(".") or BASE.resolve() not in f.parents or not f.is_file():
-        page = BASE / "404.html"
-        return FileResponse(page, status_code=404) if page.is_file() else Response("404", status_code=404)
+        if (BASE / "404.html").is_file():
+            return Response(render_404(), status_code=404, media_type="text/html; charset=utf-8")
+        return Response("404", status_code=404)
     if f.suffix in {".md", ".ps1", ".bat", ".py", ".env", ".sql"}:
         raise HTTPException(status_code=404)
     return FileResponse(f, headers={"Cache-Control": "no-cache"})
