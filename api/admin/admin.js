@@ -27,6 +27,11 @@
         { k: 'short', t: 'text', l: 'Nama pendek', h: 'Dipakai di kalimat berita dan FAQ.' },
         { k: 'year', t: 'num', l: 'Tahun berdiri', h: 'Dipakai juga untuk menghitung "tahun pengalaman".' },
         { k: 'city', t: 'text', l: 'Kota kantor pusat' } ] },
+      { title: 'Logo dan tampilan saat tautan dibagikan', hint: 'Unggah berkas baru atau ketik alamat berkas yang sudah ada. Logo dan ikon sebaiknya berformat SVG atau PNG.', fields: [
+        { k: 'website', t: 'text', l: 'Alamat website (diawali https:// dan diakhiri /)', h: 'Dipakai Google dan pratinjau tautan. Isi alamat final setelah domain aktif.', full: true },
+        { k: 'logoFile', t: 'image', l: 'Logo (header dan footer)', h: 'Ukuran persegi, mis. 200x200 piksel.' },
+        { k: 'faviconFile', t: 'image', l: 'Ikon tab browser (favicon)', h: 'Persegi kecil, SVG atau PNG.' },
+        { k: 'ogImage', t: 'image', l: 'Gambar pratinjau saat tautan dibagikan', h: 'Ukuran 1200 x 630 piksel. Tampil di WhatsApp, LinkedIn, dan lainnya.' } ] },
       { title: 'Slogan', fields: [
         { k: 'slogan', t: 'bi', l: 'Slogan (bagian awal)', suffix: ['sloganId', 'sloganEn'] },
         { k: 'sloganAccent', t: 'bi', l: 'Slogan (bagian yang berwarna)', suffix: ['sloganAccentId', 'sloganAccentEn'] },

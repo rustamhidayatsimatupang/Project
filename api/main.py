@@ -433,9 +433,62 @@ def admin_asset(name: str):
 BLOCKED = {"api", "tools", "db", "docs", "keamanan", "dist", ".git"}
 
 
+def _fill(text: str, v: dict) -> str:
+    """Isi penanda {name}, {short}, {city}, {year} seperti yang dilakukan website."""
+    for k in ("name", "brand", "short", "city", "year"):
+        text = text.replace("{" + k + "}", str(v.get(k, "")))
+    return text
+
+
+def render_index() -> str:
+    """index.html dengan judul, deskripsi, pratinjau tautan, logo, dan favicon sesuai isian admin.
+
+    Bagian ini dibaca tanpa JavaScript oleh Google dan WhatsApp, jadi harus ditulis server-side.
+    """
+    import html as _html
+    v = {**default_keys(), **load_overrides()}
+    page = (BASE / "index.html").read_text(encoding="utf-8")
+    esc = lambda s: _html.escape(str(s), quote=True)  # noqa: E731
+    name = _fill(str(v.get("name", "")), v)
+    title = f"{name} — {_fill(str(v.get('sloganId', '')), v)} {_fill(str(v.get('sloganAccentId', '')), v)}".strip()
+    desc = _fill(str(v.get("descId", "")), v)
+    site = str(v.get("website", "")) or "/"
+    if not site.endswith("/"):
+        site += "/"
+    og_image = str(v.get("ogImage", "assets/og-image.png"))
+    og_url = og_image if og_image.startswith("http") else site + og_image.lstrip("/")
+    subs = [
+        (r"<title>.*?</title>", f"<title>{esc(title)}</title>"),
+        (r'(<meta name="description" content=")[^"]*(")', lambda m: m.group(1) + esc(desc) + m.group(2)),
+        (r'(<meta property="og:title" content=")[^"]*(")', lambda m: m.group(1) + esc(title) + m.group(2)),
+        (r'(<meta property="og:description" content=")[^"]*(")', lambda m: m.group(1) + esc(desc) + m.group(2)),
+        (r'(<meta property="og:site_name" content=")[^"]*(")', lambda m: m.group(1) + esc(name) + m.group(2)),
+        (r'(<meta property="og:url" content=")[^"]*(")', lambda m: m.group(1) + esc(site) + m.group(2)),
+        (r'(<meta property="og:image" content=")[^"]*(")', lambda m: m.group(1) + esc(og_url) + m.group(2)),
+        (r'(<link rel="canonical" href=")[^"]*(")', lambda m: m.group(1) + esc(site) + m.group(2)),
+        (r'(<link rel="alternate" hreflang="id" href=")[^"]*(")', lambda m: m.group(1) + esc(site + "?lang=id") + m.group(2)),
+        (r'(<link rel="alternate" hreflang="en" href=")[^"]*(")', lambda m: m.group(1) + esc(site + "?lang=en") + m.group(2)),
+        (r'(<link rel="alternate" hreflang="x-default" href=")[^"]*(")', lambda m: m.group(1) + esc(site) + m.group(2)),
+        (r'(<meta name="robots" content=")[^"]*(")', lambda m: m.group(1) + ("index, follow" if v.get("allowIndexing", True) else "noindex, nofollow") + m.group(2)),
+    ]
+    primary = str(v.get("colorPrimary", ""))
+    if HEX.match(primary):
+        subs.append((r'(<meta name="theme-color" content=")[^"]*(")', lambda m: m.group(1) + primary + m.group(2)))
+    for pattern, repl in subs:
+        page = re.sub(pattern, repl, page, count=1, flags=re.S)
+    safe = re.compile(r"^[A-Za-z0-9_./-]+\.(svg|png|jpe?g|webp|gif|ico)$")
+    logo, fav = str(v.get("logoFile", "")), str(v.get("faviconFile", ""))
+    if safe.match(logo) and ".." not in logo:
+        page = page.replace('src="assets/logo.svg"', f'src="{esc(logo)}"')
+    if safe.match(fav) and ".." not in fav:
+        page = re.sub(r'(<link rel="icon" href=")[^"]*(")', lambda m: m.group(1) + esc(fav) + m.group(2), page, count=1)
+    return page
+
+
 @app.get("/")
+@app.get("/index.html")
 def home():
-    return FileResponse(BASE / "index.html", headers={"Cache-Control": "no-cache"})
+    return Response(render_index(), media_type="text/html; charset=utf-8", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/{path:path}")

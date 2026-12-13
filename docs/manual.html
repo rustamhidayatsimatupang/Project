@@ -131,7 +131,7 @@ Pengunjung --> mengisi formulir ------+                 dan pesan masuk)</div>
 <h3>4.4 Menu per menu</h3>
 <table>
 <tr><th style="width:24%">Menu</th><th>Catatan penting</th></tr>
-<tr><td>Identitas perusahaan</td><td>Di deskripsi dan teks lain boleh menulis <code>{name}</code>, <code>{short}</code>, <code>{city}</code>, <code>{year}</code>. Nilainya terisi otomatis. Contoh: "{short} berdiri tahun {year}".</td></tr>
+<tr><td>Identitas perusahaan</td><td>Berisi juga <b>alamat website</b>, <b>logo</b>, <b>ikon tab browser</b>, dan <b>gambar pratinjau tautan</b> (lihat 4.5 dan 4.8). Di deskripsi dan teks lain boleh menulis <code>{name}</code>, <code>{short}</code>, <code>{city}</code>, <code>{year}</code>. Nilainya terisi otomatis. Contoh: "{short} berdiri tahun {year}".</td></tr>
 <tr><td>Kontak dan alamat</td><td>Nomor WhatsApp ditulis tanpa tanda +, spasi, atau strip, dengan awalan 62 (contoh 62812…). Kosongkan untuk menyembunyikan tombol WhatsApp. Akun media sosial yang kosong tidak ditampilkan.</td></tr>
 <tr><td>Bidang usaha</td><td><b>Kode unik</b> (huruf kecil tanpa spasi, mis. <code>konstruksi</code>) dipakai proyek untuk menautkan ke bidang usaha. Jangan diubah bila sudah dipakai proyek.</td></tr>
 <tr><td>Proyek dan klien</td><td>Isi <b>Kode bidang usaha</b> dengan kode dari menu Bidang usaha agar muncul pada tombol filter. Foto bisa diunggah langsung (lihat 4.5).</td></tr>
@@ -162,6 +162,19 @@ Pengunjung --> mengisi formulir ------+                 dan pesan masuk)</div>
 
 <h3>4.7 Menampilkan atau menyembunyikan bagian</h3>
 <p>Di menu <b>Warna dan tampilan</b>, matikan pilihan seperti <b>Berita</b> atau <b>Tim manajemen</b> bila perusahaan belum memilikinya. Bagian beserta menunya hilang dari website. Pilihan <b>Boleh muncul di Google</b> sebaiknya dimatikan selama website masih dalam pengerjaan.</p>
+
+<h3>4.8 Logo, ikon, dan tampilan saat tautan dibagikan</h3>
+<p>Di menu <b>Identitas perusahaan</b>, blok <b>Logo dan tampilan saat tautan dibagikan</b>:</p>
+<table>
+<tr><th style="width:30%">Isian</th><th>Fungsi</th></tr>
+<tr><td>Alamat website</td><td>Alamat final, diawali <code>https://</code> dan diakhiri <code>/</code>. Dipakai Google dan pratinjau tautan.</td></tr>
+<tr><td>Logo</td><td>Tampil di header dan footer. Unggah berkas SVG atau PNG persegi.</td></tr>
+<tr><td>Ikon tab browser</td><td>Gambar kecil di tab browser (favicon).</td></tr>
+<tr><td>Gambar pratinjau</td><td>Tampil saat tautan dibagikan di WhatsApp atau LinkedIn. Ukuran 1200 x 630 piksel.</td></tr>
+</table>
+<p>Nama perusahaan, deskripsi, slogan, dan pilihan <b>Boleh muncul di Google</b> yang Anda ubah di admin kini ikut tertulis di <b>judul tab, deskripsi Google, dan pratinjau tautan</b>. Tidak perlu menjalankan skrip tambahan.</p>
+<div class="box"><b>Pratinjau tautan di WhatsApp disimpan oleh WhatsApp.</b> Setelah mengubah nama atau gambar, tautan yang pernah dibagikan bisa tetap menampilkan versi lama selama beberapa waktu. Itu cache dari WhatsApp, bukan kesalahan website.</div>
+<div class="warn"><b>Ikon tab pada halaman "tidak ditemukan" (404) dan berkas <code>site.webmanifest</code></b> masih memakai berkas bawaan. Ganti berkas <code>assets/logo.svg</code> dan <code>assets/favicon.svg</code> bila ingin keduanya ikut berubah (lihat bagian 7).</div>
 
 <h2 class="pb">5. Mengelola pesan dari pengunjung</h2>
 <p>Menu <b>Pesan masuk</b> menampilkan pesan dari formulir kontak. Lencana merah di menu menunjukkan jumlah pesan yang belum dibaca.</p>
@@ -212,10 +225,10 @@ Pengunjung --> mengisi formulir ------+                 dan pesan masuk)</div>
 <h3>7.3 Menyesuaikan untuk pelanggan</h3>
 <ol>
 <li>Masuk ke <code>/admin</code> dan isi semua menu dengan data pelanggan.</li>
-<li>Ganti berkas logo di folder <code>assets</code>: <code>logo.svg</code>, <code>favicon.svg</code>, <code>og-image.png</code> (1200×630), serta <code>icon-192.png</code>, <code>icon-512.png</code>, <code>apple-touch-icon.png</code>.</li>
-<li>Isi <b>alamat website</b> yang benar agar mesin pencari dan pratinjau tautan akurat (lihat catatan di bawah).</li>
+<li>Unggah logo, ikon, dan gambar pratinjau lewat menu Identitas (lihat 4.8). Untuk ikon aplikasi ponsel, ganti berkas <code>icon-192.png</code>, <code>icon-512.png</code>, dan <code>apple-touch-icon.png</code> di folder <code>assets</code>.</li>
+<li>Isi <b>alamat website</b> yang benar di menu Identitas agar mesin pencari dan pratinjau tautan akurat.</li>
 </ol>
-<div class="warn"><b>Judul tab dan pratinjau tautan tidak ikut berubah dari admin.</b> Judul di tab browser awal, <code>robots.txt</code>, <code>sitemap.xml</code>, dan pratinjau saat tautan dibagikan di WhatsApp dibaca tanpa JavaScript, sehingga berasal dari berkas di server. Pada pelanggan baru, isi dulu data dasar (nama, deskripsi, alamat website, warna) di <code>js/variabel.js</code>, lalu jalankan sekali <code>tools\terapkan-variabel.ps1</code> di komputer Windows sebelum dipasang. Skrip itu membaca berkas, bukan perubahan dari admin.</div>
+<div class="box"><b>Berkas yang masih statis:</b> <code>robots.txt</code>, <code>sitemap.xml</code>, dan <code>site.webmanifest</code> belum mengikuti admin. Sebelum dipasang pada pelanggan baru, isi data dasar (nama, alamat website) di <code>js/variabel.js</code>, lalu jalankan sekali <code>tools\terapkan-variabel.ps1</code> di komputer Windows. Judul tab, deskripsi, dan pratinjau tautan sudah otomatis dari admin.</div>
 <h3>7.4 Memperbarui versi template</h3>
 <pre>cd Project &amp;&amp; git pull
 cd api &amp;&amp; docker compose up -d --build</pre>
@@ -279,8 +292,8 @@ docker compose up -d --build            # pasang ulang setelah pembaruan</pre>
 <li><b>HTTPS belum otomatis.</b> Paket ini melayani HTTP biasa. Untuk dipakai publik, pasang pengaman di depannya, misalnya Caddy atau Nginx dengan sertifikat Let's Encrypt, atau Cloudflare. Tanpa HTTPS, kata sandi admin bisa disadap di jaringan umum, jadi <b>jangan</b> memakai admin lewat internet tanpa HTTPS.</li>
 <li><b>Jumlah item terbatas</b> (misalnya 8 lowongan, 6 berita, 12 proyek). Itu cukup untuk profil perusahaan. Untuk jumlah yang besar, template perlu dikembangkan.</li>
 <li><b>Satu pemasangan untuk satu perusahaan.</b> Satu server belum melayani banyak perusahaan sekaligus. Buat pemasangan terpisah untuk tiap pelanggan.</li>
-<li><b>Judul tab dan pratinjau tautan</b> (WhatsApp, LinkedIn, Google) berasal dari berkas statis dan <b>tidak</b> ikut berubah saat nama diubah di admin. Nama di halaman website sendiri ikut berubah. Untuk pratinjau yang benar, isi data dasar di <code>js/variabel.js</code> dan jalankan <code>tools\terapkan-variabel.ps1</code> sebelum pemasangan.</li>
-<li><b>Logo dan gambar pratinjau</b> diganti dengan mengganti berkas di folder <code>assets</code>, belum lewat admin.</li>
+<li><b>robots.txt, sitemap.xml, dan site.webmanifest</b> masih berasal dari berkas dan belum mengikuti admin (lihat 7.3). Judul tab, deskripsi, dan pratinjau tautan sudah mengikuti admin.</li>
+<li><b>Logo di halaman 404 dan ikon aplikasi ponsel</b> masih diganti lewat berkas di folder <code>assets</code>. Logo di halaman utama, ikon tab, dan gambar pratinjau sudah bisa diganti lewat admin.</li>
 <li>Pengujian menyeluruh sudah dilakukan terhadap login, penyimpanan isi, tampilnya perubahan di website, validasi warna, dan perlindungan berkas. <b>Tampilan tiap menu admin belum diuji satu per satu pada ponsel.</b> Gunakan komputer untuk mengisi.</li>
 </ul>
 
