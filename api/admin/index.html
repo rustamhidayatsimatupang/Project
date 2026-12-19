@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Admin Website</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
@@ -18,6 +19,43 @@
     <label>Kata sandi <input id="lg-pass" name="password" type="password" autocomplete="current-password" required></label>
     <div id="lg-err" class="err" role="alert"></div>
     <button class="btn primary" type="submit">Masuk</button>
+    <button id="go-forgot" class="linkbtn" type="button" hidden>Lupa kata sandi?</button>
+  </form>
+
+  <!-- Lupa kata sandi, jalur 1: kirim tautan ke email admin (butuh SMTP di .env) -->
+  <form id="mail-form" class="login-card" autocomplete="off" hidden>
+    <h1>Lupa kata sandi</h1>
+    <p class="muted">Masukkan nama pengguna atau alamat email admin. Kami kirim tautan untuk membuat kata sandi baru ke email yang terdaftar.</p>
+    <label>Nama pengguna atau email <input id="ml-id" autocomplete="username" required></label>
+    <div id="ml-err" class="err" role="alert"></div>
+    <div id="ml-ok" class="okmsg" role="status"></div>
+    <button class="btn primary" type="submit">Kirim tautan reset</button>
+    <button id="go-key" class="linkbtn" type="button" hidden>Saya punya kode pemulihan dari server</button>
+    <button class="linkbtn back-login" type="button">Kembali ke halaman masuk</button>
+  </form>
+
+  <!-- Kata sandi baru dari tautan di email (alamat berakhiran #reset=...) -->
+  <form id="newpw-form" class="login-card" autocomplete="off" hidden>
+    <h1>Buat kata sandi baru</h1>
+    <p class="muted">Tautan dari email Anda sah. Ketik kata sandi baru (minimal 8 karakter).</p>
+    <label>Kata sandi baru <input id="np-pass" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label>Ulangi kata sandi baru <input id="np-pass2" type="password" autocomplete="new-password" minlength="8" required></label>
+    <div id="np-err" class="err" role="alert"></div>
+    <button class="btn primary" type="submit">Simpan dan masuk</button>
+    <button class="linkbtn back-login" type="button">Kembali ke halaman masuk</button>
+  </form>
+
+  <!-- Atur ulang kata sandi dengan kode pemulihan (RECOVERY_KEY di berkas .env server) -->
+  <form id="forgot-form" class="login-card" autocomplete="off" hidden>
+    <h1>Atur ulang kata sandi</h1>
+    <p class="muted">Masukkan nama pengguna, kode pemulihan dari berkas <b>.env</b> di server (<code>RECOVERY_KEY</code>), dan kata sandi baru.</p>
+    <label>Nama pengguna <input id="fg-user" autocomplete="username" required></label>
+    <label>Kode pemulihan <input id="fg-key" type="password" autocomplete="off" required></label>
+    <label>Kata sandi baru (minimal 8 karakter) <input id="fg-pass" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label>Ulangi kata sandi baru <input id="fg-pass2" type="password" autocomplete="new-password" minlength="8" required></label>
+    <div id="fg-err" class="err" role="alert"></div>
+    <button class="btn primary" type="submit">Atur ulang dan masuk</button>
+    <button class="linkbtn back-login" type="button">Kembali ke halaman masuk</button>
   </form>
 
   <!-- Hanya tampil selama belum ada akun admin sama sekali -->
@@ -28,6 +66,7 @@
     <label>Nama pengguna <input id="su-user" autocomplete="username" minlength="3" required></label>
     <label>Kata sandi (minimal 8 karakter) <input id="su-pass" type="password" autocomplete="new-password" minlength="8" required></label>
     <label>Ulangi kata sandi <input id="su-pass2" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label>Alamat email (opsional, untuk reset kata sandi) <input id="su-email" type="email" autocomplete="email"></label>
     <div id="su-err" class="err" role="alert"></div>
     <button class="btn primary" type="submit">Buat akun dan masuk</button>
   </form>

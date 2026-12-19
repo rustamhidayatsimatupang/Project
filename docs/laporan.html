@@ -136,14 +136,14 @@ Pengunjung --> formulir kontak ---+        v
 <h3>7.1 Yang bisa diisi lewat admin</h3>
 <table>
 <tr><th style="width:30%">Menu</th><th>Isi</th></tr>
-<tr><td>Identitas</td><td>Nama, slogan, deskripsi, visi, angka pencapaian, lencana, foto bagian atas, alamat website, logo, ikon tab, ikon aplikasi ponsel, gambar pratinjau tautan</td></tr>
+<tr><td>Identitas</td><td>Nama, slogan, deskripsi, visi, angka pencapaian, lencana, foto bagian atas, alamat website, <b>satu logo perusahaan</b> (dipakai di header, footer, 404, ikon tab, ikon aplikasi, dan tab halaman admin), gambar pratinjau tautan</td></tr>
 <tr><td>Kontak</td><td>Email, telepon, WhatsApp, alamat, negara, peta Google, media sosial, <b>jam operasional</b></td></tr>
 <tr><td>Bidang usaha, Proyek, Klien, Testimoni, Tim, Berita, Lowongan, FAQ</td><td>Semuanya berbentuk <b>daftar</b>: tombol <b>+ Tambah</b>, <b>Hapus</b> (daftar langsung merapat), dan <b>&#9650; &#9660;</b> untuk mengatur urutan, dengan batas jumlah per daftar</td></tr>
 <tr><td>Profil</td><td>Paragraf profil, misi, linimasa, nilai, sertifikasi (juga daftar)</td></tr>
 <tr><td><b>Teks halaman</b> (baru)</td><td>Nama menu, judul dan pengantar tiap bagian, label, tombol, formulir (teks bantu dan pesan galat), footer, halaman 404, pesan WhatsApp, tujuan formulir</td></tr>
 <tr><td>Warna dan tampilan</td><td>Warna merek, tampil/sembunyi tiap bagian, bahasa awal, izin muncul di Google, brosur, pengaturan sitemap</td></tr>
 <tr><td>Pesan masuk</td><td>Membaca, menandai, dan menghapus pesan dari formulir kontak</td></tr>
-<tr><td>Akun</td><td>Ganti kata sandi, <b>kelola admin</b> (tambah, atur ulang sandi, hapus), cadangkan dan pulihkan isi, kembalikan ke bawaan</td></tr>
+<tr><td>Akun</td><td>Ganti kata sandi, <b>kelola admin</b> (tambah, isi email untuk reset sandi, atur ulang sandi, hapus), cadangkan dan pulihkan isi, kembalikan ke bawaan</td></tr>
 </table>
 <p>Yang sengaja <b>tidak</b> ada di admin: jenis huruf, kerapatan sudut, lebar dan tinggi tata letak, warna turunan, serta jenis usaha, kode negara, dan format tanggal untuk Google. Salah isi bisa merusak tampilan, atau nilainya sudah dihitung otomatis. Semuanya tetap bisa diubah pengembang lewat <code>js/variabel.js</code>.</p>
 
@@ -161,7 +161,15 @@ Pengunjung --> formulir kontak ---+        v
 <tr><td>Isian alamat (media sosial, peta, logo, tujuan formulir) menerima nilai apa pun, termasuk <code>javascript:...</code>, jalur berkas naik folder, atau peta dari situs bukan Google</td><td>Server menolak nilai seperti itu saat simpan dan saat impor, dan <b>tidak menyimpan apa pun</b> bila ada satu yang salah. 1.240 isi bawaan dicek: tidak ada yang ikut ditolak.</td></tr>
 </table>
 
-<h3>7.3 Cara kerja di balik layar</h3>
+<h3>7.2.1 Gangguan pada 19 Desember dan perbaikannya</h3>
+<table>
+<tr><th style="width:42%">Yang terjadi</th><th>Penyebab dan perbaikan</th></tr>
+<tr><td>Login admin menjawab "Terjadi kesalahan (500)", pesan kontak gagal tersimpan, dan DBeaver terputus ("Connection reset")</td><td>Berkas pengaturan Airflow di VM diubah pukul 15:24 (bukan lewat alat ini): Postgres dipindah dari <code>127.0.0.1:5432</code> ke <code>192.168.91.128:5432</code> lalu container dibuat ulang. Website dan terowongan DBeaver masih memakai <code>127.0.0.1</code>, sehingga <b>ditolak</b>. Pesan 500 bukan karena kata sandi. <b>Perbaikan permanen:</b> Postgres dikembalikan ke <code>127.0.0.1:5432</code> (dicadangkan sebelum diubah), website kembali memakai <code>127.0.0.1</code>. Diuji: website tersambung ke database, login sandi salah menjawab 401 (bukan 500), dan port 5432 <b>ditolak</b> dari jaringan.</td></tr>
+<tr><td>Satu langkah perbaikan saya sendiri salah</td><td>Perintah <code>sed</code> menulis alamat database menjadi <code>27.0.0.1</code> (angka 1 terbaca sebagai referensi). Website sempat gagal terhubung beberapa menit sebelum saya perbaiki. Itu kesalahan saya, bukan gangguan sistem.</td></tr>
+<tr><td>Mengganti sandi tidak mengakhiri sesi di komputer lain</td><td>Celah lama. Sekarang token sesi memuat cap sandi, jadi sesi lama langsung 401 begitu sandi berubah.</td></tr>
+</table>
+
+<h3>7.3Cara kerja di balik layar</h3>
 <ul>
 <li>Perubahan admin disimpan di tabel <code>site_settings</code>. Berkas website <b>tidak diubah</b>. Server menambahkan perubahan itu di atas isi bawaan saat <code>variabel.js</code> dikirim.</li>
 <li>Bila nilai yang disimpan sama dengan bawaan, perubahannya dihapus, sehingga item itu tetap ikut pembaruan template berikutnya.</li>
@@ -175,7 +183,10 @@ Pengunjung --> formulir kontak ---+        v
 <tr><th style="width:34%">Hal</th><th>Keterangan</th></tr>
 <tr><td>Kata sandi</td><td>Disimpan dengan scrypt (tidak bisa dibaca kembali), minimal 8 karakter</td></tr>
 <tr><td>Sesi</td><td>Cookie bertanda tangan, <code>HttpOnly</code>, <code>SameSite=strict</code>, habis dalam 8 jam. Di belakang HTTPS ditambah <code>Secure</code> dan HSTS (diuji lewat header yang disimulasikan)</td></tr>
-<tr><td>Akun dihapus</td><td>Sesi lama akun itu <b>langsung mati</b> (diuji: sesi yang tadinya sah menjadi 401 seketika)</td></tr>
+<tr><td>Akun dihapus atau sandi diganti</td><td>Sesi lama akun itu <b>langsung mati</b> (diuji: sesi yang tadinya sah menjadi 401 seketika). Berlaku untuk hapus akun, ganti sandi, atur ulang oleh admin lain, dan reset lewat "Lupa kata sandi?". Sesi yang baru mengganti sandi tetap masuk</td></tr>
+<tr><td>Lupa kata sandi (email)</td><td>Tautan sekali pakai, berlaku 30 menit, dikirim ke email admin lewat SMTP di <code>.env</code>. Hanya hash SHA-256 token yang disimpan di database; tautan baru membatalkan yang lama; alamat tautan diambil dari <code>PUBLIC_URL</code>, bukan dari permintaan (kebal pemalsuan Host); balasan selalu sama untuk akun yang ada maupun tidak; 3 permintaan per akun dan 5 per IP tiap 15 menit; email diperiksa agar tidak bisa disisipi baris header</td></tr>
+<tr><td>Lupa kata sandi (kode pemulihan)</td><td>Cadangan bila email tidak tersedia: kode <code>RECOVERY_KEY</code> di <code>.env</code> (kosong atau kurang dari 12 karakter = mati). 5 percobaan per 15 menit, pesan galat sama untuk "nama tidak ada" dan "kode salah". Dicatat di audit tanpa memuat kata sandi, kode, atau token</td></tr>
+<tr><td>Unggah gambar</td><td>Isi berkas diperiksa (PNG, JPEG, GIF, WEBP, SVG); SVG berisi skrip, berkas palsu, dan <code>.exe</code> ditolak; alamat gambar berbahaya (<code>javascript:</code>, <code>../</code>) ditolak</td></tr>
 <tr><td>Anti tebak sandi</td><td>8 percobaan masuk per 5 menit per IP. Di belakang proxy, <code>TRUST_PROXY=1</code> membuat IP asli yang dihitung</td></tr>
 <tr><td>Akun pertama</td><td>Dibuat <b>lewat browser</b>, hanya selama belum ada akun, dan bisa dikunci dengan <code>SETUP_KEY</code> (diuji: tanpa kode atau kode salah ditolak 403)</td></tr>
 <tr><td>Teks berbahaya dari admin</td><td>Diuji dengan menyimpan muatan <code>&lt;img onerror&gt;</code>, <code>&lt;script&gt;</code>, dan <code>"&gt;&lt;svg onload&gt;</code> di 14 isian berbeda. Di HTML mentah dari server maupun di browser, tidak ada skrip yang berjalan dan tidak ada elemen berbahaya di halaman.</td></tr>
@@ -191,13 +202,18 @@ Pengunjung --> formulir kontak ---+        v
 <tr><td>Pasang dari nol sebagai pelanggan baru (clone dari GitHub, database baru, <code>.env</code> baru, akun pertama dengan <code>SETUP_KEY</code>)</td><td class="ok">Lulus (satu "gagal" hanya salah pembanding skrip uji, bukan salah server)</td></tr>
 <tr><td>Formulir kontak: ketik dan klik di browser, alamat relatif <code>/api/contact</code>, pesan masuk ke database</td><td class="ok">Lulus</td></tr>
 <tr><td>Halaman publik sebelum dan sesudah semua perubahan</td><td class="ok">Identik</td></tr>
+<tr><td>Lupa kata sandi dengan kode pemulihan dan sesi: reset benar/salah, nama tidak ada, kode pendek, fitur mati, pembatas tepat di percobaan ke-6, sesi lama mati, atur ulang admin lain, catatan audit (35 pemeriksaan API)</td><td class="ok">Lulus semua</td></tr>
+<tr><td>Lupa kata sandi dengan kode pemulihan di browser sungguhan: tautan, formulir, sandi tidak sama, kode salah, kode benar langsung masuk, keluar, masuk dengan sandi baru (13 pemeriksaan)</td><td class="ok">Lulus semua</td></tr>
+<tr><td>Lupa kata sandi lewat email, dengan kotak surat uji (Mailpit): email valid/tidak valid/ganda/disisipi baris header, balasan sama untuk akun tidak ada, tautan memakai <code>PUBLIC_URL</code> walau Host dipalsukan, token sekali pakai dan kedaluwarsa, tautan lama mati saat meminta baru, hanya hash tersimpan, batas 3 per akun lalu 429, sesi lama mati, audit tanpa token (38 pemeriksaan API)</td><td class="ok">Lulus semua</td></tr>
+<tr><td>Lupa kata sandi lewat email di browser sungguhan: tautan Lupa kata sandi, kirim, buka tautan dari email, token hilang dari bilah alamat, sandi tidak sama ditolak, sandi baru bisa masuk, keluar dan masuk lagi, email tampil di menu Akun</td><td class="ok">Lulus semua</td></tr>
+<tr><td>Logo perusahaan: satu unggahan tampil di header, footer, halaman 404, ikon tab, ikon aplikasi, dan manifest; SVG berskrip, PNG palsu, dan <code>.exe</code> ditolak; kembali ke bawaan (30 pemeriksaan API, 14 di browser dengan unggah berkas sungguhan)</td><td class="ok">Lulus semua</td></tr>
 </table>
 <p>Semua uji memakai database dan wadah sementara yang terpisah, sehingga tidak ada akun atau data palsu di database asli.</p>
 
 <h2>8. Yang masih perlu Anda lakukan</h2>
 <table>
 <tr><th style="width:5%">No</th><th style="width:26%">Hal</th><th>Penjelasan</th></tr>
-<tr><td>1</td><td><b>Buat akun admin (paling dulu)</b></td><td>Akun admin di server <b>belum dibuat</b>, jadi <code>/admin</code> belum bisa dipakai. Buka <code>http://192.168.91.128:8000/admin</code> dan isi formulir <b>Buat akun admin</b> dengan kata sandi minimal 8 karakter yang Anda ketik sendiri. Lakukan sebelum alamat ini dibuka untuk umum. Untuk pemasangan pelanggan, isi <code>SETUP_KEY</code> di <code>.env</code>.</td></tr>
+<tr><td>1</td><td><b>Aktifkan "Lupa kata sandi?" di server ini</b></td><td>Setelah pembaruan dipasang: (a) isi <code>RECOVERY_KEY</code> (<code>openssl rand -hex 12</code>) dan <code>PUBLIC_URL</code> di <code>api/.env</code> pada VM; (b) untuk email sungguhan, isi <code>SMTP_*</code> dari server SMTP perusahaan pelanggan (kata sandi SMTP diketik sendiri, tidak lewat chat). Sampai itu ada, kotak surat uji Mailpit di VM hanya menangkap email dan tidak mengirim keluar; (c) isi email akun admin di <b>Akun &rarr; Kelola admin &rarr; Isi email</b>; (d) <code>docker compose up -d</code>. Simpan kode di pengelola kata sandi. Untuk pemasangan pelanggan, isi juga <code>SETUP_KEY</code>.</td></tr>
 <tr><td>2</td><td>Ganti data bawaan template</td><td>Alamat kantor ("Menara Arunika"), telepon kantor, klaim "Bersertifikat ISO", proyek, klien, testimoni, tim, dan berita masih isi bawaan. Ganti lewat admin, atau sembunyikan di menu <b>Warna dan tampilan</b>.</td></tr>
 <tr><td>3</td><td>Mematikan login SSH dengan kata sandi</td><td>Di server rujukan login kata sandi dan login root masih aktif. Panduan aman ada di Manual Instalasi bagian 9.1. Uji dulu login kunci dari jendela terminal kedua sebelum mematikannya, agar tidak terkunci.</td></tr>
 <tr><td>4</td><td>Mengganti kata sandi yang sempat tampil</td><td>Kata sandi <code>airflow</code> dan <code>website_user</code> pernah tampil di percakapan. Disarankan diganti. Saya tidak mengubahnya sendiri karena akan memutus Airflow dan website sampai berkas pengaturannya ikut diubah.</td></tr>

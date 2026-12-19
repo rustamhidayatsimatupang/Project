@@ -30,11 +30,11 @@
         { k: 'short', t: 'text', l: 'Nama pendek', h: 'Dipakai di kalimat berita dan FAQ.' },
         { k: 'year', t: 'num', l: 'Tahun berdiri', h: 'Dipakai juga untuk menghitung "tahun pengalaman".' },
         { k: 'city', t: 'text', l: 'Kota kantor pusat' } ] },
-      { title: 'Logo dan tampilan saat tautan dibagikan', hint: 'Unggah berkas baru atau ketik alamat berkas yang sudah ada. Logo dan ikon sebaiknya berformat SVG atau PNG.', fields: [
+      { title: 'Logo perusahaan dan tampilan saat tautan dibagikan', hint: 'Cukup unggah satu logo perusahaan. Logo itu tampil di header, footer, dan halaman 404, lalu otomatis dipakai juga sebagai ikon tab browser dan ikon aplikasi di ponsel. Kolom ikon di bawahnya hanya diisi bila Anda ingin ikon yang berbeda dari logo.', fields: [
         { k: 'website', t: 'text', l: 'Alamat website (diawali https:// dan diakhiri /)', h: 'Dipakai Google dan pratinjau tautan. Isi alamat final setelah domain aktif.', full: true },
-        { k: 'logoFile', t: 'image', l: 'Logo (header dan footer)', h: 'Ukuran persegi, mis. 200x200 piksel.' },
-        { k: 'faviconFile', t: 'image', l: 'Ikon tab browser (favicon)', h: 'Persegi kecil, SVG atau PNG.' },
-        { k: 'appIconFile', t: 'image', l: 'Ikon aplikasi di ponsel', h: 'PNG persegi, minimal 512 x 512 piksel. Dipakai saat website disimpan ke layar utama. Kosong = ikon bawaan template.' },
+        { k: 'logoFile', t: 'image', l: 'Logo perusahaan', h: 'Unggah dari komputer. SVG atau PNG persegi, mis. 512 x 512 piksel (PNG dianjurkan agar ikon ponsel tajam). Kosong = logo bawaan template.', full: true },
+        { k: 'faviconFile', t: 'image', l: 'Ikon tab browser (opsional)', h: 'Kosong = memakai logo perusahaan di atas.' },
+        { k: 'appIconFile', t: 'image', l: 'Ikon aplikasi di ponsel (opsional)', h: 'PNG persegi, minimal 512 x 512 piksel. Kosong = memakai logo perusahaan bila berformat PNG, jika tidak ikon bawaan.' },
         { k: 'ogImage', t: 'image', l: 'Gambar pratinjau saat tautan dibagikan', h: 'Ukuran 1200 x 630 piksel. Tampil di WhatsApp, LinkedIn, dan lainnya.' } ] },
       { title: 'Slogan', fields: [
         { k: 'slogan', t: 'bi', l: 'Slogan (bagian awal)', suffix: ['sloganId', 'sloganEn'] },
@@ -366,7 +366,7 @@
 
   function usersCard() {
     const list = el('div', { class: 'userlist' }), msg = el('div', { class: 'err' });
-    const nu = el('input', { autocomplete: 'off', placeholder: 'nama pengguna baru' }), np = el('input', { type: 'password', autocomplete: 'new-password', placeholder: 'kata sandi (min. 8 karakter)' });
+    const ne = el('input', { type: 'email', autocomplete: 'off', placeholder: 'email (untuk reset kata sandi)' }), nu = el('input', { autocomplete: 'off', placeholder: 'nama pengguna baru' }), np = el('input', { type: 'password', autocomplete: 'new-password', placeholder: 'kata sandi (min. 8 karakter)' });
     async function refresh() {
       list.innerHTML = '';
       try {
@@ -374,8 +374,12 @@
         d.users.forEach((u) => {
           const mine = u.username === d.me;
           list.append(el('div', { class: 'userrow' },
-            el('div', {}, el('b', { text: u.username }), mine ? el('span', { class: 'muted', text: '  (Anda)' }) : null, el('div', { class: 'muted', text: 'dibuat ' + u.created_at })),
+            el('div', {}, el('b', { text: u.username }), mine ? el('span', { class: 'muted', text: '  (Anda)' }) : null,
+              el('div', { class: 'muted', text: (u.email ? u.email : 'belum ada email (tidak bisa reset lewat email)') + ' · dibuat ' + u.created_at })),
             el('div', { class: 'item-actions' },
+              el('button', { class: 'btn small', type: 'button', text: u.email ? 'Ubah email' : 'Isi email', onclick: async () => {
+                const p = prompt('Alamat email untuk "' + u.username + '" (kosongkan untuk menghapus):', u.email || ''); if (p == null) return;
+                try { await api('/api/admin/users/' + encodeURIComponent(u.username) + '/email', { method: 'POST', body: JSON.stringify({ email: p.trim() }) }); toast('Email "' + u.username + '" disimpan.', 'good'); refresh(); } catch (e) { toast(e.message, 'bad'); } } }),
               el('button', { class: 'btn small', type: 'button', text: 'Atur ulang sandi', onclick: async () => {
                 const p = prompt('Kata sandi baru untuk "' + u.username + '" (minimal 8 karakter):'); if (p == null) return;
                 if (p.length < 8) { toast('Kata sandi minimal 8 karakter.', 'bad'); return; }
@@ -391,10 +395,10 @@
       msg.textContent = '';
       if (nu.value.trim().length < 3) { msg.textContent = 'Nama pengguna minimal 3 karakter (huruf, angka, titik, strip, garis bawah).'; return; }
       if (np.value.length < 8) { msg.textContent = 'Kata sandi minimal 8 karakter.'; return; }
-      try { await api('/api/admin/users', { method: 'POST', body: JSON.stringify({ username: nu.value.trim(), password: np.value }) }); nu.value = np.value = ''; toast('Admin ditambahkan.', 'good'); refresh(); } catch (e) { msg.textContent = e.message; } } });
+      try { await api('/api/admin/users', { method: 'POST', body: JSON.stringify({ username: nu.value.trim(), password: np.value, email: ne.value.trim() }) }); nu.value = np.value = ne.value = ''; toast('Admin ditambahkan.', 'good'); refresh(); } catch (e) { msg.textContent = e.message; } } });
     return el('div', { class: 'card' }, el('h3', { text: 'Kelola admin' }),
       el('p', { class: 'hint', text: 'Satu akun untuk tiap orang. Akun yang dihapus langsung tidak bisa dipakai lagi, termasuk bila orangnya sedang masuk.' }),
-      list, el('div', { class: 'grid' }, el('div', { class: 'field' }, el('label', { text: 'Admin baru' }), nu), el('div', { class: 'field' }, el('label', { text: 'Kata sandi' }), np)), msg, el('div', { class: 'item-actions' }, add));
+      list, el('div', { class: 'grid' }, el('div', { class: 'field' }, el('label', { text: 'Admin baru' }), nu), el('div', { class: 'field' }, el('label', { text: 'Kata sandi' }), np), el('div', { class: 'field full' }, el('label', { text: 'Email (opsional)' }), ne)), msg, el('div', { class: 'item-actions' }, add));
   }
 
   function renderAccount(root) {
@@ -482,19 +486,68 @@
   }
 
   async function load() { const d = await api('/api/admin/defaults'); defaults = d.defaults; overrides = d.overrides; work = { ...overrides }; dirtyKeys.clear(); markDirty(); }
+  // Token reset dari tautan email (#reset=...). Dibaca sekali, lalu dihapus dari bilah alamat agar tidak tersisa di riwayat browser.
+  let resetToken = '';
+  (function grabResetToken() {
+    const m = /[#&]reset=([A-Za-z0-9_-]{20,200})/.exec(location.hash || '');
+    if (m) { resetToken = m[1]; history.replaceState(null, '', location.pathname + location.search); }
+  })();
+  let recovery = { email: false, key: false };
+  const LOGIN_FORMS = ['#login-form', '#setup-form', '#mail-form', '#newpw-form', '#forgot-form'];
+  function showOnly(sel) { LOGIN_FORMS.forEach((f) => { $(f).hidden = f !== sel; }); }
   async function showLogin() {
     $('#app-view').hidden = true; $('#login-view').hidden = false;
     let needed = false, needsKey = false;
     try { const s = await (await fetch('/api/admin/setup')).json(); needed = s.needed === true; needsKey = s.needs_key === true; } catch (e) { /* anggap sudah ada akun */ }
-    $('#setup-form').hidden = !needed; $('#login-form').hidden = needed; $('#su-key-wrap').hidden = !needsKey;
+    try { const r = await (await fetch('/api/admin/recovery')).json(); recovery = { email: r.email === true, key: r.key === true }; } catch (e) { recovery = { email: false, key: false }; }
+    $('#su-key-wrap').hidden = !needsKey;
+    $('#go-forgot').hidden = !(recovery.email || recovery.key);
+    $('#go-key').hidden = !(recovery.email && recovery.key);
+    if (resetToken && !needed) { showOnly('#newpw-form'); $('#np-pass').focus(); return; }
+    showOnly(needed ? '#setup-form' : '#login-form');
     (needed ? $('#su-user') : $('#lg-user')).focus();
   }
+  $('#go-forgot').addEventListener('click', () => {
+    const id = $('#lg-user').value;
+    if (recovery.email) { showOnly('#mail-form'); $('#ml-err').textContent = $('#ml-ok').textContent = ''; $('#ml-id').value = id; $('#ml-id').focus(); }
+    else { showOnly('#forgot-form'); $('#fg-err').textContent = ''; $('#fg-user').value = id; $('#fg-user').focus(); }
+  });
+  $('#go-key').addEventListener('click', () => { showOnly('#forgot-form'); $('#fg-err').textContent = ''; $('#fg-user').value = $('#ml-id').value; $('#fg-user').focus(); });
+  $$('.back-login').forEach((b) => b.addEventListener('click', () => { resetToken = ''; showOnly('#login-form'); $('#lg-user').focus(); }));
+  // Jalur 1: minta tautan lewat email. Jawaban server selalu sama, ada atau tidaknya akun.
+  $('#mail-form').addEventListener('submit', async (e) => {
+    e.preventDefault(); const err = $('#ml-err'), ok = $('#ml-ok'); err.textContent = ok.textContent = '';
+    try {
+      const r = await api('/api/admin/forgot', { method: 'POST', body: JSON.stringify({ identity: $('#ml-id').value.trim() }) });
+      ok.textContent = r.message;
+    } catch (x) { err.textContent = x.message; }
+  });
+  // Dari tautan email: buat kata sandi baru
+  $('#newpw-form').addEventListener('submit', async (e) => {
+    e.preventDefault(); const err = $('#np-err'); err.textContent = '';
+    if ($('#np-pass').value.length < 8) { err.textContent = 'Kata sandi baru minimal 8 karakter.'; return; }
+    if ($('#np-pass').value !== $('#np-pass2').value) { err.textContent = 'Pengulangan kata sandi tidak sama.'; return; }
+    try {
+      await api('/api/admin/reset-password', { method: 'POST', body: JSON.stringify({ token: resetToken, new: $('#np-pass').value }) });
+      resetToken = ''; $('#np-pass').value = $('#np-pass2').value = ''; showApp();
+    } catch (x) { err.textContent = x.message; }
+  });
+  // Jalur 2: kode pemulihan dari .env
+  $('#forgot-form').addEventListener('submit', async (e) => {
+    e.preventDefault(); const err = $('#fg-err'); err.textContent = '';
+    if ($('#fg-pass').value.length < 8) { err.textContent = 'Kata sandi baru minimal 8 karakter.'; return; }
+    if ($('#fg-pass').value !== $('#fg-pass2').value) { err.textContent = 'Pengulangan kata sandi tidak sama.'; return; }
+    try {
+      await api('/api/admin/recover', { method: 'POST', body: JSON.stringify({ username: $('#fg-user').value.trim(), key: $('#fg-key').value, new: $('#fg-pass').value }) });
+      $('#fg-key').value = $('#fg-pass').value = $('#fg-pass2').value = ''; showApp();
+    } catch (x) { err.textContent = x.message; }
+  });
   $('#setup-form').addEventListener('submit', async (e) => {
     e.preventDefault(); const err = $('#su-err'); err.textContent = '';
     if ($('#su-pass').value.length < 8) { err.textContent = 'Kata sandi minimal 8 karakter.'; return; }
     if ($('#su-pass').value !== $('#su-pass2').value) { err.textContent = 'Pengulangan kata sandi tidak sama.'; return; }
     try {
-      await api('/api/admin/setup', { method: 'POST', body: JSON.stringify({ username: $('#su-user').value.trim(), password: $('#su-pass').value, key: $('#su-key').value }) });
+      await api('/api/admin/setup', { method: 'POST', body: JSON.stringify({ username: $('#su-user').value.trim(), password: $('#su-pass').value, key: $('#su-key').value, email: $('#su-email').value.trim() }) });
       $('#su-pass').value = $('#su-pass2').value = $('#su-key').value = ''; showApp();
     } catch (x) { err.textContent = x.message; }
   });

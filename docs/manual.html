@@ -39,7 +39,7 @@
   <span class="pill">MANUAL OPERASIONAL</span>
   <h1>Website Profil Perusahaan<br>dengan Halaman Admin</h1>
   <p class="sub">Panduan memasang, mengisi, dan merawat website. Ditulis agar bisa diikuti tanpa kemampuan coding.</p>
-  <p class="sub">Versi 1.2 &nbsp;|&nbsp; Desember 2026 &nbsp;|&nbsp; Pasangan dari <i>Manual Instalasi</i></p>
+  <p class="sub">Versi 1.3 &nbsp;|&nbsp; Desember 2026 &nbsp;|&nbsp; Pasangan dari <i>Manual Instalasi</i></p>
 </div>
 
 <h2>Daftar isi</h2>
@@ -171,16 +171,18 @@ Pengunjung --> mengisi formulir ------+                 dan pesan masuk)</div>
 <h3>4.7 Menampilkan atau menyembunyikan bagian</h3>
 <p>Di menu <b>Warna dan tampilan</b>, matikan pilihan seperti <b>Berita</b> atau <b>Tim manajemen</b> bila perusahaan belum memilikinya. Bagian beserta menunya hilang dari website. Pilihan <b>Boleh muncul di Google</b> sebaiknya dimatikan selama website masih dalam pengerjaan.</p>
 
-<h3>4.8 Logo, ikon, dan tampilan saat tautan dibagikan</h3>
-<p>Di menu <b>Identitas perusahaan</b>, blok <b>Logo dan tampilan saat tautan dibagikan</b>:</p>
+<h3>4.8 Logo perusahaan, ikon, dan tampilan saat tautan dibagikan</h3>
+<p>Di menu <b>Identitas perusahaan</b>, blok <b>Logo perusahaan dan tampilan saat tautan dibagikan</b>. <b>Cukup unggah satu logo perusahaan.</b> Logo itu dipakai di header, footer, dan halaman "tidak ditemukan", lalu otomatis dipakai juga sebagai <b>ikon tab browser</b> (termasuk tab halaman admin ini), <b>ikon aplikasi di ponsel</b>, dan data untuk Google.</p>
 <table>
 <tr><th style="width:30%">Isian</th><th>Fungsi</th></tr>
 <tr><td>Alamat website</td><td>Alamat final, diawali <code>https://</code> dan diakhiri <code>/</code>. Dipakai Google dan pratinjau tautan.</td></tr>
-<tr><td>Logo</td><td>Tampil di header dan footer. Unggah berkas SVG atau PNG persegi.</td></tr>
-<tr><td>Ikon tab browser</td><td>Gambar kecil di tab browser (favicon).</td></tr>
+<tr><td><b>Logo perusahaan</b></td><td>Tekan <b>Unggah berkas</b> dan pilih logo dari komputer. SVG atau PNG persegi; <b>PNG 512 x 512 piksel dianjurkan</b> agar ikon ponsel tajam. Kosong = logo bawaan template.</td></tr>
+<tr><td>Ikon tab browser (opsional)</td><td>Isi hanya bila ingin ikon yang berbeda dari logo. Kosong = memakai logo perusahaan.</td></tr>
+<tr><td>Ikon aplikasi di ponsel (opsional)</td><td>PNG persegi, minimal 512 x 512 piksel. Kosong = memakai logo bila berformat PNG, jika tidak ikon bawaan template.</td></tr>
 <tr><td>Gambar pratinjau</td><td>Tampil saat tautan dibagikan di WhatsApp atau LinkedIn. Ukuran 1200 x 630 piksel.</td></tr>
-<tr><td>Ikon aplikasi di ponsel</td><td>Gambar PNG persegi, minimal 512 x 512 piksel. Dipakai saat pengunjung menyimpan website ke layar utama ponsel. Kosong = ikon bawaan template.</td></tr>
 </table>
+<div class="box"><b>Isi berkas diperiksa.</b> Berkas yang namanya <code>.png</code> tetapi isinya bukan gambar PNG ditolak, begitu pula SVG yang berisi skrip. Maksimal 3 MB.</div>
+<div class="box"><b>Ikon tab sering tertahan di browser.</b> Setelah mengganti logo, ikon di tab bisa tetap lama sampai browser dimuat ulang paksa (<code>Ctrl + F5</code>) atau ditutup dan dibuka lagi. Itu cache browser, bukan kesalahan.</div>
 <p>Nama perusahaan, deskripsi, slogan, dan pilihan <b>Boleh muncul di Google</b> yang Anda ubah di admin kini ikut tertulis di <b>judul tab, deskripsi Google, dan pratinjau tautan</b>. Tidak perlu menjalankan skrip tambahan.</p>
 <div class="box"><b>Pratinjau tautan di WhatsApp disimpan oleh WhatsApp.</b> Setelah mengubah nama atau gambar, tautan yang pernah dibagikan bisa tetap menampilkan versi lama selama beberapa waktu. Itu cache dari WhatsApp, bukan kesalahan website.</div>
 <div class="tip"><b>Halaman "tidak ditemukan" (404), <code>robots.txt</code>, <code>sitemap.xml</code>, dan <code>site.webmanifest</code></b> juga dibuat dari isian admin: nama, warna, logo, ikon, dan alamat website ikut berubah otomatis.</div>
@@ -242,7 +244,28 @@ Pengunjung --> mengisi formulir ------+                 dan pesan masuk)</div>
 <li><b>Atur ulang sandi:</b> untuk admin yang lupa kata sandi. Tekan tombolnya di baris akun itu dan ketik kata sandi baru.</li>
 <li><b>Hapus:</b> menghapus akun. Orang itu <b>langsung</b> tidak bisa memakai admin lagi, termasuk bila sedang masuk. Akun yang sedang Anda pakai tidak bisa dihapus (agar tidak terkunci).</li>
 </ul>
-<div class="box"><b>Bila semua admin lupa kata sandi</b> (tidak ada yang bisa masuk), pengelola server mengatur ulang lewat terminal, di folder <code>api</code> pada server:
+<h3>6.3.1 Lupa kata sandi? Atur ulang sendiri dari halaman masuk</h3>
+<p>Bila ada <b>Lupa kata sandi?</b> di bawah tombol Masuk, Anda bisa mengatur ulang tanpa bantuan admin lain. Ada dua cara; yang tampil bergantung pada pengaturan server.</p>
+<h4>Cara 1: lewat email (yang biasa dipakai)</h4>
+<ol>
+<li>Klik <b>Lupa kata sandi?</b>, ketik <b>nama pengguna atau alamat email</b> admin, lalu <b>Kirim tautan reset</b>.</li>
+<li>Buka email dari website (periksa juga folder spam), lalu klik tautannya. Tautan <b>berlaku 30 menit</b> dan <b>hanya bisa dipakai sekali</b>.</li>
+<li>Ketik kata sandi baru (minimal 8 karakter) dua kali, lalu <b>Simpan dan masuk</b>. Anda langsung masuk.</li>
+</ol>
+<ul>
+<li><b>Syaratnya akun punya alamat email.</b> Isi di menu <b>Akun &rarr; Kelola admin</b> (tombol <b>Isi email</b> atau <b>Ubah email</b>), atau saat membuat akun. Akun tanpa email tidak bisa memakai cara ini.</li>
+<li>Pesan di layar selalu sama ("jika akun terdaftar, tautan sudah dikirim"), ada atau tidaknya akun itu. Ini disengaja agar orang luar tidak bisa menebak nama akun.</li>
+<li>Meminta tautan baru <b>membatalkan tautan lama</b>. Maksimal 3 permintaan per akun dan 5 per alamat IP dalam 15 menit.</li>
+<li>Tautan memakai alamat website dari pengaturan server (<code>PUBLIC_URL</code>), bukan dari alamat yang dipakai peminta, sehingga tidak bisa dibelokkan ke situs palsu.</li>
+</ul>
+<h4>Cara 2: kode pemulihan (cadangan bila email tidak bisa dipakai)</h4>
+<p>Bila server belum bisa mengirim email, atau email Anda tidak ada, tautan menawarkan <b>kode pemulihan</b>: isi nama pengguna, kode dari berkas <code>.env</code> server (baris <code>RECOVERY_KEY</code>), dan kata sandi baru. Kode itu dipegang pengelola server, <b>bukan</b> kata sandi akun. Maksimal 5 percobaan per 15 menit.</p>
+<ul>
+<li>Pada kedua cara, semua sesi lama akun itu <b>otomatis berakhir</b>, termasuk di komputer lain. Hal yang sama berlaku bila Anda mengganti kata sandi dari menu Akun.</li>
+<li>Bila tautan <b>Lupa kata sandi?</b> tidak tampil sama sekali, belum ada cara yang diaktifkan di server (email belum diatur, <code>RECOVERY_KEY</code> kosong atau kurang dari 12 karakter). Hubungi pengelola server.</li>
+</ul>
+<div class="warn"><b>Jaga kode pemulihan dan kotak masuk email admin.</b> Siapa pun yang memegang salah satunya bisa mengatur ulang kata sandi admin. Simpan kode di pengelola kata sandi, jangan kirim lewat chat atau email, dan ganti (lalu jalankan ulang server) bila ada yang tidak seharusnya mengetahuinya.</div>
+<div class="box"><b>Bila kode pemulihan juga hilang</b> (atau fitur belum diaktifkan), pengelola server mengatur ulang lewat terminal, di folder <code>api</code> pada server:
 <pre style="margin:6px 0 0">docker compose exec website-api python create_admin.py NAMA_PENGGUNA</pre>
 Kata sandi diminta tanpa tampil di layar. Nama yang sudah ada diganti kata sandinya, nama baru menambah admin.</div>
 

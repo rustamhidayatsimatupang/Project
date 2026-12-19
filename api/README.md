@@ -31,7 +31,16 @@ Buka `http://ALAMAT_SERVER:8000/admin`. Selama belum ada akun, yang tampil adala
 - Isi `SETUP_KEY` di `.env` agar formulir meminta **kode pemasangan**, sehingga orang asing tidak bisa mendahului Anda.
 - Admin lain ditambah dari menu **Akun → Kelola admin**.
 
-Bila semua admin lupa kata sandi, atur ulang lewat terminal:
+**Lupa kata sandi:** ada dua cara, keduanya muncul sebagai **Lupa kata sandi?** di halaman masuk.
+
+1. **Lewat email.** Isi `PUBLIC_URL` dan `SMTP_*` di `.env` (lihat tabel), lalu isi email tiap admin di **Akun → Kelola admin → Isi email**. Admin memasukkan nama pengguna atau email, menerima tautan sekali pakai yang berlaku 30 menit, lalu membuat sandi baru. Hanya hash token yang disimpan. Balasan selalu sama untuk akun yang ada maupun tidak.
+2. **Lewat kode pemulihan** (cadangan): isi `RECOVERY_KEY` di `.env` (minimal 12 karakter, `openssl rand -hex 12`). Isi nama pengguna, kode, dan sandi baru. Dibatasi 5 percobaan per 15 menit. Kosong = cara ini mati.
+
+Mengatur ulang atau mengganti sandi mengakhiri semua sesi lama akun itu. Pengiriman email memakai SMTP milik pelanggan; server ini tidak menjalankan server email sendiri. Untuk uji, Mailpit (`docker run -d -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 axllent/mailpit`) menangkap semua email dan menampilkannya di `http://127.0.0.1:8025` tanpa mengirim keluar.
+
+**Logo:** unggah satu logo perusahaan di menu Identitas; logo itu dipakai di header, footer, halaman 404, ikon tab website dan tab admin, serta ikon aplikasi (ikon tab dan ikon aplikasi bisa diisi terpisah bila perlu).
+
+Bila kode pemulihan tidak ada, atur ulang lewat terminal:
 
 ```
 docker compose exec website-api python create_admin.py NAMA_PENGGUNA
@@ -57,6 +66,10 @@ Isi yang diubah admin ada di database, jadi tidak tertimpa.
 | `ALLOWED_ORIGINS` | Alamat website yang boleh mengirim formulir |
 | `SESSION_SECRET` | Rahasia penanda sesi admin. Teks acak panjang, jangan diubah-ubah |
 | `SETUP_KEY` | (Dianjurkan) kode yang diminta saat membuat akun admin pertama |
+| `RECOVERY_KEY` | (Dianjurkan) kode untuk "Lupa kata sandi?" di halaman masuk. Kosong atau kurang dari 12 karakter = fitur mati |
+| `PUBLIC_URL` | Alamat website untuk tautan di email reset, tanpa `/` di akhir (tidak diambil dari permintaan agar tidak bisa dipalsukan) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY` | Server email pengirim (`starttls` port 587, `ssl` port 465, `none` hanya untuk uji lokal). Kosong = tidak mengirim email |
+| `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Akun, kata sandi, dan alamat pengirim. Diketik sendiri di `.env`, jangan ke Git |
 | `TRUST_PROXY` | Isi `1` bila di belakang Caddy/Nginx/Cloudflare agar IP asli pengunjung yang dihitung |
 | `RATE_LIMIT_PER_MIN`, `SESSION_HOURS` | Batas kiriman formulir per menit (5) dan lama sesi admin (8 jam) |
 

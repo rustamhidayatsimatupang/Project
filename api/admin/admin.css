@@ -20,6 +20,8 @@ html, body { margin:0; font-family:"Segoe UI",system-ui,Arial,sans-serif; color:
 .login-wrap { min-height:100vh; display:grid; place-items:center; padding:20px; background:linear-gradient(135deg,var(--navy),var(--navy2)); }
 .login-card { background:#fff; border-radius:14px; padding:28px; width:100%; max-width:380px; display:grid; gap:12px; box-shadow:0 20px 50px rgba(0,0,0,.3); }
 .login-card h1 { margin:0; color:var(--navy); font-size:1.5em; }
+.linkbtn { background:none; border:0; padding:6px 0; color:#1d4ed8; text-decoration:underline; cursor:pointer; font:inherit; text-align:center; }
+.linkbtn[hidden] { display:none; }
 
 /* kerangka */
 #app-view { display:grid; grid-template-columns:240px 1fr; min-height:100vh; }
@@ -126,3 +128,4 @@ input[type=color] { width:46px; height:36px; padding:2px; border:1px solid #c7d2
 .list-foot { align-items:center; margin-top:14px; }
 .empty-note { padding:10px 2px; margin:0; }
 .btn:disabled { opacity:.55; cursor:not-allowed; }
+.okmsg { color:#0a6b3a; min-height:1.2em; font-size:.92em; }

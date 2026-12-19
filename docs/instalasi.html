@@ -176,6 +176,11 @@ nano .env</pre>
 <tr><td><code>ALLOWED_ORIGINS</code></td><td>Alamat website pelanggan, mis. <code>https://www.perusahaanpelanggan.com</code>. Beberapa alamat dipisah koma. Dipakai agar formulir hanya diterima dari website itu.</td></tr>
 <tr><td><code>SESSION_SECRET</code></td><td>Teks acak panjang. Buat dengan <code>openssl rand -hex 32</code>. Bila diubah, semua admin harus masuk ulang.</td></tr>
 <tr><td><code>SETUP_KEY</code></td><td><b>Sangat dianjurkan.</b> Kode rahasia yang diminta saat membuat akun admin pertama (langkah 7), agar orang asing tidak bisa mendahului Anda. Buat dengan <code>openssl rand -hex 8</code>.</td></tr>
+<tr><td><code>RECOVERY_KEY</code></td><td><b>Dianjurkan.</b> Kode pemulihan untuk tautan <b>Lupa kata sandi?</b> di halaman masuk admin. Kosong atau kurang dari 12 karakter = fitur reset <b>mati</b>. Buat dengan <code>openssl rand -hex 12</code>, simpan di pengelola kata sandi dan berikan hanya kepada orang yang berhak mengatur ulang sandi. Berbeda dari <code>SETUP_KEY</code>: yang itu hanya untuk akun pertama.</td></tr>
+<tr><td><code>PUBLIC_URL</code></td><td>Alamat website yang dibuka pengunjung, tanpa garis miring di akhir, mis. <code>https://www.perusahaanpelanggan.com</code>. Dipakai untuk tautan di email reset kata sandi. Sengaja tidak diambil dari permintaan masuk agar tautan tidak bisa dibelokkan ke situs palsu.</td></tr>
+<tr><td><code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_SECURITY</code></td><td>Server pengirim email milik perusahaan pelanggan (atau penyedia seperti Brevo atau Gmail Workspace). Umumnya port <code>587</code> dengan <code>starttls</code>, atau port <code>465</code> dengan <code>ssl</code>. <code>none</code> hanya untuk server uji di komputer yang sama. Kosong = pengiriman email mati.</td></tr>
+<tr><td><code>SMTP_USER</code>, <code>SMTP_PASSWORD</code></td><td>Akun dan kata sandi SMTP dari pelanggan. <b>Diketik sendiri di <code>.env</code></b>, tidak lewat chat atau dokumen.</td></tr>
+<tr><td><code>SMTP_FROM</code></td><td>Alamat pengirim, mis. <code>Admin Website &lt;no-reply@perusahaanpelanggan.com&gt;</code>. Gunakan alamat dari domain yang diizinkan oleh server SMTP tadi agar email tidak masuk spam.</td></tr>
 <tr><td><code>TRUST_PROXY</code></td><td>Isi <code>1</code> bila server dipasang di belakang Caddy/Nginx/Cloudflare (pola A). Kosongkan bila tidak (pola B).</td></tr>
 <tr><td><code>RATE_LIMIT_PER_MIN</code>, <code>SESSION_HOURS</code></td><td>Boleh dibiarkan. Batas 5 kiriman formulir per menit per alamat IP, sesi admin 8 jam.</td></tr>
 </table>
@@ -184,6 +189,20 @@ nano .env</pre>
 <p>Server berjalan sebagai pengguna biasa (nomor 10001), bukan root. Satu-satunya folder yang boleh ditulis adalah folder gambar:</p>
 <pre>mkdir -p /opt/pelanggan1/Project/assets/img
 chown 10001:10001 /opt/pelanggan1/Project/assets/img</pre>
+
+<h3>5.4 Email untuk "Lupa kata sandi" (SMTP)</h3>
+<p>Tautan reset kata sandi dikirim lewat email, sehingga server perlu <b>server SMTP</b>. Server website ini hanya <i>mengirim lewat</i> SMTP yang Anda berikan; ia tidak menjalankan server email sendiri. Alasannya: email dari alamat IP server biasa hampir selalu ditolak Gmail dan Outlook (tidak ada reverse DNS, SPF, dan DKIM). Pakai SMTP milik perusahaan pelanggan atau penyedia pengiriman email.</p>
+<ol>
+<li>Minta dari pelanggan: alamat server SMTP, port, jenis pengamanan, akun, kata sandi, dan alamat pengirim.</li>
+<li>Isi <code>PUBLIC_URL</code> dan semua baris <code>SMTP_*</code> di <code>.env</code> (tabel di atas), lalu <code>docker compose up -d</code>.</li>
+<li>Di admin: <b>Akun &rarr; Kelola admin &rarr; Isi email</b> untuk setiap admin.</li>
+<li>Uji: keluar, klik <b>Lupa kata sandi?</b>, kirim ke email Anda sendiri, dan pastikan tautan sampai dan bisa dipakai.</li>
+</ol>
+<p><b>Untuk uji tanpa mengirim email sungguhan</b> bisa dipasang <b>Mailpit</b>, kotak surat uji yang menangkap semua email dan menampilkannya di browser. Email tidak keluar ke internet.</p>
+<pre>docker run -d --name mailpit --restart unless-stopped \
+  -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 axllent/mailpit</pre>
+<p>Isi <code>.env</code>: <code>SMTP_HOST=127.0.0.1</code>, <code>SMTP_PORT=1025</code>, <code>SMTP_SECURITY=none</code>. Lihat email di <code>http://127.0.0.1:8025</code> lewat terowongan SSH: <code>ssh -L 8025:127.0.0.1:8025 pengguna@server</code>. Port itu <b>sengaja hanya di loopback</b>, jangan dibuka ke jaringan.</p>
+<div class="warn">Untuk pelanggan sungguhan, ganti ke SMTP pelanggan dan hentikan Mailpit. Bila server memakai <code>network_mode: host</code>, Mailpit tetap terjangkau di <code>127.0.0.1:1025</code>.</div>
 
 <h2>6. Menjalankan server</h2>
 <pre>cd /opt/pelanggan1/Project/api

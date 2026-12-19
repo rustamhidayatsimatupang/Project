@@ -16,7 +16,7 @@ from pathlib import Path
 import psycopg2
 import psycopg2.extras
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import BackgroundTasks, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, EmailStr, Field
@@ -33,6 +33,22 @@ UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR", BASE / "assets" / "img"))
 ADMIN_DIR = Path(__file__).resolve().parent / "admin"
 MAX_UPLOAD = 3 * 1024 * 1024
 ALLOWED_EXT = {".jpg", ".jpeg", ".png", ".webp", ".svg", ".gif"}
+
+
+def _looks_like_image(ext: str, data: bytes) -> bool:
+    """Isi berkas harus cocok dengan jenisnya (tanda pengenal di awal berkas), bukan hanya namanya."""
+    head = data[:16]
+    if ext == ".png":
+        return head.startswith(b"\x89PNG\r\n\x1a\n")
+    if ext in (".jpg", ".jpeg"):
+        return head.startswith(b"\xff\xd8\xff")
+    if ext == ".gif":
+        return head[:6] in (b"GIF87a", b"GIF89a")
+    if ext == ".webp":
+        return head[:4] == b"RIFF" and head[8:12] == b"WEBP"
+    if ext == ".svg":
+        return b"<svg" in data[:2048].lower()
+    return False
 
 app = FastAPI(title="Website API", docs_url=None, redoc_url=None)
 app.add_middleware(
@@ -63,36 +79,47 @@ def verify_password(password: str, stored: str) -> bool:
         return False
 
 
-def make_token(username: str) -> str:
+def _stamp(password_hash: str) -> str:
+    """Cuplikan hash sandi. Dimasukkan ke token sesi: begitu sandi berubah, semua sesi lama otomatis tidak sah."""
+    return hashlib.sha256(password_hash.encode()).hexdigest()[:16]
+
+
+def make_token(username: str, password_hash: str = "") -> str:
     exp = int(time.time()) + SESSION_HOURS * 3600
-    body = f"{username}|{exp}"
+    body = f"{username}|{exp}|{_stamp(password_hash)}"
     sig = hmac.new(SESSION_SECRET.encode(), body.encode(), hashlib.sha256).hexdigest()
     return f"{body}|{sig}"
 
 
-def read_token(token: str | None) -> str | None:
+def read_token(token: str | None) -> tuple[str, str] | None:
+    """Mengembalikan (nama pengguna, cap sandi) bila tanda tangan sah dan belum kedaluwarsa."""
     if not token:
         return None
     try:
-        username, exp, sig = token.rsplit("|", 2)
-        good = hmac.new(SESSION_SECRET.encode(), f"{username}|{exp}".encode(), hashlib.sha256).hexdigest()
+        body, sig = token.rsplit("|", 1)
+        username, exp, stamp = body.rsplit("|", 2)
+        good = hmac.new(SESSION_SECRET.encode(), body.encode(), hashlib.sha256).hexdigest()
         if hmac.compare_digest(sig, good) and int(exp) > time.time():
-            return username
+            return username, stamp
     except Exception:
         pass
     return None
 
 
 def current_admin(request: Request) -> str:
-    user = read_token(request.cookies.get("admin_session"))
-    if not user:
+    got = read_token(request.cookies.get("admin_session"))
+    if not got:
         raise HTTPException(status_code=401, detail="Belum masuk")
-    # akun yang sudah dihapus tidak boleh tetap bisa memakai sesi lamanya
+    user, stamp = got
+    # akun yang sudah dihapus, atau yang sandinya sudah diganti, tidak boleh memakai sesi lamanya
     try:
         with db() as conn, conn.cursor() as cur:
-            cur.execute("SELECT 1 FROM admin_users WHERE username=%s", (user,))
-            if not cur.fetchone():
+            cur.execute("SELECT password_hash FROM admin_users WHERE username=%s", (user,))
+            row = cur.fetchone()
+            if not row:
                 raise HTTPException(status_code=401, detail="Akun tidak ada lagi")
+            if not hmac.compare_digest(stamp, _stamp(row[0])):
+                raise HTTPException(status_code=401, detail="Kata sandi sudah diganti, silakan masuk lagi")
     except psycopg2.Error:
         raise HTTPException(status_code=503, detail="Database tidak tersedia")
     return user
@@ -103,8 +130,8 @@ def is_https(request: Request) -> bool:
     return request.url.scheme == "https" or request.headers.get("x-forwarded-proto", "").lower() == "https"
 
 
-def set_session(resp, request: Request, username: str):
-    resp.set_cookie("admin_session", make_token(username), max_age=SESSION_HOURS * 3600, httponly=True,
+def set_session(resp, request: Request, username: str, password_hash: str = ""):
+    resp.set_cookie("admin_session", make_token(username, password_hash), max_age=SESSION_HOURS * 3600, httponly=True,
                     samesite="strict", path="/", secure=is_https(request))
 
 
@@ -125,6 +152,38 @@ def limited(bucket: str, ip: str, limit: int, window: int = 60) -> bool:
 
 TRUST_PROXY = os.getenv("TRUST_PROXY", "").lower() in ("1", "true", "yes")
 SETUP_KEY = os.getenv("SETUP_KEY", "")
+
+# Reset kata sandi lewat email. Aktif hanya bila SMTP_HOST, SMTP_FROM, dan PUBLIC_URL terisi.
+SMTP_HOST = os.getenv("SMTP_HOST", "").strip()
+SMTP_PORT = int(os.getenv("SMTP_PORT", "587") or 587)
+SMTP_USER = os.getenv("SMTP_USER", "")
+SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
+SMTP_FROM = os.getenv("SMTP_FROM", "").strip()
+SMTP_SECURITY = os.getenv("SMTP_SECURITY", "starttls").strip().lower()  # starttls | ssl | none
+# Alamat website yang dipakai dalam tautan di email. TIDAK diambil dari header permintaan (bisa dipalsukan).
+PUBLIC_URL = os.getenv("PUBLIC_URL", "").strip().rstrip("/")
+RESET_MINUTES = 30
+
+
+_EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$")
+
+
+def clean_email(value: str) -> str | None:
+    """Alamat email yang rapi, atau '' bila kosong, atau None bila tidak sah. Menolak baris baru (penyisipan header email)."""
+    v = (value or "").strip()
+    if not v:
+        return ""
+    if len(v) > 200 or any(c in v for c in "\r\n\t ,;<>\"'") or not _EMAIL_RE.match(v):
+        return None
+    return v
+
+
+def email_reset_enabled() -> bool:
+    return bool(SMTP_HOST and SMTP_FROM and re.match(r"^https?://[^\s/]+", PUBLIC_URL))
+# Kode pemulihan: dipakai di halaman login ("Lupa kata sandi?"). Kosong = fitur reset mati. Minimal 12 karakter agar sulit ditebak.
+RECOVERY_KEY = os.getenv("RECOVERY_KEY", "")
+if RECOVERY_KEY and len(RECOVERY_KEY) < 12:
+    RECOVERY_KEY = ""  # terlalu pendek: fitur dimatikan, daripada memakai kode yang mudah ditebak
 
 
 def ip_of(request: Request) -> str:
@@ -396,7 +455,7 @@ def admin_login(body: Login, request: Request):
         return JSONResponse({"success": False, "message": "Nama pengguna atau kata sandi salah."}, status_code=401)
     audit(body.username, "login", ip_of(request))
     resp = JSONResponse({"success": True})
-    set_session(resp, request, body.username)
+    set_session(resp, request, body.username, row[0])
     return resp
 
 
@@ -425,15 +484,20 @@ def admin_password(body: ChangePassword, request: Request):
         row = cur.fetchone()
         if not row or not verify_password(body.current, row[0]):
             return JSONResponse({"success": False, "message": "Kata sandi lama salah."}, status_code=400)
-        cur.execute("UPDATE admin_users SET password_hash=%s WHERE username=%s", (hash_password(body.new), user))
+        new_hash = hash_password(body.new)
+        cur.execute("UPDATE admin_users SET password_hash=%s WHERE username=%s", (new_hash, user))
     audit(user, "ganti-sandi")
-    return {"success": True}
+    # sesi lain (juga milik orang lain yang mungkin memegang sandi lama) gugur; sesi ini diperbarui agar tetap masuk
+    resp = JSONResponse({"success": True})
+    set_session(resp, request, user, new_hash)
+    return resp
 
 
 # ------------------------------------------------------------------ kelola akun admin
 class NewAdmin(BaseModel):
     username: str = Field(min_length=3, max_length=60, pattern=r"^[a-zA-Z0-9_.-]+$")
     password: str = Field(min_length=8, max_length=200)
+    email: str = Field(default="", max_length=200)
 
 
 class ResetPassword(BaseModel):
@@ -444,9 +508,10 @@ class ResetPassword(BaseModel):
 def admin_users(request: Request):
     me = current_admin(request)
     with db() as conn, conn.cursor() as cur:
-        cur.execute("SELECT username, created_at FROM admin_users ORDER BY id")
+        cur.execute("SELECT username, created_at, email FROM admin_users ORDER BY id")
         rows = cur.fetchall()
-    return {"me": me, "users": [{"username": u, "created_at": c.isoformat(sep=" ", timespec="minutes") if c else ""} for u, c in rows]}
+    return {"me": me, "email_reset": email_reset_enabled(),
+            "users": [{"username": u, "created_at": c.isoformat(sep=" ", timespec="minutes") if c else "", "email": e or ""} for u, c, e in rows]}
 
 
 @app.post("/api/admin/users")
@@ -456,20 +521,54 @@ def admin_user_add(body: NewAdmin, request: Request):
         cur.execute("SELECT 1 FROM admin_users WHERE username=%s", (body.username,))
         if cur.fetchone():
             return JSONResponse({"success": False, "message": "Nama pengguna itu sudah dipakai."}, status_code=409)
-        cur.execute("INSERT INTO admin_users (username, password_hash) VALUES (%s,%s)", (body.username, hash_password(body.password)))
+        email = clean_email(body.email)
+        if email is None:
+            return JSONResponse({"success": False, "message": "Alamat email tidak valid."}, status_code=422)
+        if email:
+            cur.execute("SELECT 1 FROM admin_users WHERE lower(email)=lower(%s)", (email,))
+            if cur.fetchone():
+                return JSONResponse({"success": False, "message": "Alamat email itu sudah dipakai akun lain."}, status_code=409)
+        cur.execute("INSERT INTO admin_users (username, password_hash, email) VALUES (%s,%s,%s)", (body.username, hash_password(body.password), email or None))
     audit(me, "tambah-admin", body.username)
+    return {"success": True}
+
+
+class MyEmail(BaseModel):
+    email: str = Field(default="", max_length=200)
+
+
+@app.post("/api/admin/users/{name}/email")
+def admin_user_email(name: str, body: MyEmail, request: Request):
+    """Isi atau ubah alamat email sebuah akun admin (dipakai untuk reset kata sandi lewat email)."""
+    me = current_admin(request)
+    email = clean_email(body.email)
+    if email is None:
+        return JSONResponse({"success": False, "message": "Alamat email tidak valid."}, status_code=422)
+    with db() as conn, conn.cursor() as cur:
+        if email:
+            cur.execute("SELECT 1 FROM admin_users WHERE lower(email)=lower(%s) AND username<>%s", (email, name))
+            if cur.fetchone():
+                return JSONResponse({"success": False, "message": "Alamat email itu sudah dipakai akun lain."}, status_code=409)
+        cur.execute("UPDATE admin_users SET email=%s WHERE username=%s", (email or None, name))
+        if cur.rowcount == 0:
+            return JSONResponse({"success": False, "message": "Akun tidak ditemukan."}, status_code=404)
+    audit(me, "ubah-email-admin", name)
     return {"success": True}
 
 
 @app.post("/api/admin/users/{name}/password")
 def admin_user_reset(name: str, body: ResetPassword, request: Request):
     me = current_admin(request)
+    new_hash = hash_password(body.password)
     with db() as conn, conn.cursor() as cur:
-        cur.execute("UPDATE admin_users SET password_hash=%s WHERE username=%s", (hash_password(body.password), name))
+        cur.execute("UPDATE admin_users SET password_hash=%s WHERE username=%s", (new_hash, name))
         if cur.rowcount == 0:
             return JSONResponse({"success": False, "message": "Akun tidak ditemukan."}, status_code=404)
     audit(me, "atur-ulang-sandi", name)
-    return {"success": True}
+    resp = JSONResponse({"success": True})
+    if name == me:  # mengubah sandi sendiri: tetap masuk. Sesi admin lain yang di-reset otomatis gugur.
+        set_session(resp, request, me, new_hash)
+    return resp
 
 
 @app.delete("/api/admin/users/{name}")
@@ -526,6 +625,8 @@ async def admin_upload(request: Request, file: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail="Ukuran maksimal 3 MB.")
     if ext == ".svg" and re.search(rb"<script|onload=|javascript:", data, re.I):
         raise HTTPException(status_code=400, detail="SVG berisi skrip tidak diizinkan.")
+    if not _looks_like_image(ext, data):
+        raise HTTPException(status_code=400, detail="Isi berkas bukan gambar yang sesuai dengan jenisnya. Pilih berkas gambar yang benar.")
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     name = f"{secrets.token_hex(6)}{ext}"
     (UPLOAD_DIR / name).write_bytes(data)
@@ -537,7 +638,21 @@ async def admin_upload(request: Request, file: UploadFile = File(...)):
 @app.get("/admin")
 @app.get("/admin/")
 def admin_page():
-    return FileResponse(ADMIN_DIR / "index.html", headers={"Cache-Control": "no-store"})
+    """Halaman admin. Ikon tab dan judul tab mengikuti logo dan nama perusahaan yang diisi di admin."""
+    import html as _html
+    page = (ADMIN_DIR / "index.html").read_text(encoding="utf-8")
+    try:
+        v = _site_values()
+        _logo, fav, _app = brand_images(v)
+        if fav:
+            page = re.sub(r'(<link rel="icon" href=")[^"]*(" type=")[^"]*(")',
+                          lambda m: m.group(1) + "/" + _html.escape(fav) + m.group(2) + _mime(fav) + m.group(3), page, count=1)
+        name = str(v.get("brand", "") or v.get("short", "") or "").strip()
+        if name:
+            page = page.replace("<title>Admin Website</title>", "<title>Admin " + _html.escape(name[:60]) + "</title>", 1)
+    except Exception:
+        pass  # database belum siap: tetap tampilkan halaman dengan ikon bawaan
+    return Response(page, media_type="text/html; charset=utf-8", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/admin/{name}")
@@ -594,19 +709,52 @@ def render_index() -> str:
         subs.append((r'(<meta name="theme-color" content=")[^"]*(")', lambda m: m.group(1) + primary + m.group(2)))
     for pattern, repl in subs:
         page = re.sub(pattern, repl, page, count=1, flags=re.S)
-    safe = re.compile(r"^[A-Za-z0-9_./-]+\.(svg|png|jpe?g|webp|gif|ico)$")
-    logo, fav = str(v.get("logoFile", "")), str(v.get("faviconFile", ""))
-    if safe.match(logo) and ".." not in logo:
+    logo, fav, app_icon = brand_images(v)
+    if logo:
         page = page.replace('src="assets/logo.svg"', f'src="{esc(logo)}"')
-    if safe.match(fav) and ".." not in fav:
+    if fav:
         page = re.sub(r'(<link rel="icon" href=")[^"]*(")', lambda m: m.group(1) + esc(fav) + m.group(2), page, count=1)
-    app_icon = str(v.get("appIconFile", ""))
-    if safe.match(app_icon) and ".." not in app_icon and app_icon.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
+        page = re.sub(r'(<link rel="icon" href="[^"]*" type=")[^"]*(")', lambda m: m.group(1) + _mime(fav) + m.group(2), page, count=1)
+    if app_icon:
         page = re.sub(r'(<link rel="apple-touch-icon" href=")[^"]*(")', lambda m: m.group(1) + esc(app_icon) + m.group(2), page, count=1)
     return page
 
 
 SAFE_IMG = re.compile(r"^[A-Za-z0-9_./-]+\.(svg|png|jpe?g|webp|gif|ico)$")
+RASTER = (".png", ".jpg", ".jpeg", ".webp")
+DEFAULT_LOGO, DEFAULT_FAVICON = "assets/logo.svg", "assets/favicon.svg"
+
+
+def _safe_img(path: str) -> str:
+    """Alamat gambar yang aman (relatif, tanpa naik folder, berekstensi gambar), atau kosong."""
+    p = str(path or "").strip().lstrip("/")
+    return p if p and SAFE_IMG.match(p) and ".." not in p else ""
+
+
+_MIME = {".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+         ".webp": "image/webp", ".gif": "image/gif", ".ico": "image/x-icon"}
+
+
+def _mime(path: str) -> str:
+    return _MIME.get(os.path.splitext(path.lower())[1], "image/png")
+
+
+def brand_images(v: dict) -> tuple[str, str, str]:
+    """(logo, favicon, ikon aplikasi) dari satu logo perusahaan.
+    Logo yang diunggah dipakai di header, footer, dan 404. Favicon dan ikon aplikasi memakai kolom masing-masing bila diisi;
+    bila kosong dan logo bawaan sudah diganti, keduanya IKUT logo itu. Logo bawaan template tidak diteruskan ke ikon
+    (ikon bawaan memang dirancang khusus). Hasil kosong = pakai berkas bawaan di halaman."""
+    logo = _safe_img(v.get("logoFile", ""))
+    logo_custom = bool(logo) and logo != DEFAULT_LOGO
+    fav = _safe_img(v.get("faviconFile", ""))
+    if (not fav or fav == DEFAULT_FAVICON) and logo_custom:
+        fav = logo
+    app_icon = _safe_img(v.get("appIconFile", ""))
+    if app_icon and not app_icon.lower().endswith(RASTER):
+        app_icon = ""  # ikon aplikasi harus gambar raster
+    if not app_icon and logo_custom and logo.lower().endswith(RASTER):
+        app_icon = logo
+    return logo, fav, app_icon
 
 
 def _site_values() -> dict:
@@ -654,12 +802,10 @@ def webmanifest():
     v = _site_values()
     primary = str(v.get("colorPrimary", ""))
     primary = primary if HEX.match(primary) else "#0b1f3a"
-    fav = str(v.get("faviconFile", "")) or "assets/favicon.svg"
-    fav = fav if SAFE_IMG.match(fav) and ".." not in fav else "assets/favicon.svg"
-    app_icon = str(v.get("appIconFile", ""))
-    app_icon = app_icon if app_icon and SAFE_IMG.match(app_icon) and ".." not in app_icon and app_icon.lower().endswith((".png", ".jpg", ".jpeg", ".webp")) else ""
+    _logo, fav, app_icon = brand_images(v)
+    fav = fav or DEFAULT_FAVICON
     icons = (
-        [{"src": app_icon, "sizes": "any", "type": "image/png" if app_icon.lower().endswith(".png") else "image/jpeg", "purpose": "any"}]
+        [{"src": app_icon, "sizes": "any", "type": _mime(app_icon), "purpose": "any"}]
         if app_icon else
         [{"src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png"},
          {"src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png"}]
@@ -671,7 +817,7 @@ def webmanifest():
         "lang": str(v.get("defaultLang", "id")),
         "start_url": "/", "scope": "/", "display": "browser",
         "background_color": primary, "theme_color": primary,
-        "icons": icons + [{"src": fav, "sizes": "any", "type": "image/svg+xml" if fav.endswith(".svg") else "image/png", "purpose": "any"}],
+        "icons": icons + [{"src": fav, "sizes": "any", "type": _mime(fav), "purpose": "any"}],
     }
     return Response(json.dumps(data, ensure_ascii=False, indent=2), media_type="application/manifest+json; charset=utf-8",
                     headers={"Cache-Control": "no-cache"})
@@ -695,11 +841,12 @@ def render_404() -> str:
         extra = "      --navy-800: %s; --navy-750: %s; --amber-500: %s; --amber-600: %s; --amber-300: %s; --amber-500-rgb: %s;\n      " % (
             primary, _shift(primary, 0.03), accent, _shift(accent, -0.06), _shift(accent, 0.18), _csv(accent))
         page = page.replace("/*MEREK-SELESAI*/", extra + "/*MEREK-SELESAI*/", 1)
-    logo, fav = str(v.get("logoFile", "")), str(v.get("faviconFile", ""))
-    if SAFE_IMG.match(logo) and ".." not in logo:
-        page = page.replace('src="/assets/logo.svg"', 'src="/' + _html.escape(logo.lstrip("/")) + '"')
-    if SAFE_IMG.match(fav) and ".." not in fav:
-        page = re.sub(r'(<link rel="icon" href=")[^"]*(")', lambda m: m.group(1) + "/" + _html.escape(fav.lstrip("/")) + m.group(2), page, count=1)
+    logo, fav, _app = brand_images(v)
+    if logo:
+        page = page.replace('src="/assets/logo.svg"', 'src="/' + _html.escape(logo) + '"')
+    if fav:
+        page = re.sub(r'(<link rel="icon" href=")[^"]*(")', lambda m: m.group(1) + "/" + _html.escape(fav) + m.group(2), page, count=1)
+        page = re.sub(r'(<link rel="icon" href="[^"]*" type=")[^"]*(")', lambda m: m.group(1) + _mime(fav) + m.group(2), page, count=1)
     return page
 
 
@@ -708,6 +855,7 @@ class FirstAdmin(BaseModel):
     username: str = Field(min_length=3, max_length=60, pattern=r"^[a-zA-Z0-9_.-]+$")
     password: str = Field(min_length=8, max_length=200)
     key: str = Field(default="", max_length=200)
+    email: str = Field(default="", max_length=200)
 
 
 def _admin_count() -> int:
@@ -733,10 +881,136 @@ def admin_setup(body: FirstAdmin, request: Request):
         cur.execute("SELECT COUNT(*) FROM admin_users")
         if cur.fetchone()[0] > 0:
             return JSONResponse({"success": False, "message": "Akun admin sudah ada."}, status_code=409)
-        cur.execute("INSERT INTO admin_users (username, password_hash) VALUES (%s,%s)", (body.username, hash_password(body.password)))
+        email = clean_email(body.email)
+        if email is None:
+            return JSONResponse({"success": False, "message": "Alamat email tidak valid."}, status_code=422)
+        first_hash = hash_password(body.password)
+        cur.execute("INSERT INTO admin_users (username, password_hash, email) VALUES (%s,%s,%s)", (body.username, first_hash, email or None))
     audit(body.username, "buat-akun-pertama", "")
     resp = JSONResponse({"success": True})
-    set_session(resp, request, body.username)
+    set_session(resp, request, body.username, first_hash)
+    return resp
+
+
+# ------------------------------------------------------------------ lupa kata sandi (kode pemulihan di .env)
+class ForgotPassword(BaseModel):
+    username: str = Field(min_length=1, max_length=60)
+    key: str = Field(min_length=1, max_length=200)
+    new: str = Field(min_length=8, max_length=200)
+
+
+@app.get("/api/admin/recovery")
+def admin_recovery_state():
+    """Memberi tahu halaman login cara reset mana yang aktif: lewat email, dan/atau lewat kode pemulihan."""
+    return {"enabled": bool(RECOVERY_KEY) or email_reset_enabled(), "email": email_reset_enabled(), "key": bool(RECOVERY_KEY)}
+
+
+# ------------------------------------------------------------------ lupa kata sandi lewat email
+def _send_mail(to: str, subject: str, text: str) -> None:
+    """Kirim email lewat SMTP. Dipanggil di latar belakang; galat dicatat tanpa memuat isi atau sandi."""
+    import smtplib
+    import ssl
+    from email.message import EmailMessage
+    try:
+        msg = EmailMessage()
+        msg["From"], msg["To"], msg["Subject"] = SMTP_FROM, to, subject
+        msg.set_content(text)
+        ctx = ssl.create_default_context()
+        if SMTP_SECURITY == "ssl":
+            s = smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, timeout=15, context=ctx)
+        else:
+            s = smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=15)
+            if SMTP_SECURITY == "starttls":
+                s.starttls(context=ctx)
+        with s:
+            if SMTP_USER:
+                s.login(SMTP_USER, SMTP_PASSWORD)
+            s.send_message(msg)
+    except Exception as e:  # jangan pernah membocorkan galat ke pengunjung, cukup catat
+        print(f"[email] gagal mengirim reset kata sandi: {type(e).__name__}", flush=True)
+
+
+class ForgotByEmail(BaseModel):
+    identity: str = Field(min_length=1, max_length=200)  # nama pengguna atau alamat email
+
+
+@app.post("/api/admin/forgot")
+def admin_forgot(body: ForgotByEmail, request: Request, background: BackgroundTasks):
+    """Kirim tautan reset ke email admin. Jawaban SELALU sama, ada atau tidaknya akun, supaya akun tidak bisa ditebak."""
+    same = {"success": True, "message": "Jika akun itu terdaftar dan memiliki alamat email, tautan untuk mengatur ulang kata sandi sudah dikirim. Periksa kotak masuk dan folder spam. Tautan berlaku %d menit." % RESET_MINUTES}
+    if not email_reset_enabled():
+        return JSONResponse({"success": False, "message": "Reset lewat email belum diaktifkan di server ini."}, status_code=404)
+    ip = ip_of(request)
+    ident = body.identity.strip()
+    if limited("forgot-ip", ip, 5, window=900) or limited("forgot-id", ident.lower()[:80], 3, window=900):
+        return JSONResponse({"success": False, "message": "Terlalu banyak permintaan. Coba lagi dalam 15 menit."}, status_code=429)
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("SELECT username, email FROM admin_users WHERE (username=%s OR lower(email)=lower(%s)) AND email IS NOT NULL AND email<>'' LIMIT 1", (ident, ident))
+        row = cur.fetchone()
+        if row:
+            token = secrets.token_urlsafe(32)
+            th = hashlib.sha256(token.encode()).hexdigest()
+            cur.execute("UPDATE password_resets SET used_at=now() WHERE username=%s AND used_at IS NULL", (row[0],))  # tautan lama gugur
+            cur.execute("INSERT INTO password_resets (username, token_hash, expires_at) VALUES (%s,%s,now() + %s * interval '1 minute')", (row[0], th, RESET_MINUTES))
+    if row:
+        link = f"{PUBLIC_URL}/admin#reset={token}"
+        text = (f"Halo {row[0]},\n\nKami menerima permintaan untuk mengatur ulang kata sandi admin website.\n\n"
+                f"Buka tautan berikut (berlaku {RESET_MINUTES} menit, hanya bisa dipakai sekali):\n{link}\n\n"
+                "Jika Anda tidak meminta ini, abaikan email ini. Kata sandi Anda tidak berubah.\n")
+        background.add_task(_send_mail, row[1], "Atur ulang kata sandi admin", text)
+        audit(row[0], "minta-reset-email", ip)
+    else:
+        audit(ident[:60], "minta-reset-email-tak-dikenal", ip)
+    return same
+
+
+class ResetWithToken(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+    new: str = Field(min_length=8, max_length=200)
+
+
+@app.post("/api/admin/reset-password")
+def admin_reset_with_token(body: ResetWithToken, request: Request):
+    """Tukar token dari email dengan kata sandi baru. Sekali pakai dan berbatas waktu."""
+    ip = ip_of(request)
+    if limited("reset-token", ip, 10, window=900):
+        return JSONResponse({"success": False, "message": "Terlalu banyak percobaan. Coba lagi dalam 15 menit."}, status_code=429)
+    th = hashlib.sha256(body.token.encode()).hexdigest()
+    new_hash = hash_password(body.new)
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("UPDATE password_resets SET used_at=now() WHERE token_hash=%s AND used_at IS NULL AND expires_at>now() RETURNING username", (th,))
+        row = cur.fetchone()  # penandaan "dipakai" terjadi atomik: dua permintaan bersamaan tidak bisa sama-sama berhasil
+        if not row:
+            audit("-", "gagal-reset-token", ip)
+            return JSONResponse({"success": False, "message": "Tautan tidak berlaku atau sudah kedaluwarsa. Minta tautan baru."}, status_code=400)
+        cur.execute("UPDATE admin_users SET password_hash=%s WHERE username=%s", (new_hash, row[0]))
+    audit(row[0], "reset-sandi-email", ip)
+    resp = JSONResponse({"success": True})
+    set_session(resp, request, row[0], new_hash)
+    return resp
+
+
+@app.post("/api/admin/recover")
+def admin_recover(body: ForgotPassword, request: Request):
+    """Atur ulang kata sandi dengan kode pemulihan dari .env. Jawaban sama untuk 'nama tidak ada' dan 'kode salah'."""
+    if not RECOVERY_KEY:
+        return JSONResponse({"success": False, "message": "Reset kata sandi belum diaktifkan di server ini."}, status_code=404)
+    ip = ip_of(request)
+    if limited("recover", ip, 5, window=900):
+        return JSONResponse({"success": False, "message": "Terlalu banyak percobaan. Coba lagi dalam 15 menit."}, status_code=429)
+    key_ok = hmac.compare_digest(body.key.encode(), RECOVERY_KEY.encode())
+    new_hash = hash_password(body.new)  # selalu dihitung agar waktu tanggap seragam
+    updated = 0
+    if key_ok:
+        with db() as conn, conn.cursor() as cur:
+            cur.execute("UPDATE admin_users SET password_hash=%s WHERE username=%s", (new_hash, body.username))
+            updated = cur.rowcount
+    if not key_ok or not updated:
+        audit(body.username[:60], "gagal-reset-sandi", ip)
+        return JSONResponse({"success": False, "message": "Nama pengguna atau kode pemulihan salah."}, status_code=403)
+    audit(body.username, "reset-sandi", ip)
+    resp = JSONResponse({"success": True})
+    set_session(resp, request, body.username, new_hash)
     return resp
 
 

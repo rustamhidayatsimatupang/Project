@@ -36,3 +36,17 @@ CREATE TABLE IF NOT EXISTS admin_audit (
 );
 
 ALTER TABLE contact_messages ADD COLUMN IF NOT EXISTS is_read BOOLEAN DEFAULT FALSE;
+
+-- ---------------------------------------------------------------
+-- Reset kata sandi lewat email. Alamat email admin opsional (tanpa email = tidak bisa reset lewat email).
+-- Token reset TIDAK disimpan; hanya hash-nya. Berlaku singkat dan sekali pakai.
+-- ---------------------------------------------------------------
+ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS email VARCHAR(200);
+CREATE TABLE IF NOT EXISTS password_resets (
+  id         SERIAL PRIMARY KEY,
+  username   VARCHAR(60) NOT NULL,
+  token_hash CHAR(64) NOT NULL UNIQUE,
+  expires_at TIMESTAMP NOT NULL,
+  used_at    TIMESTAMP,
+  created_at TIMESTAMP DEFAULT now()
+);
