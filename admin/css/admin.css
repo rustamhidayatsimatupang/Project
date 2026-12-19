@@ -58,7 +58,7 @@ input[type=text], input[type=number], input[type=email], input[type=password], i
   font:inherit; padding:8px 10px; border:1px solid #c7d2e3; border-radius:8px; background:#fff; width:100%; }
 textarea { min-height:78px; resize:vertical; }
 input:focus, textarea:focus, select:focus { outline:2px solid #93b4ee; border-color:#6f93d6; }
-/* kolom sandi dengan tombol mata (dipasang oleh admin.js pada semua input sandi di kartu masuk) */
+/* kolom sandi dengan tombol mata (dipasang oleh js/masuk/mata.js pada semua input sandi di kartu masuk) */
 .pw-wrap { position:relative; display:block; margin-top:4px; }
 .pw-wrap > input { padding-right:44px; }
 .pw-eye { position:absolute; right:4px; top:50%; transform:translateY(-50%); width:36px; height:32px; border:0; background:transparent; color:#475569; cursor:pointer; border-radius:6px; display:grid; place-items:center; padding:0; }
