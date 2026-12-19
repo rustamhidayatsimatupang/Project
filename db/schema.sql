@@ -50,3 +50,34 @@ CREATE TABLE IF NOT EXISTS password_resets (
   used_at    TIMESTAMP,
   created_at TIMESTAMP DEFAULT now()
 );
+
+-- Pengaturan keamanan admin (tidak ikut ke website publik, tidak terhapus oleh "Kembalikan ke bawaan")
+CREATE TABLE IF NOT EXISTS admin_security (
+    key        VARCHAR(60) PRIMARY KEY,
+    value      INTEGER NOT NULL,
+    updated_at TIMESTAMP DEFAULT now()
+);
+
+-- Verifikasi email admin: reset kata sandi hanya dikirim ke email yang sudah dibuktikan milik orangnya.
+ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMP;
+CREATE TABLE IF NOT EXISTS email_verifications (
+    id         SERIAL PRIMARY KEY,
+    username   VARCHAR(60) NOT NULL,
+    email      VARCHAR(200) NOT NULL,
+    token_hash CHAR(64) NOT NULL UNIQUE,
+    expires_at TIMESTAMP NOT NULL,
+    used_at    TIMESTAMP,
+    created_at TIMESTAMP DEFAULT now()
+);
+
+-- Pendaftaran akun admin pertama: data ditampung di sini sampai tautan di email diklik. Akun baru dibuat saat itu.
+CREATE TABLE IF NOT EXISTS pending_signups (
+    id            SERIAL PRIMARY KEY,
+    username      VARCHAR(60) NOT NULL,
+    password_hash TEXT NOT NULL,
+    email         VARCHAR(200) NOT NULL,
+    token_hash    CHAR(64) NOT NULL UNIQUE,
+    expires_at    TIMESTAMP NOT NULL,
+    used_at       TIMESTAMP,
+    created_at    TIMESTAMP DEFAULT now()
+);

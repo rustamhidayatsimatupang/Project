@@ -73,7 +73,7 @@
 <tr><td>Teks halaman</td><td>Judul tiap bagian, kalimat pengantar, nama menu, tombol, formulir, footer, halaman 404, pesan WhatsApp</td></tr>
 <tr><td>Warna dan tampilan</td><td>Warna merek, serta tampilkan atau sembunyikan bagian</td></tr>
 <tr><td>Pesan masuk</td><td>Pesan dari formulir kontak di website</td></tr>
-<tr><td>Akun</td><td>Ganti kata sandi, kelola admin (tambah, atur ulang sandi, hapus), unduh dan pulihkan cadangan isi, kembalikan isi ke bawaan</td></tr>
+<tr><td>Akun</td><td>Kata sandi, kelola admin dan email, batas reset sandi, cadangan, kembalikan ke bawaan</td></tr>
 </table>
 
 <h2>2. Cara kerja secara singkat</h2>
@@ -85,18 +85,16 @@ Pengunjung --> mengisi formulir ------+                 dan pesan masuk)</div>
 <ul>
 <li>Satu server menyajikan <b>website</b> (alamat utama) dan <b>halaman admin</b> (alamat utama + <code>/admin</code>).</li>
 <li>Setiap kali Anda menekan <b>Simpan perubahan</b>, isi tersimpan di database. Pengunjung langsung melihat isi terbaru begitu halaman dimuat ulang.</li>
-<li>Isi bawaan template tidak pernah terhapus. Anda bisa kapan saja menekan <b>Kembalikan semua isi ke bawaan</b>.</li>
-<li>Untuk setiap isian ada dua kolom: <b>Indonesia</b> dan <b>English</b>. Bila Anda hanya mengisi satu bahasa, bahasa lain memakai teks yang sama.</li>
-</ul>
+<li>Isi bawaan template tidak pernah terhapus (ada tombol <b>Kembalikan semua isi ke bawaan</b>). Tiap isian punya kolom <b>Indonesia</b> dan <b>English</b>; bila satu dikosongkan, bahasa itu memakai teks yang lain.</li>
 
-<h2 class="pb">3. Masuk ke halaman admin</h2>
+<h2>3. Masuk ke halaman admin</h2>
 <ol>
 <li>Buka browser, lalu ketik alamat website Anda diikuti <code>/admin</code>. Contoh: <code>http://192.168.91.128:8000/admin</code> (alamat ini berbeda untuk tiap pemasangan).</li>
 <li>Isi <b>nama pengguna</b> dan <b>kata sandi</b>, lalu tekan <b>Masuk</b>.</li>
 <li>Setelah masuk, menu ada di sebelah kiri. Tekan <b>Keluar</b> di kiri bawah bila selesai.</li>
 </ol>
 <h3>Pertama kali: membuat akun admin</h3>
-<p>Pada pemasangan baru belum ada akun. Saat <code>/admin</code> dibuka, yang tampil adalah formulir <b>Buat akun admin</b> (bukan formulir masuk). Isi nama pengguna (minimal 3 karakter), kata sandi (minimal 8 karakter), ulangi kata sandi, lalu tekan <b>Buat akun dan masuk</b>. Kata sandi diketik sendiri di browser, tidak perlu lewat terminal atau orang lain.</p>
+<p>Pada pemasangan baru belum ada akun. Saat <code>/admin</code> dibuka, yang tampil adalah formulir <b>Buat akun admin</b> (bukan formulir masuk). Isi nama pengguna (minimal 3 karakter), kata sandi (minimal 8 karakter), ulangi kata sandi, <b>alamat email dan ulangi alamat email</b> (semuanya wajib), lalu tekan <b>Buat akun dan masuk</b>. Akun <b>belum dibuat</b> saat itu: kami mengirim <b>tautan konfirmasi ke email Anda</b>. Buka tautannya (berlaku 24 jam, sekali pakai), dan akun langsung dibuat serta Anda masuk. Ini hanya jalan bila pengaturan email server (<code>SMTP_*</code>, <code>PUBLIC_URL</code>) sudah terisi; bila belum, halaman menolak dan akun tidak dibuat (pengelola server dapat membuatnya lewat terminal, Manual Instalasi bagian 7). Kata sandi diketik sendiri di browser.</p>
 <div class="warn"><b>Buat akun segera setelah website dipasang.</b> Formulir ini terbuka untuk siapa saja yang membuka <code>/admin</code> pertama kali, sampai akun pertama dibuat. Setelah ada satu akun, formulir hilang selamanya dan server menolak pembuatan akun lewat jalur ini. Karena itu, buat akun sebelum alamat website diumumkan atau dibuka ke internet.</div>
 <div class="box"><b>Sesi otomatis berakhir setelah 8 jam.</b> Bila sesi berakhir sebelum Anda menyimpan, perubahan terakhir bisa tidak tersimpan. Biasakan menekan <b>Simpan perubahan</b> secara berkala dan sebelum meninggalkan komputer.</div>
 <div class="warn"><b>Salah kata sandi berkali-kali:</b> setelah 8 percobaan dalam 5 menit, login dikunci sementara. Tunggu beberapa menit lalu coba lagi.</div>
@@ -253,9 +251,10 @@ Pengunjung --> mengisi formulir ------+                 dan pesan masuk)</div>
 <li>Ketik kata sandi baru (minimal 8 karakter) dua kali, lalu <b>Simpan dan masuk</b>. Anda langsung masuk.</li>
 </ol>
 <ul>
-<li><b>Syaratnya akun punya alamat email.</b> Isi di menu <b>Akun &rarr; Kelola admin</b> (tombol <b>Isi email</b> atau <b>Ubah email</b>), atau saat membuat akun. Akun tanpa email tidak bisa memakai cara ini.</li>
+<li><b>Syaratnya akun punya alamat email yang sudah diverifikasi.</b> Email wajib dan tidak bisa dikosongkan. Setiap alamat baru atau yang diubah dikirimi tautan verifikasi dan baru bisa dipakai untuk reset setelah tautan dibuka; bila belum, di daftar akun tertulis <b>BELUM diverifikasi</b> dan ada tombol <b>Kirim ulang verifikasi</b>. Ubah di menu <b>Akun &rarr; Kelola admin</b> (tombol <b>Isi email</b> atau <b>Ubah email</b>), atau saat membuat akun. Akun tanpa email tidak bisa memakai cara ini.</li>
 <li>Pesan di layar selalu sama ("jika akun terdaftar, tautan sudah dikirim"), ada atau tidaknya akun itu. Ini disengaja agar orang luar tidak bisa menebak nama akun.</li>
-<li>Meminta tautan baru <b>membatalkan tautan lama</b>. Maksimal 3 permintaan per akun dan 5 per alamat IP dalam 15 menit.</li>
+<li>Meminta tautan baru <b>membatalkan tautan lama</b>. Jumlah permintaan dibatasi per 15 menit (bawaan 5, bisa 1 sampai 20), per akun dan per alamat IP. Atur di <b>Akun &rarr; Batas permintaan reset kata sandi</b>.</li>
+<li>Tautan <b>hanya berlaku bila akun masih ada dan masih punya email</b> saat tautan dipakai. Bila akun dihapus, atau emailnya diubah atau dikosongkan, semua tautan yang belum dipakai langsung mati.</li>
 <li>Tautan memakai alamat website dari pengaturan server (<code>PUBLIC_URL</code>), bukan dari alamat yang dipakai peminta, sehingga tidak bisa dibelokkan ke situs palsu.</li>
 </ul>
 <h4>Cara 2: kode pemulihan (cadangan bila email tidak bisa dipakai)</h4>

@@ -180,6 +180,23 @@ def clean_email(value: str) -> str | None:
 
 def email_reset_enabled() -> bool:
     return bool(SMTP_HOST and SMTP_FROM and re.match(r"^https?://[^\s/]+", PUBLIC_URL))
+
+
+VERIFY_HOURS = 24
+RESET_LIMIT_DEFAULT, RESET_LIMIT_MAX = 5, 20
+
+
+def reset_limit() -> int:
+    """Maksimal permintaan reset per 15 menit (1 sampai 20). Bisa diatur di admin; bawaan 5. Disimpan terpisah dari isi website."""
+    try:
+        with db() as conn, conn.cursor() as cur:
+            cur.execute("SELECT value FROM admin_security WHERE key='reset_per_15min'")
+            row = cur.fetchone()
+        if row:
+            return max(1, min(RESET_LIMIT_MAX, int(row[0])))
+    except Exception:
+        pass
+    return RESET_LIMIT_DEFAULT
 # Kode pemulihan: dipakai di halaman login ("Lupa kata sandi?"). Kosong = fitur reset mati. Minimal 12 karakter agar sulit ditebak.
 RECOVERY_KEY = os.getenv("RECOVERY_KEY", "")
 if RECOVERY_KEY and len(RECOVERY_KEY) < 12:
@@ -508,52 +525,80 @@ class ResetPassword(BaseModel):
 def admin_users(request: Request):
     me = current_admin(request)
     with db() as conn, conn.cursor() as cur:
-        cur.execute("SELECT username, created_at, email FROM admin_users ORDER BY id")
+        cur.execute("SELECT username, created_at, email, email_verified_at FROM admin_users ORDER BY id")
         rows = cur.fetchall()
     return {"me": me, "email_reset": email_reset_enabled(),
-            "users": [{"username": u, "created_at": c.isoformat(sep=" ", timespec="minutes") if c else "", "email": e or ""} for u, c, e in rows]}
+            "users": [{"username": u, "created_at": c.isoformat(sep=" ", timespec="minutes") if c else "", "email": e or "", "verified": bool(e and v)} for u, c, e, v in rows]}
 
 
 @app.post("/api/admin/users")
-def admin_user_add(body: NewAdmin, request: Request):
+def admin_user_add(body: NewAdmin, request: Request, background: BackgroundTasks):
     me = current_admin(request)
+    email = clean_email(body.email)
+    if not email:
+        return JSONResponse({"success": False, "message": "Alamat email wajib diisi dan harus valid."}, status_code=422)
     with db() as conn, conn.cursor() as cur:
         cur.execute("SELECT 1 FROM admin_users WHERE username=%s", (body.username,))
         if cur.fetchone():
             return JSONResponse({"success": False, "message": "Nama pengguna itu sudah dipakai."}, status_code=409)
-        email = clean_email(body.email)
-        if email is None:
-            return JSONResponse({"success": False, "message": "Alamat email tidak valid."}, status_code=422)
-        if email:
-            cur.execute("SELECT 1 FROM admin_users WHERE lower(email)=lower(%s)", (email,))
-            if cur.fetchone():
-                return JSONResponse({"success": False, "message": "Alamat email itu sudah dipakai akun lain."}, status_code=409)
-        cur.execute("INSERT INTO admin_users (username, password_hash, email) VALUES (%s,%s,%s)", (body.username, hash_password(body.password), email or None))
+        cur.execute("SELECT 1 FROM admin_users WHERE lower(email)=lower(%s)", (email,))
+        if cur.fetchone():
+            return JSONResponse({"success": False, "message": "Alamat email itu sudah dipakai akun lain."}, status_code=409)
+        cur.execute("INSERT INTO admin_users (username, password_hash, email) VALUES (%s,%s,%s)", (body.username, hash_password(body.password), email))
+        verify_token = _new_verification(cur, body.username, email)
     audit(me, "tambah-admin", body.username)
-    return {"success": True}
+    sent = _queue_verification(background, body.username, email, verify_token)
+    return {"success": True, "verification_sent": sent}
 
 
 class MyEmail(BaseModel):
     email: str = Field(default="", max_length=200)
 
 
+class SecurityLimits(BaseModel):
+    reset_per_15min: int = Field(ge=1, le=20)
+
+
+@app.get("/api/admin/security")
+def admin_security_get(request: Request):
+    current_admin(request)
+    return {"reset_per_15min": reset_limit(), "max": RESET_LIMIT_MAX, "default": RESET_LIMIT_DEFAULT}
+
+
+@app.post("/api/admin/security")
+def admin_security_set(body: SecurityLimits, request: Request):
+    me = current_admin(request)
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("INSERT INTO admin_security (key, value, updated_at) VALUES ('reset_per_15min', %s, now()) "
+                    "ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()", (body.reset_per_15min,))
+    audit(me, "atur-batas-reset", str(body.reset_per_15min))
+    return {"success": True, "reset_per_15min": body.reset_per_15min}
+
+
 @app.post("/api/admin/users/{name}/email")
-def admin_user_email(name: str, body: MyEmail, request: Request):
-    """Isi atau ubah alamat email sebuah akun admin (dipakai untuk reset kata sandi lewat email)."""
+def admin_user_email(name: str, body: MyEmail, request: Request, background: BackgroundTasks):
+    """Ubah alamat email akun admin. Wajib terisi. Alamat yang berbeda harus diverifikasi ulang sebelum bisa dipakai untuk reset sandi."""
     me = current_admin(request)
     email = clean_email(body.email)
-    if email is None:
-        return JSONResponse({"success": False, "message": "Alamat email tidak valid."}, status_code=422)
+    if not email:
+        return JSONResponse({"success": False, "message": "Alamat email wajib diisi dan harus valid. Email tidak boleh dikosongkan."}, status_code=422)
+    verify_token = None
     with db() as conn, conn.cursor() as cur:
-        if email:
-            cur.execute("SELECT 1 FROM admin_users WHERE lower(email)=lower(%s) AND username<>%s", (email, name))
-            if cur.fetchone():
-                return JSONResponse({"success": False, "message": "Alamat email itu sudah dipakai akun lain."}, status_code=409)
-        cur.execute("UPDATE admin_users SET email=%s WHERE username=%s", (email or None, name))
-        if cur.rowcount == 0:
+        cur.execute("SELECT 1 FROM admin_users WHERE lower(email)=lower(%s) AND username<>%s", (email, name))
+        if cur.fetchone():
+            return JSONResponse({"success": False, "message": "Alamat email itu sudah dipakai akun lain."}, status_code=409)
+        cur.execute("SELECT lower(coalesce(email,'')) FROM admin_users WHERE username=%s", (name,))
+        prev = cur.fetchone()
+        if not prev:
             return JSONResponse({"success": False, "message": "Akun tidak ditemukan."}, status_code=404)
+        changed = prev[0] != email.lower()
+        if changed:
+            cur.execute("UPDATE admin_users SET email=%s, email_verified_at=NULL WHERE username=%s", (email, name))
+            cur.execute("UPDATE password_resets SET used_at=now() WHERE username=%s AND used_at IS NULL", (name,))
+            verify_token = _new_verification(cur, name, email)
     audit(me, "ubah-email-admin", name)
-    return {"success": True}
+    sent = _queue_verification(background, name, email, verify_token) if verify_token else False
+    return {"success": True, "verification_sent": sent, "changed": changed}
 
 
 @app.post("/api/admin/users/{name}/password")
@@ -580,6 +625,8 @@ def admin_user_delete(name: str, request: Request):
         cur.execute("DELETE FROM admin_users WHERE username=%s", (name,))
         if cur.rowcount == 0:
             return JSONResponse({"success": False, "message": "Akun tidak ditemukan."}, status_code=404)
+        cur.execute("UPDATE password_resets SET used_at=now() WHERE username=%s AND used_at IS NULL", (name,))
+        cur.execute("UPDATE email_verifications SET used_at=now() WHERE username=%s AND used_at IS NULL", (name,))
     audit(me, "hapus-admin", name)
     return {"success": True}
 
@@ -856,6 +903,7 @@ class FirstAdmin(BaseModel):
     password: str = Field(min_length=8, max_length=200)
     key: str = Field(default="", max_length=200)
     email: str = Field(default="", max_length=200)
+    email_confirm: str = Field(default="", max_length=200)
 
 
 def _admin_count() -> int:
@@ -870,25 +918,65 @@ def admin_setup_state():
 
 
 @app.post("/api/admin/setup")
-def admin_setup(body: FirstAdmin, request: Request):
-    """Hanya berfungsi selama BELUM ada admin sama sekali. Sesudah itu selalu ditolak."""
+def admin_setup(body: FirstAdmin, request: Request, background: BackgroundTasks):
+    """Ajukan akun admin pertama. Hanya berfungsi selama BELUM ada admin sama sekali.
+    Akun TIDAK dibuat di sini: data ditampung, lalu tautan dikirim ke email. Akun baru ada setelah tautan diklik."""
     if limited("setup", ip_of(request), 5, window=300):
         return JSONResponse({"success": False, "message": "Terlalu banyak percobaan."}, status_code=429)
     if SETUP_KEY and not hmac.compare_digest(body.key.encode(), SETUP_KEY.encode()):
         return JSONResponse({"success": False, "message": "Kode pemasangan salah."}, status_code=403)
+    email = clean_email(body.email)
+    if not email:
+        return JSONResponse({"success": False, "message": "Alamat email wajib diisi dan harus valid."}, status_code=422)
+    if email.lower() != (body.email_confirm or "").strip().lower():
+        return JSONResponse({"success": False, "message": "Pengulangan alamat email tidak sama."}, status_code=422)
+    if not email_reset_enabled():
+        return JSONResponse({"success": False, "message": "Server belum bisa mengirim email (SMTP belum diisi), sehingga email tidak bisa diverifikasi dan akun belum bisa dibuat dari halaman ini. Isi pengaturan SMTP di .env, atau buat akun lewat terminal (lihat Manual Instalasi)."}, status_code=409)
+    pw_hash = hash_password(body.password)
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("SELECT COUNT(*) FROM admin_users")
+        if cur.fetchone()[0] > 0:
+            return JSONResponse({"success": False, "message": "Akun admin sudah ada."}, status_code=409)
+        token = secrets.token_urlsafe(32)
+        cur.execute("UPDATE pending_signups SET used_at=now() WHERE used_at IS NULL")  # pengajuan lama gugur
+        cur.execute("INSERT INTO pending_signups (username, password_hash, email, token_hash, expires_at) VALUES (%s,%s,%s,%s,now() + %s * interval '1 hour')",
+                    (body.username, pw_hash, email, hashlib.sha256(token.encode()).hexdigest(), VERIFY_HOURS))
+    audit(body.username, "ajukan-akun-pertama", "")
+    link = f"{PUBLIC_URL}/admin#confirm={token}"
+    text = (f"Halo {body.username},\n\nAda pendaftaran akun admin pertama untuk website Anda memakai alamat email ini.\n\n"
+            f"Buka tautan berikut untuk mengonfirmasi dan membuat akun (berlaku {VERIFY_HOURS} jam, hanya bisa dipakai sekali):\n{link}\n\n"
+            "Akun belum dibuat sebelum tautan ini dibuka. Jika Anda tidak mendaftar, abaikan email ini.\n")
+    background.add_task(_send_mail, email, "Konfirmasi pendaftaran akun admin", text)
+    return {"success": True, "pending": True, "message": "Kami mengirim tautan konfirmasi ke " + email + ". Buka tautan itu untuk membuat akun. Periksa juga folder spam."}
+
+
+class ConfirmSignup(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+
+
+@app.post("/api/admin/setup/confirm")
+def admin_setup_confirm(body: ConfirmSignup, request: Request):
+    """Tukar token dari email dengan akun admin pertama. Sekali pakai, berbatas waktu, dan hanya selama belum ada admin."""
+    ip = ip_of(request)
+    if limited("setup-confirm", ip, 10, window=900):
+        return JSONResponse({"success": False, "message": "Terlalu banyak percobaan. Coba lagi dalam 15 menit."}, status_code=429)
+    th = hashlib.sha256(body.token.encode()).hexdigest()
+    bad = JSONResponse({"success": False, "message": "Tautan tidak berlaku, sudah dipakai, atau kedaluwarsa. Daftar ulang dari halaman admin."}, status_code=400)
     with db() as conn, conn.cursor() as cur:
         cur.execute("LOCK TABLE admin_users IN EXCLUSIVE MODE")
         cur.execute("SELECT COUNT(*) FROM admin_users")
         if cur.fetchone()[0] > 0:
             return JSONResponse({"success": False, "message": "Akun admin sudah ada."}, status_code=409)
-        email = clean_email(body.email)
-        if email is None:
-            return JSONResponse({"success": False, "message": "Alamat email tidak valid."}, status_code=422)
-        first_hash = hash_password(body.password)
-        cur.execute("INSERT INTO admin_users (username, password_hash, email) VALUES (%s,%s,%s)", (body.username, first_hash, email or None))
-    audit(body.username, "buat-akun-pertama", "")
+        cur.execute("UPDATE pending_signups SET used_at=now() WHERE token_hash=%s AND used_at IS NULL AND expires_at>now() RETURNING username, password_hash, email", (th,))
+        row = cur.fetchone()
+        if not row:
+            audit("-", "gagal-konfirmasi-akun", ip)
+            return bad
+        cur.execute("INSERT INTO admin_users (username, password_hash, email, email_verified_at) VALUES (%s,%s,%s,now())", row)
+        cur.execute("DELETE FROM pending_signups")  # hash sandi dan email pengaju tidak perlu disimpan lagi
+    audit(row[0], "buat-akun-pertama", "email terverifikasi")
     resp = JSONResponse({"success": True})
-    set_session(resp, request, body.username, first_hash)
+    set_session(resp, request, row[0], row[1])
     return resp
 
 
@@ -930,6 +1018,71 @@ def _send_mail(to: str, subject: str, text: str) -> None:
         print(f"[email] gagal mengirim reset kata sandi: {type(e).__name__}", flush=True)
 
 
+def _new_verification(cur, username: str, email: str) -> str:
+    """Buat token verifikasi email baru (yang lama gugur). Hanya hash SHA-256 yang disimpan."""
+    token = secrets.token_urlsafe(32)
+    cur.execute("UPDATE email_verifications SET used_at=now() WHERE username=%s AND used_at IS NULL", (username,))
+    cur.execute("INSERT INTO email_verifications (username, email, token_hash, expires_at) VALUES (%s,%s,%s,now() + %s * interval '1 hour')",
+                (username, email, hashlib.sha256(token.encode()).hexdigest(), VERIFY_HOURS))
+    return token
+
+
+def _queue_verification(background: BackgroundTasks, username: str, email: str, token: str | None) -> bool:
+    """Antrekan email verifikasi. False bila SMTP belum aktif (email tetap tersimpan, tetapi belum terverifikasi)."""
+    if not token or not email_reset_enabled():
+        return False
+    link = f"{PUBLIC_URL}/admin#verify={token}"
+    text = (f"Halo {username},\n\nAlamat email ini didaftarkan untuk akun admin website. Buka tautan berikut untuk membuktikan bahwa email ini milik Anda "
+            f"(berlaku {VERIFY_HOURS} jam, hanya bisa dipakai sekali):\n{link}\n\n"
+            "Tanpa verifikasi, email ini tidak bisa dipakai untuk mengatur ulang kata sandi.\nJika Anda tidak merasa mendaftar, abaikan email ini.\n")
+    background.add_task(_send_mail, email, "Verifikasi email admin website", text)
+    return True
+
+
+class VerifyBody(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+
+
+@app.post("/api/admin/verify-email")
+def admin_verify_email(body: VerifyBody, request: Request):
+    """Tukar token dari email verifikasi. Sekali pakai, berbatas waktu, dan hanya sah bila email akun masih sama dengan yang diverifikasi."""
+    ip = ip_of(request)
+    if limited("verify-email", ip, 20, window=900):
+        return JSONResponse({"success": False, "message": "Terlalu banyak percobaan. Coba lagi dalam 15 menit."}, status_code=429)
+    th = hashlib.sha256(body.token.encode()).hexdigest()
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("UPDATE email_verifications ev SET used_at=now() FROM admin_users au WHERE ev.token_hash=%s AND ev.used_at IS NULL AND ev.expires_at>now() "
+                    "AND au.username=ev.username AND lower(au.email)=lower(ev.email) RETURNING ev.username", (th,))
+        row = cur.fetchone()
+        if not row:
+            audit("-", "gagal-verifikasi-email", ip)
+            return JSONResponse({"success": False, "message": "Tautan verifikasi tidak berlaku atau sudah kedaluwarsa. Minta tautan baru dari menu Akun."}, status_code=400)
+        cur.execute("UPDATE admin_users SET email_verified_at=now() WHERE username=%s", (row[0],))
+    audit(row[0], "verifikasi-email", ip)
+    return {"success": True}
+
+
+@app.post("/api/admin/users/{name}/verify")
+def admin_resend_verification(name: str, request: Request, background: BackgroundTasks):
+    """Kirim ulang tautan verifikasi ke email akun."""
+    me = current_admin(request)
+    if not email_reset_enabled():
+        return JSONResponse({"success": False, "message": "Pengiriman email belum diaktifkan di server ini (SMTP belum diisi)."}, status_code=409)
+    if limited("verify-resend", me, 5, window=900):
+        return JSONResponse({"success": False, "message": "Terlalu banyak permintaan. Coba lagi dalam 15 menit."}, status_code=429)
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("SELECT email, email_verified_at FROM admin_users WHERE username=%s", (name,))
+        row = cur.fetchone()
+        if not row or not row[0]:
+            return JSONResponse({"success": False, "message": "Akun atau email tidak ditemukan."}, status_code=404)
+        if row[1]:
+            return {"success": True, "already": True}
+        token = _new_verification(cur, name, row[0])
+    audit(me, "kirim-ulang-verifikasi", name)
+    _queue_verification(background, name, row[0], token)
+    return {"success": True, "already": False}
+
+
 class ForgotByEmail(BaseModel):
     identity: str = Field(min_length=1, max_length=200)  # nama pengguna atau alamat email
 
@@ -942,10 +1095,11 @@ def admin_forgot(body: ForgotByEmail, request: Request, background: BackgroundTa
         return JSONResponse({"success": False, "message": "Reset lewat email belum diaktifkan di server ini."}, status_code=404)
     ip = ip_of(request)
     ident = body.identity.strip()
-    if limited("forgot-ip", ip, 5, window=900) or limited("forgot-id", ident.lower()[:80], 3, window=900):
+    cap = reset_limit()
+    if limited("forgot-ip", ip, cap, window=900) or limited("forgot-id", ident.lower()[:80], cap, window=900):
         return JSONResponse({"success": False, "message": "Terlalu banyak permintaan. Coba lagi dalam 15 menit."}, status_code=429)
     with db() as conn, conn.cursor() as cur:
-        cur.execute("SELECT username, email FROM admin_users WHERE (username=%s OR lower(email)=lower(%s)) AND email IS NOT NULL AND email<>'' LIMIT 1", (ident, ident))
+        cur.execute("SELECT username, email FROM admin_users WHERE (username=%s OR lower(email)=lower(%s)) AND email IS NOT NULL AND email<>'' AND email_verified_at IS NOT NULL LIMIT 1", (ident, ident))
         row = cur.fetchone()
         if row:
             token = secrets.token_urlsafe(32)
@@ -978,7 +1132,8 @@ def admin_reset_with_token(body: ResetWithToken, request: Request):
     th = hashlib.sha256(body.token.encode()).hexdigest()
     new_hash = hash_password(body.new)
     with db() as conn, conn.cursor() as cur:
-        cur.execute("UPDATE password_resets SET used_at=now() WHERE token_hash=%s AND used_at IS NULL AND expires_at>now() RETURNING username", (th,))
+        cur.execute("UPDATE password_resets pr SET used_at=now() FROM admin_users au WHERE pr.token_hash=%s AND pr.used_at IS NULL AND pr.expires_at>now() "
+                    "AND au.username=pr.username AND au.email IS NOT NULL AND au.email<>'' AND au.email_verified_at IS NOT NULL RETURNING pr.username", (th,))
         row = cur.fetchone()  # penandaan "dipakai" terjadi atomik: dua permintaan bersamaan tidak bisa sama-sama berhasil
         if not row:
             audit("-", "gagal-reset-token", ip)
