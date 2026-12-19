@@ -1,8 +1,8 @@
 """Email: pengiriman lewat SMTP, pemeriksaan alamat, dan penjelasan galat yang bisa ditindaklanjuti."""
-import re
 
-from ..core.config import EMAIL_RE, PUBLIC_URL, SMTP_FROM, SMTP_HOST, SMTP_PASSWORD, SMTP_PORT, SMTP_SECURITY, SMTP_USER
+from ..core.config import EMAIL_RE
 from ..core.security import audit
+from .email_settings import email_config
 
 
 def clean_email(value: str) -> str | None:
@@ -22,7 +22,8 @@ def mask_email(addr: str) -> str:
 
 
 def email_reset_enabled() -> bool:
-    return bool(SMTP_HOST and SMTP_FROM and re.match(r"^https?://[^\s/]+", PUBLIC_URL))
+    """Email aktif bila server SMTP, pengirim, dan alamat website terisi (dari admin atau dari .env)."""
+    return email_config()["enabled"]
 
 
 def _smtp_problem(e: Exception) -> str:
@@ -64,22 +65,25 @@ def send_mail(to: str, subject: str, text: str) -> str | None:
     from email.message import EmailMessage
     from email.utils import formatdate, make_msgid, parseaddr
     try:
+        cfg = email_config()
+        if cfg["password_state"] == "unreadable":
+            return "Sandi SMTP yang tersimpan tidak bisa dibaca (kunci sesi server berubah). Isi ulang sandi SMTP di menu Akun, kartu Email server."
         msg = EmailMessage()
-        msg["From"], msg["To"], msg["Subject"] = SMTP_FROM, to, subject
+        msg["From"], msg["To"], msg["Subject"] = cfg["sender"], to, subject
         msg["Date"] = formatdate(localtime=True)
-        domain = parseaddr(SMTP_FROM)[1].rpartition("@")[2] or None
+        domain = parseaddr(cfg["sender"])[1].rpartition("@")[2] or None
         msg["Message-ID"] = make_msgid(domain=domain)
         msg.set_content(text)
         ctx = ssl.create_default_context()
-        if SMTP_SECURITY == "ssl":
-            s = smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, timeout=15, context=ctx)
+        if cfg["security"] == "ssl":
+            s = smtplib.SMTP_SSL(cfg["host"], cfg["port"], timeout=15, context=ctx)
         else:
-            s = smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=15)
-            if SMTP_SECURITY == "starttls":
+            s = smtplib.SMTP(cfg["host"], cfg["port"], timeout=15)
+            if cfg["security"] == "starttls":
                 s.starttls(context=ctx)
         with s:
-            if SMTP_USER:
-                s.login(SMTP_USER, SMTP_PASSWORD)
+            if cfg["user"]:
+                s.login(cfg["user"], cfg["password"])
             s.send_message(msg)
         return None
     except Exception as e:  # jangan pernah membocorkan galat ke pengunjung; catat alasannya untuk pengelola
@@ -93,7 +97,9 @@ def send_mail(to: str, subject: str, text: str) -> str | None:
 
 
 def smtp_info() -> dict:
-    """Pengaturan email yang berlaku (tanpa sandi), untuk kartu 'Email server' di admin."""
-    return {"enabled": email_reset_enabled(), "host": SMTP_HOST, "port": SMTP_PORT, "security": SMTP_SECURITY, "user": SMTP_USER,
-            "password_set": bool(SMTP_PASSWORD), "from": SMTP_FROM, "public_url": PUBLIC_URL,
-            "local_sink": SMTP_HOST in ("127.0.0.1", "localhost", "::1")}
+    """Pengaturan email yang berlaku (TANPA sandi), untuk kartu 'Email server' di admin."""
+    c = email_config()
+    return {"enabled": c["enabled"], "host": c["host"], "port": c["port"], "security": c["security"], "user": c["user"],
+            "password_set": c["password_state"] in ("db", "env"), "password_state": c["password_state"],
+            "from": c["sender"], "public_url": c["public_url"], "source": c["source"],
+            "local_sink": c["host"] in ("127.0.0.1", "localhost", "::1")}

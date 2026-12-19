@@ -8,9 +8,11 @@ from fastapi import APIRouter, BackgroundTasks, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from ..core.config import PUBLIC_URL, SETUP_KEY, VERIFY_HOURS
+from ..core.config import SETUP_KEY, VERIFY_HOURS
 from ..core.database import db
 from ..core.security import audit, hash_password, ip_of, limited, set_session
+from ..services.email_settings import public_url
+from ..services.email_templates import compose
 from ..services.mailer import clean_email, email_reset_enabled, send_mail
 
 router = APIRouter()
@@ -60,12 +62,10 @@ def admin_setup(body: FirstAdmin, request: Request, background: BackgroundTasks)
         cur.execute("INSERT INTO pending_signups (username, password_hash, email, token_hash, expires_at) VALUES (%s,%s,%s,%s,now() + %s * interval '1 hour')",
                     (body.username, pw_hash, email, hashlib.sha256(token.encode()).hexdigest(), VERIFY_HOURS))
     audit(body.username, "ajukan-akun-pertama", "")
-    link = f"{PUBLIC_URL}/admin#confirm={token}"
-    text = (f"Halo {body.username},\n\nAda pendaftaran akun admin pertama untuk website Anda memakai alamat email ini.\n\n"
-            f"Buka tautan berikut untuk mengonfirmasi dan membuat akun (berlaku {VERIFY_HOURS} jam, hanya bisa dipakai sekali):\n{link}\n\n"
-            "Akun belum dibuat sebelum tautan ini dibuka. Jika Anda tidak mendaftar, abaikan email ini.\n")
+    link = f"{public_url()}/admin#confirm={token}"
+    subject, text = compose("signup", body.username, link, f"{VERIFY_HOURS} jam")   # kata-kata dari templat di admin (atau bawaan)
     # Sinkron (bukan latar belakang): pendaftar harus tahu bila email gagal terkirim, karena belum ada akun yang bisa dipakai masuk.
-    problem = send_mail(email, "Konfirmasi pendaftaran akun admin", text)
+    problem = send_mail(email, subject, text)
     if problem:
         with db() as conn, conn.cursor() as cur:
             cur.execute("DELETE FROM pending_signups WHERE token_hash=%s", (hashlib.sha256(token.encode()).hexdigest(),))  # jangan menggantung

@@ -88,3 +88,11 @@ CREATE TABLE IF NOT EXISTS pending_signups (
     used_at       TIMESTAMP,
     created_at    TIMESTAMP DEFAULT now()
 );
+
+-- Pengaturan email yang diisi di admin: server SMTP (sandi tersimpan terenkripsi), alamat website di tautan, dan templat kata-kata email.
+-- Bila kosong, server memakai nilai dari berkas .env. Tidak ikut ke website publik.
+CREATE TABLE IF NOT EXISTS email_settings (
+    key        VARCHAR(60) PRIMARY KEY,
+    value      TEXT NOT NULL,
+    updated_at TIMESTAMP DEFAULT now()
+);

@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import ORIGINS
 from app.core.security import is_https
-from app.routers import (admin_auth, admin_content, admin_email, admin_limits, admin_messages, admin_pages,
+from app.routers import (admin_auth, admin_content, admin_email, admin_email_settings, admin_limits, admin_messages, admin_pages,
                          admin_password_reset, admin_setup, admin_upload, admin_users, contact, site)
 
 app = FastAPI(title="Website API", docs_url=None, redoc_url=None)
@@ -35,5 +35,5 @@ async def security_headers(request: Request, call_next):
 
 # Urutan penting: rute khusus lebih dulu. `site` TERAKHIR karena memuat rute penangkap-semua "/{path}".
 for _modul in (contact, admin_auth, admin_content, admin_users, admin_limits, admin_messages, admin_upload,
-               admin_setup, admin_password_reset, admin_email, admin_pages, site):
+               admin_setup, admin_password_reset, admin_email, admin_email_settings, admin_pages, site):
     app.include_router(_modul.router)

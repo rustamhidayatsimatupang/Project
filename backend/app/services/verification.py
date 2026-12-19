@@ -4,7 +4,9 @@ import secrets
 
 from fastapi import BackgroundTasks
 
-from ..core.config import PUBLIC_URL, VERIFY_HOURS
+from ..core.config import VERIFY_HOURS
+from .email_settings import public_url
+from .email_templates import compose
 from .mailer import email_reset_enabled, send_mail
 
 
@@ -21,10 +23,8 @@ def queue_verification(background: BackgroundTasks, username: str, email: str, t
     """Antrekan email verifikasi. False bila SMTP belum aktif (email tetap tersimpan, tetapi belum terverifikasi)."""
     if not token or not email_reset_enabled():
         return False
-    link = f"{PUBLIC_URL}/admin#verify={token}"
-    text = (f"Halo {username},\n\nAlamat email ini didaftarkan untuk akun admin website. Buka tautan berikut untuk membuktikan bahwa email ini milik Anda "
-            f"(berlaku {VERIFY_HOURS} jam, hanya bisa dipakai sekali):\n{link}\n\n"
-            "Tanpa verifikasi, email ini tidak bisa dipakai untuk mengatur ulang kata sandi.\nJika Anda tidak merasa mendaftar, abaikan email ini.\n")
-    background.add_task(send_mail, email, "Verifikasi email admin website", text)
+    link = f"{public_url()}/admin#verify={token}"
+    subject, text = compose("verify", username, link, f"{VERIFY_HOURS} jam")   # kata-kata dari templat di admin (atau bawaan)
+    background.add_task(send_mail, email, subject, text)
     return True
 

@@ -6,7 +6,6 @@ from fastapi import APIRouter, BackgroundTasks, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from ..core.config import SMTP_HOST
 from ..core.database import db
 from ..core.security import audit, current_admin, ip_of, limited
 from ..services.mailer import email_reset_enabled, send_mail, smtp_info
@@ -26,7 +25,7 @@ def admin_email_test(request: Request):
     """Kirim email uji ke alamat akun yang sedang masuk dan laporkan hasilnya apa adanya, supaya salah isi SMTP langsung ketahuan."""
     me = current_admin(request)
     if not email_reset_enabled():
-        return JSONResponse({"success": False, "message": "Email belum diatur di server ini. Isi SMTP_HOST, SMTP_FROM, dan PUBLIC_URL di .env."}, status_code=409)
+        return JSONResponse({"success": False, "message": "Email belum diatur di server ini. Isi server SMTP, pengirim, dan alamat website di menu Akun, kartu Email server."}, status_code=409)
     if limited("email-test", me, 5, window=900):
         return JSONResponse({"success": False, "message": "Terlalu banyak uji. Coba lagi dalam 15 menit."}, status_code=429)
     with db() as conn, conn.cursor() as cur:
@@ -38,7 +37,7 @@ def admin_email_test(request: Request):
     if problem:
         return JSONResponse({"success": False, "message": problem}, status_code=502)
     audit(me, "uji-email", "")
-    local = SMTP_HOST in ("127.0.0.1", "localhost", "::1")
+    local = smtp_info()["local_sink"]
     return {"success": True, "to": row[0], "local_sink": local,
             "message": ("Email uji dikirim ke kotak surat uji di server (Mailpit); TIDAK sampai ke kotak masuk asli. Ganti SMTP_* ke server email sungguhan." if local
                         else "Email uji dikirim ke " + row[0] + ". Periksa kotak masuk dan folder spam.")}

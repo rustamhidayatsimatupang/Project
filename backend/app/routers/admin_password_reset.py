@@ -8,9 +8,11 @@ from fastapi import APIRouter, BackgroundTasks, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from ..core.config import PUBLIC_URL, RECOVERY_KEY, RESET_MINUTES
+from ..core.config import RECOVERY_KEY, RESET_MINUTES
 from ..core.database import db
 from ..core.security import audit, hash_password, ip_of, limited, reset_limit, set_session
+from ..services.email_settings import public_url
+from ..services.email_templates import compose
 from ..services.mailer import email_reset_enabled, mask_email, send_mail
 
 router = APIRouter()
@@ -61,11 +63,9 @@ def admin_forgot(body: ForgotByEmail, request: Request, background: BackgroundTa
         return JSONResponse({"success": False, "message": "Tautan reset baru saja dikirim ke %s dan masih berlaku. Buka email itu (periksa juga folder spam). Bila belum masuk, coba minta lagi dalam %d detik." % (mask_email(row[1]), wait)}, status_code=429)
     token = secrets.token_urlsafe(32)
     th = hashlib.sha256(token.encode()).hexdigest()
-    link = f"{PUBLIC_URL}/admin#reset={token}"
-    text = (f"Halo {row[0]},\n\nKami menerima permintaan untuk mengatur ulang kata sandi admin website.\n\n"
-            f"Buka tautan berikut (berlaku {RESET_MINUTES} menit, hanya bisa dipakai sekali):\n{link}\n\n"
-            "Jika Anda tidak meminta ini, abaikan email ini. Kata sandi Anda tidak berubah.\n")
-    problem = send_mail(row[1], "Atur ulang kata sandi admin", text)  # sinkron: pengguna harus tahu bila email gagal terkirim
+    link = f"{public_url()}/admin#reset={token}"
+    subject, text = compose("reset", row[0], link, f"{RESET_MINUTES} menit")   # kata-kata dari templat di admin (atau bawaan)
+    problem = send_mail(row[1], subject, text)  # sinkron: pengguna harus tahu bila email gagal terkirim
     if problem:
         audit(row[0], "minta-reset-email-gagal", ip)
         return JSONResponse({"success": False, "message": "Email reset gagal dikirim. " + problem}, status_code=502)
