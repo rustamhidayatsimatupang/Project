@@ -1,10 +1,13 @@
-# Image hanya memuat backend/ dan admin/. Rahasia dan berkas lain tidak ikut.
+# Daftar yang TIDAK dimasukkan ke image Docker (dibaca saat "docker compose build").
+# Image hanya butuh backend/ dan admin/. Rahasia (.env) dan berkas lain sengaja dikeluarkan supaya tidak bocor lewat image.
 .git
 .env
 **/.env
 **/.env.*
 !**/.env.example
+# Sampah Python dan hasil build
 **/__pycache__
+# Folder yang dipasang lewat volume atau tidak dipakai server
 frontend
 docs
 tests
