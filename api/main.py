@@ -186,6 +186,12 @@ def clean_email(value: str) -> str | None:
     return v
 
 
+def mask_email(addr: str) -> str:
+    """rustam@gmail.com -> r*****@gmail.com. Halaman reset terbuka untuk umum, jadi alamat tidak ditampilkan utuh."""
+    name, _, dom = (addr or "").partition("@")
+    return (name[:1] + "*" * max(3, min(len(name) - 1, 8)) + "@" + dom) if name and dom else "email terdaftar"
+
+
 def email_reset_enabled() -> bool:
     return bool(SMTP_HOST and SMTP_FROM and re.match(r"^https?://[^\s/]+", PUBLIC_URL))
 
@@ -1181,8 +1187,8 @@ class ForgotByEmail(BaseModel):
 
 @app.post("/api/admin/forgot")
 def admin_forgot(body: ForgotByEmail, request: Request, background: BackgroundTasks):
-    """Kirim tautan reset ke email admin. Jawaban SELALU sama, ada atau tidaknya akun, supaya akun tidak bisa ditebak."""
-    same = {"success": True, "message": "Jika akun itu terdaftar dan memiliki alamat email, tautan untuk mengatur ulang kata sandi sudah dikirim. Periksa kotak masuk dan folder spam. Tautan berlaku %d menit." % RESET_MINUTES}
+    """Kirim tautan reset ke email admin. Sistem memeriksa akun dan emailnya, lalu menjawab apa adanya
+    (tidak ditemukan / belum punya email / email belum diverifikasi / terkirim). Pembatasan permintaan tetap berlaku."""
     if not email_reset_enabled():
         return JSONResponse({"success": False, "message": "Reset lewat email belum diaktifkan di server ini."}, status_code=404)
     ip = ip_of(request)
@@ -1191,23 +1197,36 @@ def admin_forgot(body: ForgotByEmail, request: Request, background: BackgroundTa
     if limited("forgot-ip", ip, cap, window=900) or limited("forgot-id", ident.lower()[:80], cap, window=900):
         return JSONResponse({"success": False, "message": "Terlalu banyak permintaan. Coba lagi dalam 15 menit."}, status_code=429)
     with db() as conn, conn.cursor() as cur:
-        cur.execute("SELECT username, email FROM admin_users WHERE (username=%s OR lower(email)=lower(%s)) AND email IS NOT NULL AND email<>'' AND email_verified_at IS NOT NULL LIMIT 1", (ident, ident))
+        cur.execute("SELECT username, email, email_verified_at IS NOT NULL FROM admin_users WHERE username=%s OR lower(email)=lower(%s) ORDER BY (username=%s) DESC LIMIT 1", (ident, ident, ident))
         row = cur.fetchone()
-        if row:
-            token = secrets.token_urlsafe(32)
-            th = hashlib.sha256(token.encode()).hexdigest()
-            cur.execute("UPDATE password_resets SET used_at=now() WHERE username=%s AND used_at IS NULL", (row[0],))  # tautan lama gugur
-            cur.execute("INSERT INTO password_resets (username, token_hash, expires_at) VALUES (%s,%s,now() + %s * interval '1 minute')", (row[0], th, RESET_MINUTES))
-    if row:
-        link = f"{PUBLIC_URL}/admin#reset={token}"
-        text = (f"Halo {row[0]},\n\nKami menerima permintaan untuk mengatur ulang kata sandi admin website.\n\n"
-                f"Buka tautan berikut (berlaku {RESET_MINUTES} menit, hanya bisa dipakai sekali):\n{link}\n\n"
-                "Jika Anda tidak meminta ini, abaikan email ini. Kata sandi Anda tidak berubah.\n")
-        background.add_task(_send_mail, row[1], "Atur ulang kata sandi admin", text)
-        audit(row[0], "minta-reset-email", ip)
-    else:
-        audit(ident[:60], "minta-reset-email-tak-dikenal", ip)
-    return same
+        if not row:
+            audit(ident[:60], "minta-reset-email-tak-dikenal", ip)
+            return JSONResponse({"success": False, "message": "Nama pengguna atau alamat email itu tidak terdaftar."}, status_code=404)
+        if not row[1]:
+            return JSONResponse({"success": False, "message": "Akun \"%s\" belum punya alamat email, jadi tautan tidak bisa dikirim. Minta admin lain menambahkan email untuk akun ini." % row[0]}, status_code=422)
+        if not row[2]:
+            return JSONResponse({"success": False, "message": "Email akun \"%s\" (%s) belum diverifikasi, jadi tautan reset tidak dikirim. Buka dulu tautan verifikasi yang dikirim saat email itu didaftarkan, atau minta admin lain memilih \"Kirim ulang verifikasi\"." % (row[0], mask_email(row[1]))}, status_code=422)
+        # Tautan yang baru saja dikirim masih sah. Meminta lagi tidak menggantinya (kalau diganti, tautan di surat pertama mati).
+        cur.execute("SELECT EXTRACT(EPOCH FROM (created_at + interval '60 seconds' - now())) FROM password_resets WHERE username=%s AND used_at IS NULL AND expires_at>now() AND created_at > now() - interval '60 seconds' ORDER BY id DESC LIMIT 1", (row[0],))
+        recent = cur.fetchone()
+    if recent:
+        wait = max(1, int(recent[0] or 1))
+        return JSONResponse({"success": False, "message": "Tautan reset baru saja dikirim ke %s dan masih berlaku. Buka email itu (periksa juga folder spam). Bila belum masuk, coba minta lagi dalam %d detik." % (mask_email(row[1]), wait)}, status_code=429)
+    token = secrets.token_urlsafe(32)
+    th = hashlib.sha256(token.encode()).hexdigest()
+    link = f"{PUBLIC_URL}/admin#reset={token}"
+    text = (f"Halo {row[0]},\n\nKami menerima permintaan untuk mengatur ulang kata sandi admin website.\n\n"
+            f"Buka tautan berikut (berlaku {RESET_MINUTES} menit, hanya bisa dipakai sekali):\n{link}\n\n"
+            "Jika Anda tidak meminta ini, abaikan email ini. Kata sandi Anda tidak berubah.\n")
+    problem = _send_mail(row[1], "Atur ulang kata sandi admin", text)  # sinkron: pengguna harus tahu bila email gagal terkirim
+    if problem:
+        audit(row[0], "minta-reset-email-gagal", ip)
+        return JSONResponse({"success": False, "message": "Email reset gagal dikirim. " + problem}, status_code=502)
+    with db() as conn, conn.cursor() as cur:  # tautan lama baru digugurkan setelah yang baru benar-benar terkirim
+        cur.execute("UPDATE password_resets SET used_at=now() WHERE username=%s AND used_at IS NULL", (row[0],))
+        cur.execute("INSERT INTO password_resets (username, token_hash, expires_at) VALUES (%s,%s,now() + %s * interval '1 minute')", (row[0], th, RESET_MINUTES))
+    audit(row[0], "minta-reset-email", ip)
+    return {"success": True, "sent": True, "message": "Tautan untuk mengatur ulang kata sandi sudah dikirim ke %s. Buka email itu (periksa juga folder spam). Tautan berlaku %d menit dan hanya bisa dipakai sekali." % (mask_email(row[1]), RESET_MINUTES)}
 
 
 class ResetWithToken(BaseModel):
