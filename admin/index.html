@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin Website</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body>
+
+<!-- Halaman masuk -->
+<div id="login-view" class="login-wrap" hidden>
+  <form id="login-form" class="login-card" autocomplete="on">
+    <h1>Admin Website</h1>
+    <p class="muted">Masuk untuk mengubah isi website.</p>
+    <label>Nama pengguna <input id="lg-user" name="username" autocomplete="username" required></label>
+    <label>Kata sandi <input id="lg-pass" name="password" type="password" autocomplete="current-password" required></label>
+    <div id="lg-err" class="err" role="alert"></div>
+    <button class="btn primary" type="submit">Masuk</button>
+    <button id="go-forgot" class="linkbtn" type="button" hidden>Lupa kata sandi?</button>
+  </form>
+
+  <!-- Lupa kata sandi, jalur 1: kirim tautan ke email admin (butuh SMTP di .env) -->
+  <form id="mail-form" class="login-card" autocomplete="off" hidden>
+    <h1>Lupa kata sandi</h1>
+    <p class="muted">Masukkan nama pengguna atau alamat email admin. Kami kirim tautan untuk membuat kata sandi baru ke email yang terdaftar.</p>
+    <label>Nama pengguna atau email <input id="ml-id" autocomplete="username" required></label>
+    <div id="ml-err" class="err" role="alert"></div>
+    <div id="ml-ok" class="okmsg" role="status"></div>
+    <button id="ml-go" class="btn primary" type="submit">Kirim tautan reset</button>
+    <button id="go-key" class="linkbtn" type="button" hidden>Saya punya kode pemulihan dari server</button>
+    <button class="linkbtn back-login" type="button">Kembali ke halaman masuk</button>
+  </form>
+
+  <!-- Kata sandi baru dari tautan di email (alamat berakhiran #reset=...) -->
+  <form id="newpw-form" class="login-card" autocomplete="off" hidden>
+    <h1>Buat kata sandi baru</h1>
+    <p class="muted">Tautan dari email Anda sah. Ketik kata sandi baru (minimal 8 karakter).</p>
+    <label>Kata sandi baru <input id="np-pass" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label>Ulangi kata sandi baru <input id="np-pass2" type="password" autocomplete="new-password" minlength="8" required></label>
+    <div id="np-err" class="err" role="alert"></div>
+    <button class="btn primary" type="submit">Simpan dan masuk</button>
+    <button class="linkbtn back-login" type="button">Kembali ke halaman masuk</button>
+  </form>
+
+  <!-- Atur ulang kata sandi dengan kode pemulihan (RECOVERY_KEY di berkas .env server) -->
+  <form id="forgot-form" class="login-card" autocomplete="off" hidden>
+    <h1>Atur ulang kata sandi</h1>
+    <p class="muted">Masukkan nama pengguna, kode pemulihan dari berkas <b>.env</b> di server (<code>RECOVERY_KEY</code>), dan kata sandi baru.</p>
+    <label>Nama pengguna <input id="fg-user" autocomplete="username" required></label>
+    <label>Kode pemulihan <input id="fg-key" type="password" autocomplete="off" required></label>
+    <label>Kata sandi baru (minimal 8 karakter) <input id="fg-pass" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label>Ulangi kata sandi baru <input id="fg-pass2" type="password" autocomplete="new-password" minlength="8" required></label>
+    <div id="fg-err" class="err" role="alert"></div>
+    <button class="btn primary" type="submit">Atur ulang dan masuk</button>
+    <button class="linkbtn back-login" type="button">Kembali ke halaman masuk</button>
+  </form>
+
+  <!-- Hanya tampil selama belum ada akun admin sama sekali -->
+  <form id="setup-form" class="login-card" autocomplete="off" novalidate hidden>
+    <h1>Buat akun admin</h1>
+    <p class="muted">Belum ada akun admin. Isi data di bawah. Kami akan mengirim tautan konfirmasi ke email Anda; akun dibuat setelah tautan itu dibuka.</p>
+    <label id="su-key-wrap" hidden>Kode pemasangan (dari berkas .env) <input id="su-key" type="password" autocomplete="off"></label>
+    <label>Nama pengguna <input id="su-user" autocomplete="username"></label>
+    <label>Kata sandi (minimal 8 karakter) <input id="su-pass" type="password" autocomplete="new-password"></label>
+    <label>Ulangi kata sandi <input id="su-pass2" type="password" autocomplete="new-password"></label>
+    <label>Alamat email <input id="su-email" type="email" autocomplete="email"></label>
+    <label>Ulangi alamat email <input id="su-email2" type="email" autocomplete="off"></label>
+    <div id="su-err" class="err" role="alert"></div>
+    <button id="su-go" class="btn primary" type="submit">Kirim tautan konfirmasi</button>
+  </form>
+
+  <!-- Sesudah pendaftaran dikirim: menunggu tautan di email dibuka -->
+  <div id="su-done" class="login-card" hidden>
+    <h1>Cek email Anda</h1>
+    <p class="muted">Kami mengirim tautan konfirmasi ke <b id="su-done-mail"></b>.</p>
+    <p class="muted">Buka email itu (periksa juga folder spam) lalu klik tautannya. <b>Akun baru dibuat dan Anda masuk setelah tautan dibuka.</b> Tautan berlaku 24 jam.</p>
+    <button id="su-redo" class="linkbtn" type="button">Salah alamat atau email tidak masuk? Daftar ulang</button>
+  </div>
+</div>
+
+<!-- Aplikasi admin -->
+<div id="app-view" hidden>
+  <aside class="side">
+    <div class="side-brand">Admin Website</div>
+    <nav id="nav"></nav>
+    <div class="side-foot">
+      <a href="/" target="_blank" class="link">Lihat website ↗</a>
+      <button id="btn-logout" class="btn ghost small">Keluar</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h2 id="page-title"></h2>
+        <p id="page-help" class="muted"></p>
+      </div>
+      <div class="topbar-actions">
+        <span id="dirty" class="dirty" hidden>Ada perubahan yang belum disimpan</span>
+        <button id="btn-save" class="btn primary">Simpan perubahan</button>
+      </div>
+    </header>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <section id="content" class="content"></section>
+  </main>
+</div>
+
+<script type="module" src="/admin/js/main.js"></script>
+</body>
+</html>

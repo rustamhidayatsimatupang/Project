@@ -108,7 +108,7 @@ Pengunjung --> formulir kontak ---+        v
 <tr><td>Cara menjalankan</td><td>Sebagai pengguna biasa (bukan root), folder website hanya-baca, hanya <code>assets/img</code> yang bisa ditulis, tanpa hak istimewa tambahan</td></tr>
 </table>
 <p><b>Hasil uji:</b> pesan dikirim dari Windows lewat API dan tersimpan di database di server. Tabel berisi satu pesan milik Anda sendiri ("Testing website") yang sengaja tidak dihapus.</p>
-<p>Di <code>js/variabel.js</code>, <code>formEndpoint</code> sudah diarahkan ke <code>http://192.168.91.128:8000/api/contact</code>.</p>
+<p>Di <code>frontend/js/variabel.js</code>, <code>formEndpoint</code> sudah diarahkan ke <code>http://192.168.91.128:8000/api/contact</code>.</p>
 
 <h2 class="pb">5. Keamanan</h2>
 <table>
@@ -126,7 +126,7 @@ Pengunjung --> formulir kontak ---+        v
 <table>
 <tr><th style="width:34%">Perbaikan</th><th>Keterangan</th></tr>
 <tr><td>Pita "Konten contoh" dihapus</td><td>Pengaturan <code>sampleNotice</code> di <code>variabel.js</code> diubah menjadi <code>false</code>.</td></tr>
-<tr><td><code>jalankan.bat</code> gagal</td><td>Port 8080 di komputer Anda dipakai Docker Desktop. Sekarang port awal 8081 dan otomatis pindah ke port kosong berikutnya.</td></tr>
+<tr><td><code>scripts\jalankan.bat</code> gagal</td><td>Port 8080 di komputer Anda dipakai Docker Desktop. Sekarang port awal 8081 dan otomatis pindah ke port kosong berikutnya.</td></tr>
 <tr><td>Berkas hasil build ikut di Git</td><td><code>dist/</code> ditambahkan ke <code>.gitignore</code> dan ZIP dihapus dari repositori.</td></tr>
 <tr><td><b>Lowongan karir bisa diubah tanpa coding</b></td><td>Lihat bagian 7.</td></tr>
 </table>
@@ -192,7 +192,7 @@ Pengunjung --> formulir kontak ---+        v
 <tr><td>Anti tebak sandi</td><td>8 percobaan masuk per 5 menit per IP. Di belakang proxy, <code>TRUST_PROXY=1</code> membuat IP asli yang dihitung</td></tr>
 <tr><td>Akun pertama</td><td>Dibuat <b>lewat browser</b> dengan <b>email wajib dan diketik dua kali</b>. Akun <b>baru dibuat setelah tautan konfirmasi di email dibuka</b> (24 jam, sekali pakai, hanya hash token disimpan; tanpa SMTP pendaftaran ditolak). Hanya selama belum ada akun, dan bisa dikunci dengan <code>SETUP_KEY</code> (diuji: tanpa kode atau kode salah ditolak 403)</td></tr>
 <tr><td>Teks berbahaya dari admin</td><td>Diuji dengan menyimpan muatan <code>&lt;img onerror&gt;</code>, <code>&lt;script&gt;</code>, dan <code>"&gt;&lt;svg onload&gt;</code> di 14 isian berbeda. Di HTML mentah dari server maupun di browser, tidak ada skrip yang berjalan dan tidak ada elemen berbahaya di halaman.</td></tr>
-<tr><td>Berkas internal</td><td><code>api</code>, <code>db</code>, <code>docs</code>, <code>.env</code>, <code>.py</code>, <code>.sql</code> tidak bisa diunduh (diuji: 404)</td></tr>
+<tr><td>Berkas internal</td><td>hanya <code>frontend/</code> yang disajikan; <code>backend/</code>, <code>database/</code>, <code>docs/</code>, <code>scripts/</code>, <code>tests/</code>, dan <code>.env</code> menjawab 404, termasuk dengan trik <code>..</code> (diuji otomatis)</td></tr>
 <tr><td>Header</td><td><code>X-Content-Type-Options</code>, <code>X-Frame-Options</code>, <code>Referrer-Policy</code>, dan tanpa cache untuk halaman admin</td></tr>
 </table>
 
@@ -210,6 +210,9 @@ Pengunjung --> formulir kontak ---+        v
 <tr><td>Lupa kata sandi lewat email di browser sungguhan: tautan Lupa kata sandi, kirim, buka tautan dari email, token hilang dari bilah alamat, sandi tidak sama ditolak, sandi baru bisa masuk, keluar dan masuk lagi, email tampil di menu Akun</td><td class="ok">Lulus semua</td></tr>
 <tr><td>Logo perusahaan: satu unggahan tampil di header, footer, halaman 404, ikon tab, ikon aplikasi, dan manifest; SVG berskrip, PNG palsu, dan <code>.exe</code> ditolak; kembali ke bawaan (30 pemeriksaan API, 14 di browser dengan unggah berkas sungguhan)</td><td class="ok">Lulus semua</td></tr>
 <tr><td>Pendaftaran akun pertama dengan konfirmasi email, verifikasi email, reset hanya ke email terverifikasi, ubah email, tambah dan hapus admin, batas reset yang bisa diatur 1 sampai 20: akun baru ada hanya setelah tautan dibuka, tautan lama mati saat mengajukan ulang, tanpa SMTP ditolak tanpa sisa data, token ngawur, kedaluwarsa, dan terikat alamat (66 + 22 pemeriksaan API)</td><td class="ok">Lulus semua</td></tr>
+<tr><td>Lupa kata sandi setelah perbaikan (server uji terpisah): akun tak dikenal, tanpa email, email belum diverifikasi dijawab jelas dan tidak mengirim email; alamat tersamar; menekan tombol berulang tetap hanya 1 email dan tautan surat pertama tetap sah; masa berlaku 30 menit tanpa selisih zona waktu; SMTP rusak dilaporkan dan tautan lama tidak dimatikan; pembatas tetap bekerja (44 pemeriksaan)</td><td class="ok">Lulus</td></tr>
+<tr><td>Penataan ulang folder (frontend, admin, backend, database, scripts, tests): 100 fungsi dan 45 rute dibandingkan satu per satu dengan kode lama, tidak ada yang hilang. Website, berkas admin, semua API wajib login, formulir kontak, header keamanan, dan <b>percobaan mengunduh kode, <code>.env</code>, dan database lewat jalur biasa maupun trik <code>..</code> semuanya ditolak</b> (87 pemeriksaan)</td><td class="ok">Lulus</td></tr>
+<tr><td>Panel admin di Chrome sungguhan setelah dipecah menjadi 29 modul: masuk salah dan benar, ikon mata di semua kolom sandi, lupa kata sandi, 13 menu terbuka, ubah dan simpan isian lalu tampil di website publik, tambah item, semua kartu Akun, pesan masuk, keluar, tanpa galat JavaScript (36 pemeriksaan). Ditambah pemeriksaan sintaks dan nama dengan ESLint, dan Python dengan pyflakes: bersih. Uji ini <b>menemukan satu galat nyata</b> (satu nama belum diimpor di <code>lupa-sandi.js</code>) yang lolos dari pemeriksaan sintaks, lalu diperbaiki</td><td class="ok">Lulus</td></tr>
 <tr><td>Pendaftaran dan konfirmasi di browser sungguhan: tiap isian kosong atau salah menampilkan pesan jelas dan menandai kolom (tanpa email terkirim), halaman "Cek email Anda", pengirim RHTAM, buka tautan dari email langsung masuk, token hilang dari bilah alamat, masuk dengan sandi yang didaftarkan (29 + 8 pemeriksaan)</td><td class="ok">Lulus semua</td></tr>
 <tr><td>Email lewat server SMTP uji dengan <b>STARTTLS, login, dan sertifikat sungguhan</b>: surat sampai dengan header lengkap; nama host tidak cocok dengan sertifikat ditolak; sandi salah, akun salah, port tertutup, host tidak ada, login wajib tetapi tidak diisi, dan SSL di port STARTTLS masing-masing ditolak dengan pesan yang tepat, tanpa akun atau pengajuan tersisa dan tanpa sandi SMTP di respons; <code>SMTP_PORT</code> rusak tidak mematikan server; tombol <b>Kirim email uji</b> (47 pemeriksaan API + 7 di browser)</td><td class="ok">Lulus semua</td></tr>
 </table>
@@ -218,7 +221,7 @@ Pengunjung --> formulir kontak ---+        v
 <h2>8. Yang masih perlu Anda lakukan</h2>
 <table>
 <tr><th style="width:5%">No</th><th style="width:26%">Hal</th><th>Penjelasan</th></tr>
-<tr><td>1</td><td><b>Aktifkan "Lupa kata sandi?" di server ini</b></td><td>Setelah pembaruan dipasang: (a) isi <code>RECOVERY_KEY</code> (<code>openssl rand -hex 12</code>) dan <code>PUBLIC_URL</code> di <code>api/.env</code> pada VM; (b) untuk email sungguhan, isi <code>SMTP_*</code> dari server SMTP perusahaan pelanggan (kata sandi SMTP diketik sendiri, tidak lewat chat). Sampai itu ada, kotak surat uji Mailpit di VM hanya menangkap email dan tidak mengirim keluar; (c) isi email akun admin di <b>Akun &rarr; Kelola admin &rarr; Isi email</b>; (d) <code>docker compose up -d</code>. Simpan kode di pengelola kata sandi. Untuk pemasangan pelanggan, isi juga <code>SETUP_KEY</code>.</td></tr>
+<tr><td>1</td><td><b>Aktifkan "Lupa kata sandi?" di server ini</b></td><td>Setelah pembaruan dipasang: (a) isi <code>RECOVERY_KEY</code> (<code>openssl rand -hex 12</code>) dan <code>PUBLIC_URL</code> di <code>backend/.env</code> pada VM; (b) untuk email sungguhan, isi <code>SMTP_*</code> dari server SMTP perusahaan pelanggan (kata sandi SMTP diketik sendiri, tidak lewat chat). Sampai itu ada, kotak surat uji Mailpit di VM hanya menangkap email dan tidak mengirim keluar; (c) isi email akun admin di <b>Akun &rarr; Kelola admin &rarr; Isi email</b>; (d) <code>docker compose up -d</code>. Simpan kode di pengelola kata sandi. Untuk pemasangan pelanggan, isi juga <code>SETUP_KEY</code>.</td></tr>
 <tr><td>2</td><td>Ganti data bawaan template</td><td>Alamat kantor ("Menara Arunika"), telepon kantor, klaim "Bersertifikat ISO", proyek, klien, testimoni, tim, dan berita masih isi bawaan. Ganti lewat admin, atau sembunyikan di menu <b>Warna dan tampilan</b>.</td></tr>
 <tr><td>3</td><td>Mematikan login SSH dengan kata sandi</td><td>Di server rujukan login kata sandi dan login root masih aktif. Panduan aman ada di Manual Instalasi bagian 9.1. Uji dulu login kunci dari jendela terminal kedua sebelum mematikannya, agar tidak terkunci.</td></tr>
 <tr><td>4</td><td>Mengganti kata sandi yang sempat tampil</td><td>Kata sandi <code>airflow</code> dan <code>website_user</code> pernah tampil di percakapan. Disarankan diganti. Saya tidak mengubahnya sendiri karena akan memutus Airflow dan website sampai berkas pengaturannya ikut diubah.</td></tr>
@@ -233,19 +236,23 @@ Pengunjung --> formulir kontak ---+        v
 <h2>9. Peta berkas penting</h2>
 <table>
 <tr><th style="width:36%">Berkas</th><th>Fungsi</th></tr>
-<tr><td><code>js/variabel.js</code></td><td>Isi bawaan template (nilai awal). Pembeli mengubah isi lewat admin, bukan berkas ini.</td></tr>
-<tr><td><code>api/main.py</code></td><td>Server: website, admin, login, penyimpanan isi, robots/sitemap/manifest/404, formulir kontak</td></tr>
-<tr><td><code>api/admin/</code></td><td>Tampilan halaman admin (<code>index.html</code>, <code>admin.js</code>, <code>admin.css</code>)</td></tr>
-<tr><td><code>api/create_admin.py</code></td><td>Menambah admin atau mengatur ulang kata sandi lewat terminal</td></tr>
+<tr><td><code>frontend/</code></td><td>Website publik (satu-satunya folder yang disajikan ke pengunjung): <code>index.html</code>, <code>404.html</code>, <code>css/</code>, <code>js/</code>, <code>assets/</code></td></tr>
+<tr><td><code>frontend/js/variabel.js</code></td><td>Isi bawaan template (nilai awal). Pembeli mengubah isi lewat admin, bukan berkas ini.</td></tr>
+<tr><td><code>frontend/js/content.js</code>, <code>main.js</code></td><td>Menyusun data dan menampilkan halaman serta formulir (jarang perlu diubah)</td></tr>
+<tr><td><code>admin/</code></td><td>Panel admin: <code>index.html</code>, <code>css/admin.css</code>, dan <code>js/</code> berupa modul per bagian (<code>skema/</code> satu berkas per menu, <code>akun/</code>, <code>masuk/</code>)</td></tr>
+<tr><td><code>backend/main.py</code></td><td>Pintu masuk server yang tipis: hanya merakit modul</td></tr>
+<tr><td><code>backend/app/core/</code></td><td>Pengaturan, sambungan database, keamanan (sandi, sesi, pembatas permintaan)</td></tr>
+<tr><td><code>backend/app/services/</code></td><td>Email, verifikasi email, isi website, merek (logo dan ikon), warna, render halaman</td></tr>
+<tr><td><code>backend/app/routers/</code></td><td>Alamat API dan halaman, satu berkas per fitur (kontak, masuk, daftar, lupa sandi, akun, email, batas, isi, pesan, unggah, situs)</td></tr>
+<tr><td><code>backend/create_admin.py</code></td><td>Menambah admin atau mengatur ulang kata sandi lewat terminal</td></tr>
+<tr><td><code>database/schema.sql</code></td><td>Struktur tabel database website</td></tr>
+<tr><td><code>docker-compose.yml</code></td><td>Menjalankan server (dari folder akar proyek)</td></tr>
+<tr><td><code>scripts/</code></td><td>Skrip Windows: <code>jalankan.bat</code>, <code>serve.ps1</code>, <code>terapkan-variabel.ps1</code>, <code>buat-paket.ps1</code></td></tr>
+<tr><td><code>tests/</code></td><td>Uji otomatis: API, keamanan folder, dan panel admin di browser (lihat <code>tests/README.md</code>)</td></tr>
 <tr><td><code>docs/Manual-Instalasi.pdf</code></td><td>Manual memasang di server pelanggan: prasyarat, database, pasang, HTTPS, keamanan, cadangan, serah terima</td></tr>
 <tr><td><code>docs/Manual-Operasional.pdf</code></td><td>Manual memakai halaman admin sehari-hari (untuk staf perusahaan)</td></tr>
-<tr><td><code>js/content.js</code></td><td>Menyusun data dari <code>variabel.js</code> (jarang perlu diubah)</td></tr>
-<tr><td><code>js/main.js</code></td><td>Mesin penampil halaman dan formulir (tidak perlu diubah)</td></tr>
-<tr><td><code>api/</code></td><td>Kode API formulir, Dockerfile, dan panduan pemasangan</td></tr>
-<tr><td><code>db/schema.sql</code></td><td>Struktur tabel database website</td></tr>
-<tr><td><code>keamanan/HARDENING.md</code></td><td>Langkah pengamanan Postgres dan SSH di server rujukan (untuk pelanggan, lihat Manual Instalasi bagian 9)</td></tr>
-<tr><td><code>jalankan.bat</code></td><td>Menjalankan website di komputer (klik dua kali)</td></tr>
-<tr><td><code>README.md</code></td><td>Panduan lengkap pemakaian website</td></tr>
+<tr><td><code>docs/hardening.md</code>, <code>docs/roadmap.md</code></td><td>Langkah pengamanan Postgres dan SSH di server rujukan (untuk pelanggan, lihat Manual Instalasi bagian 9), dan rencana pengembangan</td></tr>
+<tr><td><code>README.md</code></td><td>Panduan lengkap pemakaian website dan peta folder</td></tr>
 </table>
 
 <h2>10. Alamat dan perintah berguna</h2>
@@ -257,8 +264,8 @@ Pengunjung --> formulir kontak ---+        v
 <tr><td>Cek API</td><td><code>http://192.168.91.128:8000/api/health</code> (harus menjawab <code>{"success":true}</code>)</td></tr>
 <tr><td>Koneksi DBeaver (website)</td><td>Database <code>website</code>, pengguna <code>website_user</code>, lewat SSH tunnel ke server (kata sandi ada di <code>.env</code>)</td></tr>
 <tr><td>Halaman admin</td><td><code>http://192.168.91.128:8000/admin</code></td></tr>
-<tr><td>Memperbarui server setelah ada perubahan kode</td><td><code>ssh rhel-vm "cd /root/Project &amp;&amp; git pull -q &amp;&amp; cd api &amp;&amp; docker compose up -d --build"</code></td></tr>
-<tr><td>Menjalankan website di komputer (tanpa admin)</td><td>Klik dua kali <code>jalankan.bat</code></td></tr>
+<tr><td>Memperbarui server setelah ada perubahan kode</td><td><code>ssh rhel-vm "cd /root/Project &amp;&amp; git pull -q &amp;&amp; docker compose up -d --build"</code></td></tr>
+<tr><td>Menjalankan website di komputer (tanpa admin)</td><td>Klik dua kali <code>scripts\jalankan.bat</code></td></tr>
 </table>
 <p class="sub" style="margin-top:18px">Catatan: dokumen ini sengaja tidak memuat kata sandi apa pun. Kata sandi disimpan di berkas <code>.env</code> yang tidak ikut ke GitHub.</p>
 

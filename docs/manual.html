@@ -252,8 +252,8 @@ Pengunjung --> mengisi formulir ------+                 dan pesan masuk)</div>
 </ol>
 <ul>
 <li><b>Syaratnya akun punya alamat email yang sudah diverifikasi.</b> Email wajib dan tidak bisa dikosongkan. Setiap alamat baru atau yang diubah dikirimi tautan verifikasi dan baru bisa dipakai untuk reset setelah tautan dibuka; bila belum, di daftar akun tertulis <b>BELUM diverifikasi</b> dan ada tombol <b>Kirim ulang verifikasi</b>. Ubah di menu <b>Akun &rarr; Kelola admin</b> (tombol <b>Isi email</b> atau <b>Ubah email</b>), atau saat membuat akun. Akun tanpa email tidak bisa memakai cara ini.</li>
-<li>Pesan di layar selalu sama ("jika akun terdaftar, tautan sudah dikirim"), ada atau tidaknya akun itu. Ini disengaja agar orang luar tidak bisa menebak nama akun.</li>
-<li>Meminta tautan baru <b>membatalkan tautan lama</b>. Jumlah permintaan dibatasi per 15 menit (bawaan 5, bisa 1 sampai 20), per akun dan per alamat IP. Atur di <b>Akun &rarr; Batas permintaan reset kata sandi</b>.</li>
+<li>Sistem <b>memeriksa akunnya lalu menjawab apa adanya</b>: "tidak terdaftar", "belum punya alamat email", "email belum diverifikasi", atau "tautan sudah dikirim ke r****@contoh.com" (alamat disamarkan). Setelah terkirim, layar kembali ke halaman masuk dengan pesan hijau, jadi tombolnya tidak mudah tertekan berulang. Bila pengiriman email gagal, pesannya menyebut penyebabnya.</li>
+<li>Tautan yang <b>baru saja dikirim tetap berlaku</b>: meminta lagi dalam 60 detik ditolak dengan penjelasan, sehingga surat pertama tidak mati. Setelah 60 detik, tautan baru boleh diminta dan tautan lama gugur <b>setelah</b> yang baru benar-benar terkirim. Jumlah permintaan dibatasi per 15 menit (bawaan 5, bisa 1 sampai 20), per akun dan per alamat IP. Atur di <b>Akun &rarr; Batas permintaan reset kata sandi</b>. Bila beberapa surat sudah terlanjur terkirim, buka <b>surat yang paling baru</b>.</li>
 <li>Tautan <b>hanya berlaku bila akun masih ada dan masih punya email</b> saat tautan dipakai. Bila akun dihapus, atau emailnya diubah atau dikosongkan, semua tautan yang belum dipakai langsung mati.</li>
 <li><b>Cek kesehatan email:</b> di <b>Akun &rarr; Email server</b> ada ringkasan pengaturan (tanpa sandi) dan tombol <b>Kirim email uji ke saya</b>. Bila SMTP salah isi, pesannya menyebut penyebabnya. Bila yang tampil "kotak surat uji di server", email belum sampai ke kotak masuk asli.</li>
 <li>Tautan memakai alamat website dari pengaturan server (<code>PUBLIC_URL</code>), bukan dari alamat yang dipakai peminta, sehingga tidak bisa dibelokkan ke situs palsu.</li>
@@ -283,8 +283,8 @@ Kata sandi diminta tanpa tampil di layar. Nama yang sudah ada diganti kata sandi
 <table>
 <tr><th style="width:5%">No</th><th style="width:30%">Langkah</th><th>Ringkasan</th></tr>
 <tr><td>1</td><td>Siapkan server</td><td>Linux dengan Docker, Docker Compose, dan Git.</td></tr>
-<tr><td>2</td><td>Buat database</td><td>PostgreSQL 13 ke atas, satu database dan satu pengguna per pelanggan, hanya terbuka di <code>127.0.0.1</code>. Lalu jalankan <code>db/schema.sql</code>.</td></tr>
-<tr><td>3</td><td>Ambil kode dan isi <code>.env</code></td><td><code>git clone</code>, lalu salin <code>api/.env.example</code> menjadi <code>.env</code> dan isi semuanya (termasuk <code>SETUP_KEY</code>).</td></tr>
+<tr><td>2</td><td>Buat database</td><td>PostgreSQL 13 ke atas, satu database dan satu pengguna per pelanggan, hanya terbuka di <code>127.0.0.1</code>. Lalu jalankan <code>database/schema.sql</code>.</td></tr>
+<tr><td>3</td><td>Ambil kode dan isi <code>.env</code></td><td><code>git clone</code>, lalu salin <code>backend/.env.example</code> menjadi <code>backend/.env</code> dan isi semuanya (termasuk <code>SETUP_KEY</code>).</td></tr>
 <tr><td>4</td><td>Jalankan</td><td><code>docker compose up -d --build</code>, lalu cek <code>/api/health</code>.</td></tr>
 <tr><td>5</td><td>Buat akun admin</td><td>Buka <code>/admin</code> di browser dan isi formulir <b>Buat akun admin</b>.</td></tr>
 <tr><td>6</td><td>Pasang HTTPS dan domain</td><td>Caddy, Nginx, atau Cloudflare di depan server. Wajib bila terbuka ke internet.</td></tr>
@@ -293,7 +293,7 @@ Kata sandi diminta tanpa tampil di layar. Nama yang sudah ada diganti kata sandi
 <div class="box"><b>Yang otomatis mengikuti admin:</b> judul tab, deskripsi, pratinjau tautan, logo, ikon tab, ikon aplikasi ponsel, warna, <code>robots.txt</code>, <code>sitemap.xml</code>, <code>site.webmanifest</code>, dan halaman 404. Anda tidak perlu mengedit berkas apa pun.</div>
 <h3>7.1 Memperbarui versi template</h3>
 <pre>cd Project &amp;&amp; git pull
-cd api &amp;&amp; docker compose up -d --build</pre>
+docker compose up -d --build</pre>
 <p>Isi yang diubah lewat admin tersimpan di database dan <b>tidak tertimpa</b> oleh pembaruan.</p>
 
 <h2>8. Perawatan rutin dan pencadangan</h2>
@@ -330,7 +330,7 @@ tar czf gambar-$(date +%F).tgz assets/img</pre>
 <tr><td>Halaman admin tidak terbuka sama sekali</td><td>Server mati atau alamat salah. Di server: <code>docker compose ps</code>, lalu <code>docker compose logs --tail 50</code>.</td></tr>
 <tr><td>Formulir "Buat akun admin" muncul padahal sudah punya akun</td><td>Server terhubung ke database yang berbeda atau kosong. Jangan buat akun baru dulu. Periksa <code>DATABASE_URL</code> di <code>.env</code>, lalu <code>docker compose restart</code>.</td></tr>
 <tr><td>"Akun admin sudah ada" saat mencoba membuat akun</td><td>Sudah benar: jalur ini hanya untuk akun pertama. Masuk dengan akun yang ada. Untuk menambah admin atau mengatur ulang kata sandi, pakai menu <b>Akun → Kelola admin</b> (bagian 6.3).</td></tr>
-<tr><td>Formulir "Buat akun admin" meminta "Kode pemasangan"</td><td>Pemasangan memakai <code>SETUP_KEY</code> agar orang asing tidak bisa membuat akun pertama. Kodenya ada di berkas <code>api/.env</code> di server. Tanyakan pada pemasang.</td></tr>
+<tr><td>Formulir "Buat akun admin" meminta "Kode pemasangan"</td><td>Pemasangan memakai <code>SETUP_KEY</code> agar orang asing tidak bisa membuat akun pertama. Kodenya ada di berkas <code>backend/.env</code> di server. Tanyakan pada pemasang.</td></tr>
 <tr><td>Berkas cadangan ditolak saat dipulihkan</td><td>Berkas harus hasil <b>Unduh cadangan</b> dan tidak diubah isinya. Pesan warna berarti warna di dalam cadangan terlalu terang. Tidak ada isi yang berubah bila pemulihan ditolak.</td></tr>
 <tr><td>Ingin membatalkan semua perubahan</td><td>Menu <b>Akun</b> → <b>Kembalikan semua isi ke bawaan</b>. Pesan masuk tidak terhapus.</td></tr>
 </table>

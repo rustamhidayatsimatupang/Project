@@ -1,0 +1,19 @@
+# Akhir baris: berkas yang dijalankan di Linux/Docker HARUS memakai LF, apa pun pengaturan komputer pengembang.
+* text=auto
+*.sh        text eol=lf
+*.py        text eol=lf
+*.js        text eol=lf
+*.html      text eol=lf
+*.css       text eol=lf
+*.sql       text eol=lf
+*.yml       text eol=lf
+*.md        text eol=lf
+Dockerfile  text eol=lf
+.dockerignore text eol=lf
+.env.example text eol=lf
+# Skrip Windows memakai CRLF
+*.bat       text eol=crlf
+*.ps1       text eol=crlf
+# Biner: jangan diubah
+*.pdf       binary
+*.png       binary

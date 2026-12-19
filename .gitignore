@@ -13,7 +13,7 @@
 learn
 learn.pub
 
-# Hasil build (dibuat ulang dengan tools\buat-paket.ps1)
+# Hasil build (dibuat ulang dengan scripts\buat-paket.ps1)
 dist/
 
 __pycache__/

@@ -152,10 +152,10 @@ docker exec pelanggan1-db psql -U postgres \
 <h3>4.2 Cara B: PostgreSQL yang sudah ada</h3>
 <p>Bila server atau layanan database sudah tersedia, cukup buat pengguna dan database baru khusus pelanggan ini dengan perintah <code>CREATE USER</code> dan <code>CREATE DATABASE</code> yang sama. Jangan memakai akun administrator database untuk website.</p>
 <h3>4.3 Membuat tabel</h3>
-<p>Tabel dibuat dari berkas <code>db/schema.sql</code> di kode (diambil di langkah 5). Setelah kode diambil, jalankan sebagai pengguna pelanggan, bukan sebagai administrator:</p>
+<p>Tabel dibuat dari berkas <code>database/schema.sql</code> di kode (diambil di langkah 5). Setelah kode diambil, jalankan sebagai pengguna pelanggan, bukan sebagai administrator:</p>
 <pre>cd /opt/pelanggan1/Project
 docker exec -i pelanggan1-db env PGPASSWORD=SANDI_ACAK_DARI_ATAS \
-  psql -h 127.0.0.1 -U pelanggan1 -d pelanggan1 &lt; db/schema.sql</pre>
+  psql -h 127.0.0.1 -U pelanggan1 -d pelanggan1 &lt; database/schema.sql</pre>
 <p>Perintah ini aman dijalankan ulang: tabel yang sudah ada tidak diubah. Hasil akhirnya empat tabel: <code>contact_messages</code>, <code>site_settings</code>, <code>admin_users</code>, dan <code>admin_audit</code>.</p>
 
 <h2>5. Mengambil kode dan mengisi pengaturan</h2>
@@ -165,10 +165,10 @@ git clone https://github.com/rustamhidayatsimatupang/Project.git
 cd Project</pre>
 <div class="box"><b>Repositori publik.</b> Kode di GitHub bersifat publik dan <b>tidak memuat kata sandi atau rahasia apa pun</b>. Rahasia hanya ada di berkas <code>.env</code> yang dibuat di server, dan berkas itu dikecualikan dari Git.</div>
 <h3>5.2 Membuat berkas pengaturan <code>.env</code></h3>
-<pre>cd api
-cp .env.example .env
-chmod 600 .env
-nano .env</pre>
+<pre>cd Project
+cp backend/.env.example backend/.env
+chmod 600 backend/.env
+nano backend/.env</pre>
 <p>Isi setiap baris seperti berikut. <b>Tidak ada nilai bawaan yang aman</b>, semua harus diganti:</p>
 <table>
 <tr><th style="width:26%">Isian</th><th>Isi dengan</th></tr>
@@ -212,7 +212,7 @@ chown 10001:10001 /opt/pelanggan1/Project/assets/img</pre>
 <div class="warn">Untuk pelanggan sungguhan, ganti ke SMTP pelanggan dan hentikan Mailpit. Bila server memakai <code>network_mode: host</code>, Mailpit tetap terjangkau di <code>127.0.0.1:1025</code>. Nama pengirim bebas, misalnya <code>SMTP_FROM=RHTAM &lt;no-reply@namadomain.com&gt;</code>; untuk Mailpit domainnya tidak dicek. Untuk SMTP sungguhan, domain harus yang diizinkan server SMTP (Gmail menimpa alamat pengirim dengan akunnya, hanya nama tampilannya yang dipertahankan).</div>
 
 <h2>6. Menjalankan server</h2>
-<pre>cd /opt/pelanggan1/Project/api
+<pre>cd /opt/pelanggan1/Project
 docker compose up -d --build</pre>
 <p>Langkah pertama memakan beberapa menit karena mengunduh dan membangun gambar Docker. Setelah selesai, cek:</p>
 <pre>docker compose ps
@@ -238,7 +238,7 @@ curl http://127.0.0.1:8000/api/health</pre>
 <div class="warn"><b>Lakukan ini segera, sebelum alamat dibuka untuk umum.</b> Selama belum ada akun, siapa pun yang membuka <code>/admin</code> bisa membuat akun pertama (kecuali Anda memakai <code>SETUP_KEY</code>). Setelah satu akun ada, formulir ini ditutup selamanya. Kata sandi diketik sendiri di browser, tidak perlu lewat terminal.</div>
 <p>Pengujian pemasangan dari nol: tanpa kode atau dengan kode salah, pembuatan akun ditolak (kode 403). Dengan kode benar, akun terbentuk dan langsung masuk.</p>
 <p>Alternatif lewat terminal, bila pelanggan tidak punya akses browser ke server:</p>
-<pre>cd /opt/pelanggan1/Project/api
+<pre>cd /opt/pelanggan1/Project
 docker compose exec website-api python create_admin.py NAMA_PENGGUNA</pre>
 <p>Setelah masuk, tambahkan admin lain di menu <b>Akun → Kelola admin</b>. Semua cara memakai admin ada di <i>Manual Operasional</i>.</p>
 
@@ -273,11 +273,11 @@ systemctl reload caddy</pre>
 <tr><td class="ok">Otomatis</td><td>Kata sandi admin di-hash (scrypt)</td><td>Tidak bisa dibaca kembali, termasuk oleh Anda. Lupa kata sandi = diatur ulang (bagian 6 Manual Operasional).</td></tr>
 <tr><td class="ok">Otomatis</td><td>Cookie sesi <code>HttpOnly</code> dan <code>SameSite=strict</code>, <code>Secure</code> bila HTTPS</td><td>Sesi habis dalam 8 jam. Akun yang dihapus langsung kehilangan sesinya.</td></tr>
 <tr><td class="ok">Otomatis</td><td>Pembatasan percobaan login (8 per 5 menit per IP) dan formulir (5 per menit)</td><td>Isi <code>TRUST_PROXY=1</code> bila di belakang pengaman agar IP yang dihitung adalah IP pengunjung.</td></tr>
-<tr><td class="ok">Otomatis</td><td>Folder internal tidak bisa diunduh</td><td><code>api</code>, <code>db</code>, <code>docs</code>, <code>.env</code>, <code>.py</code>, <code>.sql</code> menjawab 404 (diuji).</td></tr>
+<tr><td class="ok">Otomatis</td><td>Folder internal tidak bisa diunduh</td><td>Hanya folder <code>frontend/</code> yang disajikan. <code>backend/</code>, <code>database/</code>, <code>docs/</code>, <code>scripts/</code>, <code>tests/</code>, dan <code>.env</code> berada di luarnya dan menjawab 404, termasuk dengan trik <code>..</code> (diuji otomatis).</td></tr>
 <tr><td class="no">Anda</td><td>Database hanya di <code>127.0.0.1</code></td><td>Cek: <code>ss -tlnp | grep 5432</code> harus menampilkan <code>127.0.0.1:5432</code>, bukan <code>0.0.0.0</code>.</td></tr>
 <tr><td class="no">Anda</td><td>Firewall hanya membuka yang perlu</td><td>Pola A: 22, 80, 443. Cek dengan <code>firewall-cmd --list-all</code>. Tutup port yang tidak dipakai.</td></tr>
 <tr><td class="no">Anda</td><td>SSH dengan kunci, bukan kata sandi</td><td>Lihat 9.1.</td></tr>
-<tr><td class="no">Anda</td><td>Berkas <code>.env</code> berizin 600</td><td><code>ls -l api/.env</code> harus <code>-rw-------</code>.</td></tr>
+<tr><td class="no">Anda</td><td>Berkas <code>.env</code> berizin 600</td><td><code>ls -l backend/.env</code> harus <code>-rw-------</code>.</td></tr>
 <tr><td class="no">Anda</td><td>Pembaruan keamanan sistem operasi</td><td>Jalankan pembaruan paket secara berkala (mis. <code>dnf update</code> di RHEL).</td></tr>
 <tr><td class="no">Anda</td><td>HTTPS</td><td>Lihat bagian 8.</td></tr>
 </table>
@@ -308,8 +308,8 @@ PermitRootLogin prohibit-password</pre>
 <h3>10.2 Memperbarui versi template</h3>
 <pre>cd /opt/pelanggan1/Project
 git pull
-cd api &amp;&amp; docker compose up -d --build</pre>
-<p>Isi yang diubah admin tersimpan di database dan <b>tidak tertimpa</b> oleh pembaruan. Bila ada tabel baru, jalankan ulang <code>db/schema.sql</code> (langkah 4.3, aman dijalankan ulang). Setelah pembaruan, cek <code>/api/health</code> dan buka admin.</p>
+docker compose up -d --build</pre>
+<p>Isi yang diubah admin tersimpan di database dan <b>tidak tertimpa</b> oleh pembaruan. Bila ada tabel baru, jalankan ulang <code>database/schema.sql</code> (langkah 4.3, aman dijalankan ulang). Setelah pembaruan, cek <code>/api/health</code> dan buka admin.</p>
 <h3>10.3 Memulihkan</h3>
 <pre>docker exec -i pelanggan1-db psql -U postgres pelanggan1 &lt; cadangan-TANGGAL.sql
 tar xzf gambar-TANGGAL.tgz -C /</pre>
@@ -337,7 +337,7 @@ ssh root@SERVER_PELANGGAN chown -R 10001:10001 /opt/pelanggan1/Project/assets/im
 <tr><td><code>docker compose up</code> gagal saat membangun, tidak bisa mengunduh paket</td><td>Server tidak bisa menjangkau internet atau DNS bermasalah. Cek <code>curl -I https://pypi.org</code>. Pemasangan rujukan memakai jaringan host saat membangun (<code>network: host</code> di <code>docker-compose.yml</code>) untuk mengatasi DNS bridge Docker yang bermasalah.</td></tr>
 <tr><td><code>/api/health</code> tidak menjawab</td><td>Lihat <code>docker compose logs --tail 50</code>. Penyebab umum: <code>DATABASE_URL</code> salah, database belum jalan, atau port 8000 sudah dipakai program lain (<code>ss -tlnp | grep 8000</code>).</td></tr>
 <tr><td>Log menyebut <code>password authentication failed</code></td><td>Kata sandi atau nama pengguna di <code>DATABASE_URL</code> tidak sama dengan yang dibuat di langkah 4. Perbaiki <code>.env</code>, lalu <code>docker compose up -d</code>.</td></tr>
-<tr><td><code>/api/health</code> menjawab <code>{"success":true}</code> tetapi admin kosong atau error</td><td>Tabel belum dibuat. Jalankan <code>db/schema.sql</code> (langkah 4.3).</td></tr>
+<tr><td><code>/api/health</code> menjawab <code>{"success":true}</code> tetapi admin kosong atau error</td><td>Tabel belum dibuat. Jalankan <code>database/schema.sql</code> (langkah 4.3).</td></tr>
 <tr><td>Unggah gambar gagal, "Permission denied"</td><td>Folder <code>assets/img</code> belum dimiliki pengguna 10001: <code>chown 10001:10001 assets/img</code>.</td></tr>
 <tr><td>Sistem berkas menolak atau "Permission denied" saat wadah membaca folder website di server dengan SELinux</td><td>Pada server rujukan (RHEL 8, SELinux enforcing) pemasangan berjalan tanpa penyesuaian. Bila di server lain muncul penolakan akibat SELinux, tambahkan <code>:z</code> pada volume di <code>docker-compose.yml</code> (mis. <code>..:/site:ro,z</code>). Ini belum diuji, jadi periksa hasilnya.</td></tr>
 <tr><td>Formulir "Buat akun admin" tidak muncul, yang tampil formulir masuk</td><td>Akun sudah pernah dibuat. Masuk dengan akun itu, atau atur ulang dengan <code>create_admin.py</code>.</td></tr>

@@ -1,0 +1,15 @@
+# Image hanya memuat backend/ dan admin/. Rahasia dan berkas lain tidak ikut.
+.git
+.env
+**/.env
+**/.env.*
+!**/.env.example
+**/__pycache__
+frontend
+docs
+tests
+database
+scripts
+dist
+*.pdf
+*.md
