@@ -66,6 +66,8 @@ Ada dua cara. Tidak ada yang perlu diinstal, dan tidak ada langkah *compile* kar
 
 **2. Langsung klik dua kali `frontend/index.html`.** Bisa dipakai untuk melihat sekilas, tanpa server.
 
+> **Halaman admin tidak bisa dibuka dengan cara ini.** `admin/index.html` tidak boleh dibuka dengan klik dua kali atau lewat `file:///`, dan `scripts\jalankan.bat` hanya menyajikan website publik (`frontend/`). Panel admin memakai alamat absolut (`/admin/...`), modul JavaScript, dan API, jadi hanya berfungsi lewat server di `backend/`: buka `http://ALAMAT_SERVER:8000/admin` (atau `http://localhost:8000/admin` bila server dijalankan di komputer yang sama dengan `docker compose up -d --build`). Bila tetap dibuka dari berkas, halaman menampilkan penjelasan ini, bukan layar kosong.
+
 Untuk memilih bahasa lewat alamat: `?lang=en` (Inggris) atau `?lang=id` (Indonesia).
 
 ## Membuat paket untuk dipublikasikan
