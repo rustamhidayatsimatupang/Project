@@ -1,4 +1,7 @@
--- Skema database website (PostgreSQL). Jalankan sebagai website_user di database "website".
+-- Skema database website (PostgreSQL), satu-satunya sumber struktur tabel. Aman dijalankan ulang (IF NOT EXISTS).
+-- Jalankan sebagai website_user di database "website":  psql -U website_user -d website -f database/schema.sql
+
+-- Pesan dari formulir kontak website (dibaca di menu "Pesan masuk").
 CREATE TABLE IF NOT EXISTS contact_messages (
   id         SERIAL PRIMARY KEY,
   name       VARCHAR(120) NOT NULL,
@@ -14,12 +17,14 @@ CREATE TABLE IF NOT EXISTS contact_messages (
 -- Halaman admin: perubahan isi website disimpan sebagai pasangan kunci-nilai.
 -- Hanya nilai yang DIUBAH yang disimpan; sisanya memakai bawaan js/variabel.js.
 -- ---------------------------------------------------------------
+-- Isi website yang diubah admin (kunci -> nilai).
 CREATE TABLE IF NOT EXISTS site_settings (
   key        VARCHAR(120) PRIMARY KEY,
   value      JSONB NOT NULL,
   updated_at TIMESTAMP DEFAULT now()
 );
 
+-- Akun admin. Kata sandi hanya disimpan sebagai hash scrypt.
 CREATE TABLE IF NOT EXISTS admin_users (
   id            SERIAL PRIMARY KEY,
   username      VARCHAR(60) UNIQUE NOT NULL,
@@ -27,6 +32,7 @@ CREATE TABLE IF NOT EXISTS admin_users (
   created_at    TIMESTAMP DEFAULT now()
 );
 
+-- Catatan audit: siapa masuk, mengubah, atau menghapus apa.
 CREATE TABLE IF NOT EXISTS admin_audit (
   id         SERIAL PRIMARY KEY,
   username   VARCHAR(60),
@@ -42,6 +48,7 @@ ALTER TABLE contact_messages ADD COLUMN IF NOT EXISTS is_read BOOLEAN DEFAULT FA
 -- Token reset TIDAK disimpan; hanya hash-nya. Berlaku singkat dan sekali pakai.
 -- ---------------------------------------------------------------
 ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS email VARCHAR(200);
+-- Tautan reset kata sandi (sekali pakai, hanya hash token yang disimpan).
 CREATE TABLE IF NOT EXISTS password_resets (
   id         SERIAL PRIMARY KEY,
   username   VARCHAR(60) NOT NULL,
