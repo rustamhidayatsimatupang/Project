@@ -129,3 +129,7 @@ input[type=color] { width:46px; height:36px; padding:2px; border:1px solid #c7d2
 .empty-note { padding:10px 2px; margin:0; }
 .btn:disabled { opacity:.55; cursor:not-allowed; }
 .okmsg { color:#0a6b3a; min-height:1.2em; font-size:.92em; }
+
+/* Kolom yang salah diisi pada formulir masuk/daftar */
+.login-card input[aria-invalid="true"] { border-color: var(--bad); box-shadow: 0 0 0 2px rgba(180, 35, 24, .18); }
+#su-go[disabled] { opacity: .7; cursor: progress; }

@@ -209,7 +209,7 @@ chown 10001:10001 /opt/pelanggan1/Project/assets/img</pre>
 <pre>docker run -d --name mailpit --restart unless-stopped \
   -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 axllent/mailpit</pre>
 <p>Isi <code>.env</code>: <code>SMTP_HOST=127.0.0.1</code>, <code>SMTP_PORT=1025</code>, <code>SMTP_SECURITY=none</code>. Lihat email di <code>http://127.0.0.1:8025</code> lewat terowongan SSH: <code>ssh -L 8025:127.0.0.1:8025 pengguna@server</code>. Port itu <b>sengaja hanya di loopback</b>, jangan dibuka ke jaringan.</p>
-<div class="warn">Untuk pelanggan sungguhan, ganti ke SMTP pelanggan dan hentikan Mailpit. Bila server memakai <code>network_mode: host</code>, Mailpit tetap terjangkau di <code>127.0.0.1:1025</code>.</div>
+<div class="warn">Untuk pelanggan sungguhan, ganti ke SMTP pelanggan dan hentikan Mailpit. Bila server memakai <code>network_mode: host</code>, Mailpit tetap terjangkau di <code>127.0.0.1:1025</code>. Nama pengirim bebas, misalnya <code>SMTP_FROM=RHTAM &lt;no-reply@namadomain.com&gt;</code>; untuk Mailpit domainnya tidak dicek. Untuk SMTP sungguhan, domain harus yang diizinkan server SMTP (Gmail menimpa alamat pengirim dengan akunnya, hanya nama tampilannya yang dipertahankan).</div>
 
 <h2>6. Menjalankan server</h2>
 <pre>cd /opt/pelanggan1/Project/api
@@ -232,7 +232,7 @@ curl http://127.0.0.1:8000/api/health</pre>
 <ol>
 <li>Buka <code>http://ALAMAT_SERVER:8000/admin</code> di browser (atau alamat domain bila HTTPS sudah terpasang).</li>
 <li>Karena belum ada akun, yang tampil adalah formulir <b>Buat akun admin</b>. Bila <code>SETUP_KEY</code> diisi, ada kolom tambahan <b>Kode pemasangan</b>. Isi dengan nilainya dari <code>.env</code>.</li>
-<li>Isi nama pengguna, kata sandi (minimal 8 karakter) dan ulangi, lalu <b>alamat email dan ulangi alamat email</b> (wajib). Tekan <b>Buat akun dan masuk</b>.</li>
+<li>Isi nama pengguna, kata sandi (minimal 8 karakter) dan ulangi, lalu <b>alamat email dan ulangi alamat email</b> (wajib). Tekan <b>Kirim tautan konfirmasi</b>; bila ada isian yang kurang atau salah, pesan yang jelas muncul dan kolomnya ditandai.</li>
 <li><b>Akun belum dibuat saat itu.</b> Kami mengirim tautan konfirmasi ke email tersebut. Buka tautan itu (berlaku 24 jam, sekali pakai) dan akun langsung dibuat serta Anda masuk. <b>Langkah 5.4 (SMTP) harus selesai lebih dulu</b>; bila SMTP belum diisi, halaman menolak dengan pesan jelas dan tidak membuat akun.</li>
 </ol>
 <div class="warn"><b>Lakukan ini segera, sebelum alamat dibuka untuk umum.</b> Selama belum ada akun, siapa pun yang membuka <code>/admin</code> bisa membuat akun pertama (kecuali Anda memakai <code>SETUP_KEY</code>). Setelah satu akun ada, formulir ini ditutup selamanya. Kata sandi diketik sendiri di browser, tidak perlu lewat terminal.</div>

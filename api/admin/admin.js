@@ -366,7 +366,7 @@
 
   function usersCard() {
     const list = el('div', { class: 'userlist' }), msg = el('div', { class: 'err' });
-    const ne = el('input', { type: 'email', autocomplete: 'off', placeholder: 'email (wajib, untuk verifikasi dan reset kata sandi)' }), nu = el('input', { autocomplete: 'off', placeholder: 'nama pengguna baru' }), np = el('input', { type: 'password', autocomplete: 'new-password', placeholder: 'kata sandi (min. 8 karakter)' });
+    const ne = el('input', { type: 'email', autocomplete: 'off', placeholder: 'nama@perusahaan.com' }), nu = el('input', { autocomplete: 'off', placeholder: 'nama pengguna baru' }), np = el('input', { type: 'password', autocomplete: 'new-password', placeholder: 'kata sandi (min. 8 karakter)' });
     async function refresh() {
       list.innerHTML = '';
       try {
@@ -378,7 +378,7 @@
               el('div', { class: 'muted', text: (u.email ? u.email + (u.verified ? ' (terverifikasi)' : ' (BELUM diverifikasi: belum bisa dipakai untuk reset)') : 'belum ada email') + ' · dibuat ' + u.created_at })),
             el('div', { class: 'item-actions' },
               el('button', { class: 'btn small', type: 'button', text: u.email ? 'Ubah email' : 'Isi email', onclick: async () => {
-                const p = prompt('Alamat email baru untuk "' + u.username + '" (wajib; akan dikirimi tautan verifikasi):', u.email || ''); if (p == null) return;
+                const p = prompt('Alamat email baru untuk "' + u.username + '" (akan dikirimi tautan verifikasi):', u.email || ''); if (p == null) return;
                 if (!p.trim()) { toast('Email wajib diisi dan tidak boleh dikosongkan.', 'bad'); return; }
                 try { const r = await api('/api/admin/users/' + encodeURIComponent(u.username) + '/email', { method: 'POST', body: JSON.stringify({ email: p.trim() }) }); toast(r.changed ? (r.verification_sent ? 'Email disimpan. Tautan verifikasi dikirim ke ' + p.trim() + '.' : 'Email disimpan, tetapi belum bisa dikirim (SMTP belum aktif).') : 'Email tidak berubah.', 'good'); refresh(); } catch (e) { toast(e.message, 'bad'); } } }),
               (u.email && !u.verified) ? el('button', { class: 'btn small', type: 'button', text: 'Kirim ulang verifikasi', onclick: async () => {
@@ -402,7 +402,7 @@
       try { await api('/api/admin/users', { method: 'POST', body: JSON.stringify({ username: nu.value.trim(), password: np.value, email: ne.value.trim() }) }); nu.value = np.value = ne.value = ''; toast('Admin ditambahkan.', 'good'); refresh(); } catch (e) { msg.textContent = e.message; } } });
     return el('div', { class: 'card' }, el('h3', { text: 'Kelola admin' }),
       el('p', { class: 'hint', text: 'Satu akun untuk tiap orang. Akun yang dihapus langsung tidak bisa dipakai lagi, termasuk bila orangnya sedang masuk.' }),
-      list, el('div', { class: 'grid' }, el('div', { class: 'field' }, el('label', { text: 'Admin baru' }), nu), el('div', { class: 'field' }, el('label', { text: 'Kata sandi' }), np), el('div', { class: 'field full' }, el('label', { text: 'Email (wajib, akan diverifikasi)' }), ne)), msg, el('div', { class: 'item-actions' }, add));
+      list, el('div', { class: 'grid' }, el('div', { class: 'field' }, el('label', { text: 'Admin baru' }), nu), el('div', { class: 'field' }, el('label', { text: 'Kata sandi' }), np), el('div', { class: 'field full' }, el('label', { text: 'Email' }), ne)), msg, el('div', { class: 'item-actions' }, add));
   }
 
   function emailCard() {
@@ -539,7 +539,7 @@
     if (m) { verifyToken = m[1]; history.replaceState(null, '', location.pathname + location.search); }
   })();
   let recovery = { email: false, key: false };
-  const LOGIN_FORMS = ['#login-form', '#setup-form', '#mail-form', '#newpw-form', '#forgot-form'];
+  const LOGIN_FORMS = ['#login-form', '#setup-form', '#su-done', '#mail-form', '#newpw-form', '#forgot-form'];
   function showOnly(sel) { LOGIN_FORMS.forEach((f) => { $(f).hidden = f !== sel; }); }
   async function showLogin() {
     $('#app-view').hidden = true; $('#login-view').hidden = false;
@@ -600,23 +600,32 @@
       $('#fg-key').value = $('#fg-pass').value = $('#fg-pass2').value = ''; showApp();
     } catch (x) { err.textContent = x.message; }
   });
+  // Formulir daftar akun pertama. Validasi bawaan browser dimatikan (novalidate) supaya SEMUA kekurangan isian
+  // tampil sebagai pesan yang jelas dan kolom yang bermasalah ditandai, bukan gelembung kecil yang mudah terlewat.
   $('#setup-form').addEventListener('submit', async (e) => {
-    e.preventDefault(); const err = $('#su-err'); err.textContent = '';
-    if ($('#su-pass').value.length < 8) { err.textContent = 'Kata sandi minimal 8 karakter.'; return; }
-    if ($('#su-pass').value !== $('#su-pass2').value) { err.textContent = 'Pengulangan kata sandi tidak sama.'; return; }
-    const em = $('#su-email').value.trim(), em2 = $('#su-email2').value.trim();
-    if (!em) { err.textContent = 'Alamat email wajib diisi.'; return; }
-    if (em.toLowerCase() !== em2.toLowerCase()) { err.textContent = 'Pengulangan alamat email tidak sama.'; return; }
+    e.preventDefault();
+    const err = $('#su-err'), go = $('#su-go'); err.className = 'err'; err.textContent = '';
+    const f = { user: $('#su-user'), pass: $('#su-pass'), pass2: $('#su-pass2'), em: $('#su-email'), em2: $('#su-email2') };
+    Object.values(f).forEach((x) => x.removeAttribute('aria-invalid'));
+    const bad = (field, msg) => { field.setAttribute('aria-invalid', 'true'); err.textContent = msg; field.focus(); };
+    const user = f.user.value.trim(), em = f.em.value.trim(), em2 = f.em2.value.trim();
+    if (user.length < 3) return bad(f.user, user ? 'Nama pengguna minimal 3 karakter (huruf, angka, titik, strip, garis bawah).' : 'Nama pengguna belum diisi.');
+    if (!/^[A-Za-z0-9_.-]+$/.test(user)) return bad(f.user, 'Nama pengguna hanya boleh huruf, angka, titik, strip, dan garis bawah.');
+    if (!f.pass.value) return bad(f.pass, 'Kata sandi belum diisi.');
+    if (f.pass.value.length < 8) return bad(f.pass, 'Kata sandi minimal 8 karakter.');
+    if (f.pass.value !== f.pass2.value) return bad(f.pass2, 'Pengulangan kata sandi tidak sama.');
+    if (!em) return bad(f.em, 'Alamat email belum diisi.');
+    if (!f.em.checkValidity()) return bad(f.em, 'Alamat email tidak valid. Contoh: nama@perusahaan.com');
+    if (em.toLowerCase() !== em2.toLowerCase()) return bad(f.em2, 'Pengulangan alamat email tidak sama.');
+    go.disabled = true; go.textContent = 'Mengirim email…';
     try {
-      const r = await api('/api/admin/setup', { method: 'POST', body: JSON.stringify({ username: $('#su-user').value.trim(), password: $('#su-pass').value, key: $('#su-key').value, email: em, email_confirm: em2 }) });
-      $('#su-pass').value = $('#su-pass2').value = $('#su-key').value = '';
-      // Akun belum dibuat: tunggu tautan di email diklik. Formulir dikunci agar tidak dikirim berulang.
-      err.className = 'okmsg'; err.textContent = r.message || 'Tautan konfirmasi dikirim ke email Anda. Buka tautannya untuk membuat akun.';
-      $('#setup-form').querySelectorAll('input, button').forEach((x) => { x.disabled = true; });
-      const again = el('button', { class: 'linkbtn', type: 'button', text: 'Salah ketik atau email tidak masuk? Daftar ulang', onclick: () => location.reload() });
-      $('#setup-form').append(again);
-    } catch (x) { err.className = 'err'; err.textContent = x.message; }
+      const r = await api('/api/admin/setup', { method: 'POST', body: JSON.stringify({ username: user, password: f.pass.value, key: $('#su-key').value, email: em, email_confirm: em2 }) });
+      f.pass.value = f.pass2.value = $('#su-key').value = '';
+      $('#su-done-mail').textContent = em; $('#setup-form').hidden = true; $('#su-done').hidden = false;
+    } catch (x) { err.textContent = x.message; }
+    finally { go.disabled = false; go.textContent = 'Kirim tautan konfirmasi'; }
   });
+  $('#su-redo').addEventListener('click', () => { $('#su-done').hidden = true; $('#setup-form').hidden = false; $('#su-user').focus(); });
   async function showApp() { $('#login-view').hidden = true; $('#app-view').hidden = false; await load(); render(); try { const m = await api('/api/admin/messages'); updateBadge(m.messages.filter((x) => !x.is_read).length); } catch (e) { /* abaikan */ } }
 
   $('#login-form').addEventListener('submit', async (e) => {

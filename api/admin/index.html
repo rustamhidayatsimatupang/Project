@@ -59,18 +59,26 @@
   </form>
 
   <!-- Hanya tampil selama belum ada akun admin sama sekali -->
-  <form id="setup-form" class="login-card" autocomplete="off" hidden>
+  <form id="setup-form" class="login-card" autocomplete="off" novalidate hidden>
     <h1>Buat akun admin</h1>
-    <p class="muted">Belum ada akun admin. Buat yang pertama sekarang. Kata sandi hanya Anda yang tahu.</p>
+    <p class="muted">Belum ada akun admin. Isi data di bawah. Kami akan mengirim tautan konfirmasi ke email Anda; akun dibuat setelah tautan itu dibuka.</p>
     <label id="su-key-wrap" hidden>Kode pemasangan (dari berkas .env) <input id="su-key" type="password" autocomplete="off"></label>
-    <label>Nama pengguna <input id="su-user" autocomplete="username" minlength="3" required></label>
-    <label>Kata sandi (minimal 8 karakter) <input id="su-pass" type="password" autocomplete="new-password" minlength="8" required></label>
-    <label>Ulangi kata sandi <input id="su-pass2" type="password" autocomplete="new-password" minlength="8" required></label>
-    <label>Alamat email (wajib, untuk reset kata sandi) <input id="su-email" type="email" autocomplete="email" required></label>
-    <label>Ulangi alamat email <input id="su-email2" type="email" autocomplete="off" required></label>
+    <label>Nama pengguna <input id="su-user" autocomplete="username"></label>
+    <label>Kata sandi (minimal 8 karakter) <input id="su-pass" type="password" autocomplete="new-password"></label>
+    <label>Ulangi kata sandi <input id="su-pass2" type="password" autocomplete="new-password"></label>
+    <label>Alamat email <input id="su-email" type="email" autocomplete="email"></label>
+    <label>Ulangi alamat email <input id="su-email2" type="email" autocomplete="off"></label>
     <div id="su-err" class="err" role="alert"></div>
-    <button class="btn primary" type="submit">Buat akun dan masuk</button>
+    <button id="su-go" class="btn primary" type="submit">Kirim tautan konfirmasi</button>
   </form>
+
+  <!-- Sesudah pendaftaran dikirim: menunggu tautan di email dibuka -->
+  <div id="su-done" class="login-card" hidden>
+    <h1>Cek email Anda</h1>
+    <p class="muted">Kami mengirim tautan konfirmasi ke <b id="su-done-mail"></b>.</p>
+    <p class="muted">Buka email itu (periksa juga folder spam) lalu klik tautannya. <b>Akun baru dibuat dan Anda masuk setelah tautan dibuka.</b> Tautan berlaku 24 jam.</p>
+    <button id="su-redo" class="linkbtn" type="button">Salah alamat atau email tidak masuk? Daftar ulang</button>
+  </div>
 </div>
 
 <!-- Aplikasi admin -->
