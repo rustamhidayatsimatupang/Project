@@ -93,11 +93,10 @@ try {
         $rel = $rel -replace '/', '\'
         $full = [IO.Path]::GetFullPath((Join-Path $Root $rel))
 
-        # Cegah akses di luar folder proyek (path traversal) dan folder alat bantu.
+        # Cegah akses di luar folder website (path traversal). $Root hanya frontend/, jadi kode dan skrip tidak ikut tersaji.
         $inRoot = $full.StartsWith($Root + '\', [StringComparison]::OrdinalIgnoreCase) -or $full -eq $Root
-        $hidden = $full.StartsWith((Join-Path $Root 'tools') + '\', [StringComparison]::OrdinalIgnoreCase)
 
-        if (-not $inRoot -or $hidden) {
+        if (-not $inRoot) {
           $status = 403
           Send-Text $ctx 403 '403 Forbidden'
         } else {
