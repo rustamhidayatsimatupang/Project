@@ -6,9 +6,10 @@ Semua uji berjalan terhadap **server uji terpisah** (database, Mailpit, dan API 
 tests/
 ├── api/
 │   ├── site-and-admin.sh      Website publik, berkas admin, keamanan folder (kode dan .env tidak bisa diunduh), semua rute API wajib login, formulir kontak, header keamanan
+│   ├── email-settings.sh      Pengaturan email di admin: validasi, sandi terenkripsi (tidak bocor), templat dipakai di email nyata, kembalikan ke bawaan
 │   └── reset-password.sh      Lupa kata sandi: pesan jelas, tautan tidak mati saat tombol ditekan ulang, SMTP rusak, masa berlaku 30 menit, pembatas
 └── browser/
-    ├── admin-ui.js            Panel admin di Chrome: masuk, mata sandi, lupa sandi, 13 menu, simpan isian, kartu Akun, keluar
+    ├── admin-ui.js            Panel admin di Chrome: masuk, mata sandi, lupa sandi, 13 menu, simpan isian, pindah menu dengan dialog simpan/buang/batal, warna bebas, kartu Akun (Email server dan Templat email), keluar
     ├── proxy.py               Penyisip skrip uji ke halaman /admin (hanya untuk server uji)
     └── run.sh                 Menyiapkan akun uji dan proxy (siapkan | bersih)
 ```
@@ -34,6 +35,7 @@ docker run -d --name uji-api --network ujinet -p 127.0.0.1:8330:8000 -v "$PWD/fr
 ```
 bash tests/api/site-and-admin.sh      # harus berakhir "HASIL: N lulus, 0 gagal"
 bash tests/api/reset-password.sh      # harus berakhir "HASIL: N lulus, 0 gagal"
+bash tests/api/email-settings.sh      # butuh Mailpit uji; variabel MPHOST = nama Mailpit di jaringan uji
 bash tests/browser/run.sh siapkan     # lalu buka Chrome ke alamat proxy (port 8340); hasil ada di <pre id="hasil">
 bash tests/browser/run.sh bersih
 ```

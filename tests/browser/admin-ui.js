@@ -148,9 +148,57 @@
       // ---------- menu Akun: semua kartu
       const iAkun = $$('#nav button').findIndex((b) => /Akun/.test(b.textContent)); $$('#nav button')[iAkun].click(); await sleep(900);
       const judul = $$('#content .card h3').map((h) => h.textContent);
-      for (const k of ['Ganti kata sandi', 'Kelola admin', 'Email server', 'Batas permintaan reset kata sandi', 'Cadangkan dan pulihkan isi', 'Mulai dari awal']) t('kartu "' + k + '" tampil', judul.includes(k), judul.join('|'));
+      for (const k of ['Ganti kata sandi', 'Kelola admin', 'Email server', 'Templat email', 'Batas permintaan reset kata sandi', 'Cadangkan dan pulihkan isi', 'Mulai dari awal']) t('kartu "' + k + '" tampil', judul.includes(k), judul.join('|'));
       t('Kelola admin menampilkan akun saya', /\(Anda\)/.test($('#content').innerText) && /terverifikasi/.test($('#content').innerText));
-      t('Email server menampilkan status', /Server email:|BELUM diatur/.test($('#content').innerText));
+      t('Email server menampilkan status', /Email AKTIF:|Email BELUM aktif:/.test($('#content').innerText));
+      const kartu = (judul) => $$('#content .card').find((c) => c.querySelector('h3') && c.querySelector('h3').textContent === judul);
+      const ks = kartu('Email server');
+      t('kartu Email server punya kolom server, port, pengamanan, akun, sandi, pengirim, alamat website', ks && ks.querySelectorAll('input, select').length === 7, String(ks && ks.querySelectorAll('input, select').length));
+      const sandi = ks.querySelector('input[type=password]');
+      t('kolom sandi SMTP bertipe password dan kosong (sandi tidak dikirim balik ke browser)', !!sandi && sandi.value === '');
+      const dlmHalaman = (await (await fetch('/api/admin/email-settings')).text());
+      t('API pengaturan email tidak memuat sandi', !/"password":/.test(dlmHalaman) && /"password_state"/.test(dlmHalaman));
+      // isi lewat formulir sungguhan lalu simpan
+      const kolom = ks.querySelectorAll('input:not([type=password]), select');
+      const ket = (i, v) => { kolom[i].value = v; kolom[i].dispatchEvent(new Event('input', { bubbles: true })); kolom[i].dispatchEvent(new Event('change', { bubbles: true })); };
+      const hostAwal = kolom[0].value || kolom[0].placeholder;
+      const portAwal = kolom[1].value;
+      ket(1, '2525');
+      $$('button', ks).find((b) => /Simpan pengaturan email/.test(b.textContent)).click();
+      await until(() => /Tersimpan/.test(ks.innerText), 4000);
+      t('simpan pengaturan email lewat formulir: pesan tersimpan', /Tersimpan/.test(ks.innerText), ks.innerText.slice(-120));
+      const sesudah = await (await fetch('/api/admin/email-settings')).json();
+      t('port tersimpan di server', sesudah.smtp.port === 2525, String(sesudah.smtp.port));
+      ket(1, '1025'); $$('button', ks).find((b) => /Simpan pengaturan email/.test(b.textContent)).click();
+      await until(() => /Tersimpan/.test(ks.innerText), 4000);
+      // kesalahan isian: pesan jelas, tidak tersimpan
+      ket(0, 'http://salah.example.com'); $$('button', ks).find((b) => /Simpan pengaturan email/.test(b.textContent)).click();
+      await until(() => /tidak sah/.test(ks.innerText), 4000);
+      t('server SMTP salah: pesan jelas di kartu', /Server SMTP tidak sah/.test(ks.innerText), ks.innerText.slice(-140));
+      ket(0, '');
+
+      // kartu Templat email
+      const kt = kartu('Templat email');
+      await until(() => kt.querySelectorAll('.tpl').length === 3, 4000);
+      t('kartu Templat email: 3 templat (pendaftaran, reset, verifikasi)', kt.querySelectorAll('.tpl').length === 3, String(kt.querySelectorAll('.tpl').length));
+      t('kartu Templat email menjelaskan penanda {nama} {tautan} {berlaku} {website}', /\{nama\}/.test(kt.innerText) && /\{tautan\}/.test(kt.innerText) && /\{berlaku\}/.test(kt.innerText) && /\{website\}/.test(kt.innerText));
+      const tpl = kt.querySelector('.tpl[data-kind="signup"]'); const tj = tpl.querySelector('input'), tb = tpl.querySelector('textarea');
+      const judulAsli = tj.value;
+      tj.value = 'Selamat datang {nama} UJI'; tb.value = 'Tanpa tautan';
+      $$('button', tpl).find((b) => /Simpan templat/.test(b.textContent)).click();
+      await until(() => /wajib memuat/.test(tpl.innerText), 4000);
+      t('templat tanpa {tautan}: ditolak dengan pesan jelas', /wajib memuat \{tautan\}/.test(tpl.innerText), tpl.innerText.slice(-140));
+      tb.value = 'Halo {nama}, buka {tautan} dalam {berlaku}.';
+      $$('button', tpl).find((b) => /Simpan templat/.test(b.textContent)).click();
+      await until(() => /diubah/.test(kt.querySelector('.tpl[data-kind="signup"] h4').textContent), 4000);
+      t('templat sah: tersimpan dan ditandai "(diubah)"', /\(diubah\)/.test(kt.querySelector('.tpl[data-kind="signup"] h4').textContent));
+      const tersimpanTpl = await (await fetch('/api/admin/email-settings')).json();
+      t('templat tersimpan di server', tersimpanTpl.templates.signup.subject === 'Selamat datang {nama} UJI' && tersimpanTpl.templates.signup.custom === true);
+      window.confirm = () => true;
+      $$('button', kt.querySelector('.tpl[data-kind="signup"]')).find((b) => /Kembalikan ke bawaan/.test(b.textContent)).click();
+      await until(() => /\(bawaan\)/.test(kt.querySelector('.tpl[data-kind="signup"] h4').textContent), 4000);
+      const kembaliTpl = await (await fetch('/api/admin/email-settings')).json();
+      t('Kembalikan ke bawaan: templat kembali dan judul asli pulih', kembaliTpl.templates.signup.custom === false && kembaliTpl.templates.signup.subject === judulAsli, kembaliTpl.templates.signup.subject);
       const lim = $('#content input[type=number][max="20"]'); t('kartu batas menampilkan angka 1-20', !!lim && Number(lim.value) >= 1 && Number(lim.value) <= 20, lim && lim.value);
 
       // ---------- pesan masuk
