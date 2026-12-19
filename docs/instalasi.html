@@ -230,7 +230,7 @@ curl http://127.0.0.1:8000/api/health</pre>
 
 <h2>7. Membuat akun admin pertama</h2>
 <ol>
-<li>Buka <code>http://ALAMAT_SERVER:8000/admin</code> di browser (atau alamat domain bila HTTPS sudah terpasang).</li>
+<li>Buka <code>http://ALAMAT_SERVER:8000/admin</code> di browser (atau alamat domain bila HTTPS sudah terpasang). Jangan membuka <code>admin/index.html</code> dengan klik dua kali: halaman admin hanya berfungsi lewat server, karena memakai API dan modul JavaScript.</li>
 <li>Karena belum ada akun, yang tampil adalah formulir <b>Buat akun admin</b>. Bila <code>SETUP_KEY</code> diisi, ada kolom tambahan <b>Kode pemasangan</b>. Isi dengan nilainya dari <code>.env</code>.</li>
 <li>Isi nama pengguna, kata sandi (minimal 8 karakter) dan ulangi, lalu <b>alamat email dan ulangi alamat email</b> (wajib). Tekan <b>Kirim tautan konfirmasi</b>; bila ada isian yang kurang atau salah, pesan yang jelas muncul dan kolomnya ditandai.</li>
 <li><b>Akun belum dibuat saat itu.</b> Kami mengirim tautan konfirmasi ke email tersebut. Buka tautan itu (berlaku 24 jam, sekali pakai) dan akun langsung dibuat serta Anda masuk. <b>Langkah 5.4 (SMTP) harus selesai lebih dulu</b>; bila SMTP belum diisi, halaman menolak dengan pesan jelas dan tidak membuat akun.</li>
