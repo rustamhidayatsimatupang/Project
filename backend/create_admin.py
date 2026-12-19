@@ -1,6 +1,6 @@
 """Membuat atau mengganti kata sandi akun admin.
 
-Pemakaian (di server, dari folder api):
+Pemakaian (di server, dari akar proyek):
     docker compose exec website-api python create_admin.py NAMA_PENGGUNA
 Kata sandi diminta tanpa tampil di layar. Atau beri lewat variabel ADMIN_PASSWORD (untuk otomatisasi).
 """
