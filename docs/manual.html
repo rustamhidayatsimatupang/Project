@@ -73,7 +73,7 @@
 <tr><td>Teks halaman</td><td>Judul tiap bagian, kalimat pengantar, nama menu, tombol, formulir, footer, halaman 404, pesan WhatsApp</td></tr>
 <tr><td>Warna dan tampilan</td><td>Warna merek, serta tampilkan atau sembunyikan bagian</td></tr>
 <tr><td>Pesan masuk</td><td>Pesan dari formulir kontak di website</td></tr>
-<tr><td>Akun</td><td>Kata sandi, kelola admin dan email, batas reset sandi, cadangan, kembalikan ke bawaan</td></tr>
+<tr><td>Akun</td><td>Kata sandi, kelola admin, server email (SMTP) dan sandinya, templat kata-kata email, batas reset sandi, cadangan, kembalikan ke bawaan</td></tr>
 </table>
 
 <h2>2. Cara kerja secara singkat</h2>
@@ -163,7 +163,7 @@ Pengunjung --> mengisi formulir ------+                 dan pesan masuk)</div>
 <li>Ubah <b>Warna utama</b> (judul dan bagian gelap) dan <b>Warna aksen</b> (tombol dan ikon). Klik kotak warna atau ketik kode seperti <code>#14532d</code>.</li>
 <li>Tekan <b>Simpan perubahan</b>.</li>
 </ol>
-<p>Warna pendamping (lebih terang, lebih gelap, dan lainnya) dihitung otomatis. Sistem juga <b>menolak</b> pasangan warna yang membuat tulisan sulit dibaca, misalnya warna utama yang terlalu terang. Anda akan melihat pesan penjelasan dan perlu memilih warna yang lebih gelap.</p>
+<p>Warna pendamping (lebih terang, lebih gelap, dan lainnya) dihitung otomatis. <b>Anda bebas memilih warna apa pun</b>: sistem hanya memeriksa bahwa kodenya berbentuk <code>#rrggbb</code> dan tidak membatasi pilihan. Karena itu, periksa sendiri tampilan website setelah menyimpan, terutama keterbacaan tulisan di atas tombol dan latar gelap.</p>
 <div class="box"><b>Logo dan favicon</b> tidak berubah warna otomatis. Unggah logo dan ikon yang sesuai warna baru di menu Identitas (lihat 4.8).</div>
 
 <h3>4.7 Menampilkan atau menyembunyikan bagian</h3>
@@ -255,7 +255,8 @@ Pengunjung --> mengisi formulir ------+                 dan pesan masuk)</div>
 <li>Sistem <b>memeriksa akunnya lalu menjawab apa adanya</b>: "tidak terdaftar", "belum punya alamat email", "email belum diverifikasi", atau "tautan sudah dikirim ke r****@contoh.com" (alamat disamarkan). Setelah terkirim, layar kembali ke halaman masuk dengan pesan hijau, jadi tombolnya tidak mudah tertekan berulang. Bila pengiriman email gagal, pesannya menyebut penyebabnya.</li>
 <li>Tautan yang <b>baru saja dikirim tetap berlaku</b>: meminta lagi dalam 60 detik ditolak dengan penjelasan, sehingga surat pertama tidak mati. Setelah 60 detik, tautan baru boleh diminta dan tautan lama gugur <b>setelah</b> yang baru benar-benar terkirim. Jumlah permintaan dibatasi per 15 menit (bawaan 5, bisa 1 sampai 20), per akun dan per alamat IP. Atur di <b>Akun &rarr; Batas permintaan reset kata sandi</b>. Bila beberapa surat sudah terlanjur terkirim, buka <b>surat yang paling baru</b>.</li>
 <li>Tautan <b>hanya berlaku bila akun masih ada dan masih punya email</b> saat tautan dipakai. Bila akun dihapus, atau emailnya diubah atau dikosongkan, semua tautan yang belum dipakai langsung mati.</li>
-<li><b>Cek kesehatan email:</b> di <b>Akun &rarr; Email server</b> ada ringkasan pengaturan (tanpa sandi) dan tombol <b>Kirim email uji ke saya</b>. Bila SMTP salah isi, pesannya menyebut penyebabnya. Bila yang tampil "kotak surat uji di server", email belum sampai ke kotak masuk asli.</li>
+<li><b>Mengisi server email dari admin:</b> di <b>Akun &rarr; Email server</b> isi <b>Server SMTP</b>, <b>Port</b>, <b>Pengamanan</b>, <b>Akun SMTP</b>, <b>Sandi SMTP</b>, <b>Pengirim</b>, dan <b>Alamat website di tautan email</b>, lalu <b>Simpan pengaturan email</b>. Untuk Gmail: server <code>smtp.gmail.com</code>, port <code>587</code>, pengamanan <b>STARTTLS</b>, akun alamat Gmail, dan <b>sandi aplikasi</b> (App Password), bukan sandi akun. Sandi disimpan terenkripsi dan <b>tidak pernah ditampilkan kembali</b>: kolomnya selalu kosong, dan bila dikosongkan saat menyimpan, sandi lama tetap dipakai. Kolom yang dikosongkan memakai nilai dari berkas <code>.env</code> server. Setelah menyimpan, tekan <b>Kirim email uji ke saya</b>. Bila salah isi, pesannya menyebut penyebabnya. Bila yang tampil "kotak surat uji di server", email belum sampai ke kotak masuk asli.</li>
+<li><b>Mengubah kata-kata email:</b> di <b>Akun &rarr; Templat email</b> ada tiga templat: <b>Konfirmasi pendaftaran akun admin</b>, <b>Atur ulang kata sandi</b>, dan <b>Verifikasi alamat email</b>. Ubah <b>Judul email</b> dan <b>Isi email</b>, lalu <b>Simpan templat</b>. Penanda yang diganti otomatis saat email dikirim: <code>{nama}</code> (nama pengguna), <code>{tautan}</code> (tautan sekali pakai, <b>wajib ada di isi</b>), <code>{berlaku}</code> (misalnya "30 menit"), dan <code>{website}</code> (alamat website). Penanda lain ditolak. <b>Kembalikan ke bawaan</b> memulihkan kata-kata awal.</li>
 <li>Tautan memakai alamat website dari pengaturan server (<code>PUBLIC_URL</code>), bukan dari alamat yang dipakai peminta, sehingga tidak bisa dibelokkan ke situs palsu.</li>
 </ul>
 <h4>Cara 2: kode pemulihan (cadangan bila email tidak bisa dipakai)</h4>

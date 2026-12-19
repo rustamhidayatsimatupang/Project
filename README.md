@@ -241,7 +241,7 @@ Warna merek ada di bagian **WARNA MEREK** pada `frontend/js/variabel.js`, dituli
 Setelah mengubah, jalankan `scripts\terapkan-variabel.ps1`. Skrip itu:
 
 - menolak nilai yang bukan `#rrggbb` (6 digit),
-- **menghitung kontras** dan menolak pasangan yang membuat teks sulit dibaca (di bawah 4,5 banding 1, standar WCAG AA), misalnya teks navy di atas tombol aksen. Pesannya menyebut variabel yang perlu diubah, dan tidak ada berkas yang berubah,
+- **tidak membatasi pilihan warna**: hanya bentuk `#rrggbb` yang diperiksa, sedangkan keterbacaan tulisan menjadi pilihan pemilik website,
 - menulis warna ke `frontend/css/style.css`, `frontend/404.html`, logo, favicon, `theme-color`, dan `frontend/site.webmanifest`.
 
 **Penting:** warna pendamping (11 variabel terakhir di tabel) **tidak dihitung otomatis dari warna utama**. Percobaan rumus campuran meleset hingga 37 tingkat dari warna bawaan, jadi nilainya dibuat eksplisit. Saat mengganti `colorPrimary` atau `colorAccent`, setel juga pendampingnya agar serasi (sedikit lebih terang atau lebih gelap dari yang sejenis). Bila lupa, tampilan tetap berfungsi tetapi gradasi dan ilustrasi masih bernuansa warna lama.

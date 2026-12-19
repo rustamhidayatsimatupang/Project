@@ -27,6 +27,8 @@ backend/
     │   └── security.py          Kata sandi, sesi login, pembatas permintaan, IP pengunjung, catatan audit
     ├── services/                Logika yang tidak terikat pada satu alamat API
     │   ├── mailer.py            Kirim email SMTP, periksa alamat, pesan galat SMTP
+    │   ├── email_settings.py    Pengaturan email dari admin (sandi SMTP terenkripsi), jatuh ke .env bila kosong
+    │   ├── email_templates.py   Templat kata-kata email dan penggantian {nama} {tautan} {berlaku} {website}
     │   ├── verification.py      Token verifikasi email
     │   ├── content.py           Nilai bawaan (variabel.js), perubahan admin, validasi nilai
     │   ├── branding.py          Logo, favicon, ikon aplikasi, tipe berkas
@@ -41,6 +43,7 @@ backend/
         ├── admin_password_reset.py  Lupa kata sandi: tautan email dan kode pemulihan
         ├── admin_users.py       Kelola akun admin
         ├── admin_email.py       Status SMTP, email uji, verifikasi email
+        ├── admin_email_settings.py  Isi server SMTP dan sandi, ubah templat email (menu Akun)
         ├── admin_limits.py      Batas permintaan reset sandi
         ├── admin_content.py     Simpan isi, kembalikan ke bawaan, ekspor, impor
         ├── admin_messages.py    Pesan masuk
@@ -110,7 +113,7 @@ Isi yang diubah admin ada di database, jadi tidak tertimpa.
 | `SETUP_KEY` | (Dianjurkan) kode yang diminta saat membuat akun admin pertama |
 | Batas reset | Di admin: **Akun → Batas permintaan reset kata sandi** (1 sampai 20 per 15 menit, bawaan 5), tidak lewat `.env` |
 | `RECOVERY_KEY` | (Dianjurkan) kode untuk "Lupa kata sandi?" di halaman masuk. Kosong atau kurang dari 12 karakter = fitur mati |
-| `PUBLIC_URL` | Alamat website untuk tautan di email, tanpa `/` di akhir (tidak diambil dari permintaan agar tidak bisa dipalsukan) |
+| `PUBLIC_URL` | Alamat website untuk tautan di email, tanpa `/` di akhir (tidak diambil dari permintaan agar tidak bisa dipalsukan). Bisa juga diisi di admin (Akun, Email server); nilai di admin menang atas `.env` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY` | Server email pengirim (`starttls` port 587, `ssl` port 465, `none` hanya untuk uji lokal). Kosong = tidak mengirim email |
 | `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Akun, kata sandi, dan alamat pengirim. Diketik sendiri di `.env`, jangan ke Git |
 | `TRUST_PROXY` | Isi `1` bila di belakang Caddy/Nginx/Cloudflare agar IP asli pengunjung yang dihitung |
@@ -130,3 +133,12 @@ Server ini memakai **HTTP biasa**. Untuk umum, pasang HTTPS di depannya (Caddy, 
 ## Sambungkan formulir website
 
 Bawaan `formEndpoint` adalah `/api/contact`, yaitu server website ini sendiri: pesan masuk ke menu **Pesan masuk**. Ubah di admin (menu **Teks halaman → Tujuan formulir**) bila memakai Web3Forms atau Formspree.
+
+## Email dari halaman admin
+
+Menu **Akun** punya dua kartu: **Email server** (server SMTP, port, pengamanan, akun, sandi, pengirim, alamat website di tautan) dan **Templat email** (kata-kata email konfirmasi pendaftaran, reset kata sandi, dan verifikasi email).
+
+- **Urutan nilai:** yang diisi di admin (tabel `email_settings`) menang. Kolom yang dikosongkan memakai nilai `SMTP_*` / `PUBLIC_URL` dari `.env`, jadi server lama tetap jalan tanpa mengisi apa pun.
+- **Sandi SMTP** disimpan **terenkripsi** (Fernet, kunci turunan `SESSION_SECRET`), tidak pernah dikirim balik ke browser (API hanya menjawab statusnya), dan tidak dicatat di audit. Bila `SESSION_SECRET` diganti, sandi tersimpan tidak terbaca lagi dan harus diisi ulang.
+- **Templat** memakai penanda `{nama}`, `{tautan}` (wajib), `{berlaku}`, `{website}`. Penanda lain ditolak. Penggantian memakai pencocokan sederhana, bukan format Python, jadi teks bebas tidak bisa menjalankan apa pun. Tombol **Kembalikan ke bawaan** menghapus templat buatan.
+- Tabel `email_settings` dibuat otomatis bila belum ada, jadi pembaruan tidak butuh langkah database terpisah.

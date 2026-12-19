@@ -194,7 +194,7 @@ chown 10001:10001 /opt/pelanggan1/Project/assets/img</pre>
 <p>Tautan reset kata sandi dikirim lewat email, sehingga server perlu <b>server SMTP</b>. Server website ini hanya <i>mengirim lewat</i> SMTP yang Anda berikan; ia tidak menjalankan server email sendiri. Alasannya: email dari alamat IP server biasa hampir selalu ditolak Gmail dan Outlook (tidak ada reverse DNS, SPF, dan DKIM). Pakai SMTP milik perusahaan pelanggan atau penyedia pengiriman email.</p>
 <ol>
 <li>Minta dari pelanggan: alamat server SMTP, port, jenis pengamanan, akun, kata sandi, dan alamat pengirim.</li>
-<li>Isi <code>PUBLIC_URL</code> dan semua baris <code>SMTP_*</code> di <code>.env</code> (tabel di atas), lalu <code>docker compose up -d</code>.</li>
+<li>Isi <code>PUBLIC_URL</code> dan semua baris <code>SMTP_*</code> di <code>.env</code> (tabel di atas), lalu <code>docker compose up -d</code>. <b>Atau</b> biarkan kosong dan isi dari halaman admin setelah akun pertama ada: <b>Akun &rarr; Email server</b> (nilai di admin menang atas <code>.env</code>). Untuk membuat <b>akun pertama</b> lewat email, SMTP harus sudah terisi lewat <code>.env</code>, karena belum ada akun yang bisa membuka halaman admin.</li>
 <li>Setiap alamat email admin wajib diverifikasi lewat tautan yang dikirim (akun pertama otomatis lewat tautan pendaftaran). Admin yang ditambahkan dari <b>Akun &rarr; Kelola admin</b> juga wajib beremail dan menerima tautan verifikasi.</li>
 <li>Uji: masuk ke admin, buka <b>Akun &rarr; Email server</b>, lalu tekan <b>Kirim email uji ke saya</b>. Bila gagal, pesannya menyebut penyebabnya (sandi salah, port salah, server tidak ditemukan, dan sebagainya). Setelah berhasil, uji juga <b>Lupa kata sandi?</b> dari halaman masuk.</li>
 </ol>
