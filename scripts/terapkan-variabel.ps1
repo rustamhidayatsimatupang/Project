@@ -51,7 +51,7 @@ if ($kurang.Count -gt 0) { Write-Host ("Variabel wajib kosong atau tidak terbaca
 if ($V['website'] -notmatch '^https?://[^\s"<>]+/$') { Write-Host "website harus diawali http:// atau https:// dan diakhiri /  (sekarang: $($V['website']))" -ForegroundColor Red; exit 1 }
 if ($V['year'] -notmatch '^\d{4}$') { Write-Host "year harus 4 digit (sekarang: $($V['year']))" -ForegroundColor Red; exit 1 }
 
-# ----- Warna merek: harus #rrggbb, dan pasangan teks/latar harus terbaca (WCAG AA) -----
+# ----- Warna merek: hanya bentuknya yang diperiksa (#rrggbb). Pilihan warna sepenuhnya di tangan pemilik website. -----
 $warnaWajib = 'colorPrimary', 'colorPrimaryDeep', 'colorPrimaryMid', 'colorPrimarySoft', 'colorAccent', 'colorAccentDark', 'colorAccentPale', 'colorAccentInk', 'colorPrimaryGlow', 'colorPrimaryDim', 'colorPrimaryBright', 'colorAccentLight', 'colorAccentBorder', 'colorAccentDeep', 'colorSky', 'colorSkyFar', 'colorWindow', 'colorText', 'colorMuted', 'colorLine', 'colorSurfaceAlt', 'colorFocus', 'colorDanger', 'colorDangerBg', 'colorDangerBorder', 'colorSuccess', 'colorSuccessBg', 'colorSuccessBorder', 'colorWhatsapp', 'colorWhatsappDark'
 foreach ($k in $warnaWajib) {
   if (-not $V.ContainsKey($k)) { Write-Host "Variabel warna '$k' tidak ditemukan di js\variabel.js" -ForegroundColor Red; exit 1 }
@@ -59,42 +59,6 @@ foreach ($k in $warnaWajib) {
   $V[$k] = $V[$k].ToLower()
 }
 function Rgb([string]$h) { @([Convert]::ToInt32($h.Substring(1, 2), 16), [Convert]::ToInt32($h.Substring(3, 2), 16), [Convert]::ToInt32($h.Substring(5, 2), 16)) }
-function Lum([string]$h) { $c = Rgb $h | ForEach-Object { $v = $_ / 255.0; if ($v -le 0.03928) { $v / 12.92 } else { [Math]::Pow(($v + 0.055) / 1.055, 2.4) } }; 0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2] }
-function Kontras([string]$a, [string]$b) { $l1 = Lum $a; $l2 = Lum $b; ([Math]::Max($l1, $l2) + 0.05) / ([Math]::Min($l1, $l2) + 0.05) }
-$pasangan = @(
-  @{ n = 'colorAccentInk (teks aksen) di atas putih';              a = $V['colorAccentInk']; b = '#ffffff';             min = 4.5 },
-  @{ n = 'colorAccentInk (teks aksen) di atas abu muda #f3f6fb';   a = $V['colorAccentInk']; b = '#f3f6fb';             min = 4.5 },
-  @{ n = 'colorPrimary (teks) di atas colorAccent (tombol)';       a = $V['colorPrimary'];   b = $V['colorAccent'];     min = 4.5 },
-  @{ n = 'colorPrimary (teks) di atas colorAccentDark (tombol disorot)'; a = $V['colorPrimary']; b = $V['colorAccentDark']; min = 4.5 },
-  @{ n = 'colorAccent (teks/ikon) di atas colorPrimary';           a = $V['colorAccent'];    b = $V['colorPrimary'];    min = 4.5 },
-  @{ n = 'colorAccent di atas colorPrimaryDeep';                   a = $V['colorAccent'];    b = $V['colorPrimaryDeep']; min = 4.5 },
-  @{ n = 'putih di atas colorPrimary (footer, bagian gelap)';      a = '#ffffff';            b = $V['colorPrimary'];    min = 4.5 },
-  @{ n = 'putih di atas colorPrimaryMid (inisial tim)';            a = '#ffffff';            b = $V['colorPrimaryMid']; min = 4.5 },
-  @{ n = 'colorPrimary (teks) di atas putih';                      a = $V['colorPrimary'];   b = '#ffffff';             min = 4.5 },
-  @{ n = 'colorAccentDeep (teks pita contoh) di atas colorAccentPale'; a = $V['colorAccentDeep']; b = $V['colorAccentPale']; min = 4.5 },
-  @{ n = 'putih di atas colorPrimaryBright (inisial tim)';        a = '#ffffff';            b = $V['colorPrimaryBright']; min = 4.5 },
-  @{ n = 'colorAccentLight (garis fokus) di atas colorPrimary';  a = $V['colorAccentLight']; b = $V['colorPrimary']; min = 3.0 },
-  @{ n = 'colorText (teks isi) di atas putih';                     a = $V['colorText'];      b = '#ffffff';             min = 4.5 },
-  @{ n = 'colorText (teks isi) di atas colorSurfaceAlt';           a = $V['colorText'];      b = $V['colorSurfaceAlt']; min = 4.5 },
-  @{ n = 'colorMuted (teks pelengkap) di atas putih';              a = $V['colorMuted'];     b = '#ffffff';             min = 4.5 },
-  @{ n = 'colorMuted (teks pelengkap) di atas colorSurfaceAlt';    a = $V['colorMuted'];     b = $V['colorSurfaceAlt']; min = 4.5 },
-  @{ n = 'colorPrimary (judul) di atas colorSurfaceAlt';           a = $V['colorPrimary'];   b = $V['colorSurfaceAlt']; min = 4.5 },
-  @{ n = 'colorAccentInk (teks aksen) di atas colorSurfaceAlt';    a = $V['colorAccentInk']; b = $V['colorSurfaceAlt']; min = 4.5 },
-  @{ n = 'colorDanger (teks galat) di atas putih';                 a = $V['colorDanger'];    b = '#ffffff';             min = 4.5 },
-  @{ n = 'colorDanger (pesan gagal) di atas colorDangerBg';        a = $V['colorDanger'];    b = $V['colorDangerBg'];   min = 4.5 },
-  @{ n = 'colorSuccess (pesan berhasil) di atas colorSuccessBg';   a = $V['colorSuccess'];   b = $V['colorSuccessBg'];  min = 4.5 },
-  @{ n = 'colorFocus (garis fokus) di atas putih';                 a = $V['colorFocus'];     b = '#ffffff';             min = 3.0 },
-  @{ n = 'putih di atas colorWhatsapp (tombol WhatsApp)';          a = '#ffffff';            b = $V['colorWhatsapp'];   min = 4.5 },
-  @{ n = 'putih di atas colorWhatsappDark (tombol disorot)';       a = '#ffffff';            b = $V['colorWhatsappDark']; min = 4.5 }
-)
-$buruk = @()
-foreach ($p in $pasangan) { $r = Kontras $p.a $p.b; if ($r -lt $p.min) { $buruk += ('  {0}: {1:N2} banding 1 (minimal {2})' -f $p.n, $r, $p.min) } }
-if ($buruk.Count -gt 0) {
-  Write-Host "Warna ditolak karena teks menjadi sulit dibaca (standar WCAG AA):" -ForegroundColor Red
-  $buruk | ForEach-Object { Write-Host $_ -ForegroundColor Red }
-  Write-Host "Ubah warna di js\variabel.js. Tidak ada berkas yang diubah." -ForegroundColor Yellow
-  exit 1
-}
 
 # ----- Tampilan dan data umum: dicek bentuknya supaya salah ketik tidak merusak CSS atau berkas lain -----
 foreach ($k in 'fontFamily', 'radius', 'countryCode', 'schemaType', 'ogImage') {

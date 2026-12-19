@@ -99,8 +99,8 @@ window.VARIABEL = {
 
   /* =====================================================================
      WARNA MEREK  (kode warna 6 digit: #rrggbb)
-     Setelah diubah, jalankan tools\terapkan-variabel.ps1. Skrip itu menolak pasangan warna
-     yang membuat teks sulit dibaca (kontras di bawah standar WCAG AA, 4,5 banding 1).
+     Setelah diubah, jalankan scripts\terapkan-variabel.ps1. Skrip itu hanya memeriksa bentuk kode warna;
+     pilihan warna sepenuhnya di tangan pemilik website, jadi periksa sendiri keterbacaannya.
      ===================================================================== */
   colorPrimary: "#0b1f3a",                 // warna utama (navy): teks utama, latar footer dan bagian gelap
   colorPrimaryDeep: "#071426",             // varian paling gelap (dasar ilustrasi, ujung gradien)

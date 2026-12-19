@@ -1,4 +1,4 @@
-"""Warna: hitung kontras dan turunan warna tema dari dua warna yang dipilih di admin."""
+"""Warna: periksa bentuk #rrggbb dan hitung turunan warna tema dari dua warna yang dipilih di admin (tanpa batasan pilihan)."""
 import colorsys
 import re
 
@@ -36,13 +36,10 @@ HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
 def color_problem(primary: str, accent: str) -> str | None:
-    """Pesan kesalahan bila pasangan warna membuat teks sulit dibaca, atau None bila aman."""
+    """Pesan kesalahan bila bentuk warna salah, atau None. Hanya bentuk (#rrggbb) yang diperiksa:
+    warna apa pun yang dipilih pemilik website diterima, tanpa batas kontras atau kemiripan."""
     if not (HEX.match(primary) and HEX.match(accent)):
-        return "Warna harus berformat #rrggbb."
-    if contrast("#ffffff", primary) < 4.5:
-        return "Warna utama terlalu terang: teks putih di atasnya sulit dibaca. Pilih warna yang lebih gelap."
-    if contrast(primary, accent) < 4.5:
-        return "Warna utama dan aksen terlalu mirip: tulisan di tombol sulit dibaca. Buat aksen lebih terang atau warna utama lebih gelap."
+        return "Warna harus berformat #rrggbb (6 digit), misalnya #0b1f3a."
     return None
 
 

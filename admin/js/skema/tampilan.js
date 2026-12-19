@@ -1,7 +1,7 @@
 /* Menu Warna dan tampilan: warna merek, tampil/sembunyi bagian, pengaturan mesin pencari. */
 
 export const tampilan = { id: 'look', icon: '🎨', title: 'Warna dan tampilan', help: 'Warna merek dan pengaturan tampil/sembunyi.', blocks: [
-    { title: 'Warna utama', hint: 'Cukup ubah dua warna ini. Sistem menjaga teks tetap terbaca. Warna pendamping memakai bawaan.', fields: [
+    { title: 'Warna utama', hint: 'Cukup ubah dua warna ini; Anda bebas memilih warna apa pun. Warna pendamping (lebih terang atau gelap) dihitung otomatis.', fields: [
       { k: 'colorPrimary', t: 'color', l: 'Warna utama (judul, footer)' }, { k: 'colorAccent', t: 'color', l: 'Warna aksen (tombol, ikon)' } ] },
     { title: 'Tampilkan atau sembunyikan bagian', fields: [
       { k: 'showStats', t: 'bool', l: 'Angka pencapaian' }, { k: 'showProjects', t: 'bool', l: 'Proyek, klien, testimoni' }, { k: 'showTeam', t: 'bool', l: 'Tim manajemen' },
