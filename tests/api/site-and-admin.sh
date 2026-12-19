@@ -41,6 +41,7 @@ echo "--- berkas panel admin (modul ES per bagian)"
 ok "halaman /admin 200" "$(code $B/admin)" 200
 A=$(curl -s $B/admin); has "admin memuat main.js sebagai module" "$A" 'type="module" src="/admin/js/main.js"'; has "admin memuat css/admin.css" "$A" '/admin/css/admin.css'
 hasnot "admin tidak memuat admin.js lama" "$A" '/admin/admin.js'
+has "admin memuat penjaga file:// (bukan layar kosong)" "$A" 'location.protocol' 'location.protocol === "file:"'
 for f in css/admin.css js/main.js js/bantu.js js/state.js js/kolom.js js/daftar.js js/render.js js/pesan.js js/akun/index.js js/akun/kelola-admin.js js/akun/email.js js/akun/batas.js js/masuk/tampil.js js/masuk/login.js js/masuk/lupa-sandi.js js/masuk/daftar.js js/masuk/mata.js js/skema/index.js js/skema/identitas.js js/skema/teks.js; do
   ok "admin/$f 200" "$(code $B/admin/$f)" 200
 done
