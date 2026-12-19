@@ -1,4 +1,7 @@
-# Jalankan di server, dari folder akar proyek:  docker compose up -d --build
+# Definisi layanan server (website + admin + API) untuk Docker Compose. Jalankan dari akar proyek:
+#   pasang/ubah:  docker compose up -d --build        berhenti: docker compose stop
+#   pembaruan:    git pull && docker compose up -d --build
+# Penjelasan pengaturan:
 # - network_mode: host    : agar bisa menjangkau Postgres yang hanya mendengarkan di 127.0.0.1:5432,
 #                           dan build memakai jaringan host (DNS bridge Docker di VM ini bermasalah).
 # - ./frontend (baca-saja): seluruh website. Server tidak bisa mengubah kode situs.
