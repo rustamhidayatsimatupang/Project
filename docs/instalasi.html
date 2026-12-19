@@ -196,8 +196,15 @@ chown 10001:10001 /opt/pelanggan1/Project/assets/img</pre>
 <li>Minta dari pelanggan: alamat server SMTP, port, jenis pengamanan, akun, kata sandi, dan alamat pengirim.</li>
 <li>Isi <code>PUBLIC_URL</code> dan semua baris <code>SMTP_*</code> di <code>.env</code> (tabel di atas), lalu <code>docker compose up -d</code>.</li>
 <li>Setiap alamat email admin wajib diverifikasi lewat tautan yang dikirim (akun pertama otomatis lewat tautan pendaftaran). Admin yang ditambahkan dari <b>Akun &rarr; Kelola admin</b> juga wajib beremail dan menerima tautan verifikasi.</li>
-<li>Uji: keluar, klik <b>Lupa kata sandi?</b>, kirim ke email Anda sendiri, dan pastikan tautan sampai dan bisa dipakai.</li>
+<li>Uji: masuk ke admin, buka <b>Akun &rarr; Email server</b>, lalu tekan <b>Kirim email uji ke saya</b>. Bila gagal, pesannya menyebut penyebabnya (sandi salah, port salah, server tidak ditemukan, dan sebagainya). Setelah berhasil, uji juga <b>Lupa kata sandi?</b> dari halaman masuk.</li>
 </ol>
+<h4>Contoh: memakai Gmail atau Google Workspace</h4>
+<ol>
+<li>Akun Google harus memakai <b>Verifikasi 2 Langkah</b>. Lalu buat <b>Sandi aplikasi</b> di <code>myaccount.google.com/apppasswords</code> (16 huruf). Sandi biasa akun Google <b>tidak diterima</b>.</li>
+<li>Isi <code>.env</code>: <code>SMTP_HOST=smtp.gmail.com</code>, <code>SMTP_PORT=587</code>, <code>SMTP_SECURITY=starttls</code>, <code>SMTP_USER=alamat@gmail.com</code>, <code>SMTP_PASSWORD=sandi aplikasi tadi</code>, <code>SMTP_FROM=Admin Website &lt;alamat@gmail.com&gt;</code>. Gmail hanya mengizinkan pengirim yang sama dengan akunnya.</li>
+<li><code>docker compose up -d</code>, lalu tekan <b>Kirim email uji ke saya</b> di admin.</li>
+</ol>
+<p>Gmail membatasi jumlah surat per hari (cukup untuk reset sandi dan verifikasi, tidak untuk surat massal).</p>
 <p><b>Untuk uji tanpa mengirim email sungguhan</b> bisa dipasang <b>Mailpit</b>, kotak surat uji yang menangkap semua email dan menampilkannya di browser. Email tidak keluar ke internet.</p>
 <pre>docker run -d --name mailpit --restart unless-stopped \
   -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 axllent/mailpit</pre>

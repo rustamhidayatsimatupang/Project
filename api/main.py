@@ -155,7 +155,15 @@ SETUP_KEY = os.getenv("SETUP_KEY", "")
 
 # Reset kata sandi lewat email. Aktif hanya bila SMTP_HOST, SMTP_FROM, dan PUBLIC_URL terisi.
 SMTP_HOST = os.getenv("SMTP_HOST", "").strip()
-SMTP_PORT = int(os.getenv("SMTP_PORT", "587") or 587)
+def _port(v: str) -> int:
+    try:
+        n = int(v)
+        return n if 1 <= n <= 65535 else 587
+    except (TypeError, ValueError):
+        return 587
+
+
+SMTP_PORT = _port(os.getenv("SMTP_PORT", "587"))
 SMTP_USER = os.getenv("SMTP_USER", "")
 SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
 SMTP_FROM = os.getenv("SMTP_FROM", "").strip()
@@ -946,7 +954,12 @@ def admin_setup(body: FirstAdmin, request: Request, background: BackgroundTasks)
     text = (f"Halo {body.username},\n\nAda pendaftaran akun admin pertama untuk website Anda memakai alamat email ini.\n\n"
             f"Buka tautan berikut untuk mengonfirmasi dan membuat akun (berlaku {VERIFY_HOURS} jam, hanya bisa dipakai sekali):\n{link}\n\n"
             "Akun belum dibuat sebelum tautan ini dibuka. Jika Anda tidak mendaftar, abaikan email ini.\n")
-    background.add_task(_send_mail, email, "Konfirmasi pendaftaran akun admin", text)
+    # Sinkron (bukan latar belakang): pendaftar harus tahu bila email gagal terkirim, karena belum ada akun yang bisa dipakai masuk.
+    problem = _send_mail(email, "Konfirmasi pendaftaran akun admin", text)
+    if problem:
+        with db() as conn, conn.cursor() as cur:
+            cur.execute("DELETE FROM pending_signups WHERE token_hash=%s", (hashlib.sha256(token.encode()).hexdigest(),))  # jangan menggantung
+        return JSONResponse({"success": False, "message": "Email konfirmasi gagal dikirim. " + problem}, status_code=502)
     return {"success": True, "pending": True, "message": "Kami mengirim tautan konfirmasi ke " + email + ". Buka tautan itu untuk membuat akun. Periksa juga folder spam."}
 
 
@@ -994,14 +1007,50 @@ def admin_recovery_state():
 
 
 # ------------------------------------------------------------------ lupa kata sandi lewat email
-def _send_mail(to: str, subject: str, text: str) -> None:
-    """Kirim email lewat SMTP. Dipanggil di latar belakang; galat dicatat tanpa memuat isi atau sandi."""
+def _smtp_problem(e: Exception) -> str:
+    """Terjemahkan galat SMTP menjadi penjelasan yang bisa ditindaklanjuti. Tidak memuat sandi, alamat, atau isi surat."""
+    import smtplib
+    import socket
+    import ssl
+    if isinstance(e, smtplib.SMTPAuthenticationError):
+        return "Login SMTP ditolak: akun atau sandi SMTP salah. Untuk Gmail pakai 'sandi aplikasi' (App Password), bukan sandi biasa."
+    if isinstance(e, smtplib.SMTPNotSupportedError):
+        return "Server SMTP tidak mendukung pengamanan atau login yang dipilih. Periksa SMTP_SECURITY dan SMTP_PORT (587 = starttls, 465 = ssl)."
+    detail = (str(getattr(e, "smtp_error", b"") or b"") + str(e)).lower()
+    if getattr(e, "smtp_code", None) in (530, 535, 538) or "authentication required" in detail or ("auth" in detail and "required" in detail):
+        return "Server SMTP mewajibkan login, tetapi SMTP_USER dan SMTP_PASSWORD belum diisi atau tidak diterima."
+    if isinstance(e, smtplib.SMTPSenderRefused):
+        return "Alamat pengirim (SMTP_FROM) ditolak server. Pakai alamat milik akun SMTP atau domain yang diizinkan."
+    if isinstance(e, smtplib.SMTPRecipientsRefused):
+        return "Alamat tujuan ditolak oleh server SMTP."
+    if isinstance(e, smtplib.SMTPServerDisconnected):
+        return "Server SMTP memutus sambungan. Periksa SMTP_SECURITY dan SMTP_PORT (587 = starttls, 465 = ssl)."
+    if isinstance(e, smtplib.SMTPException):
+        return f"Server SMTP menolak pengiriman (kode {getattr(e, 'smtp_code', '?')})."
+    if isinstance(e, ssl.SSLError):
+        return "Sambungan aman ke server SMTP gagal (sertifikat atau jenis pengamanan tidak cocok). Periksa SMTP_SECURITY dan SMTP_PORT."
+    if isinstance(e, (socket.timeout, TimeoutError)):
+        return "Server SMTP tidak menjawab (waktu habis). Periksa SMTP_HOST, SMTP_PORT, dan firewall."
+    if isinstance(e, socket.gaierror):
+        return "Nama server SMTP (SMTP_HOST) tidak ditemukan. Periksa penulisannya dan koneksi internet server."
+    if isinstance(e, OSError):
+        return "Tidak bisa tersambung ke server SMTP. Periksa SMTP_HOST, SMTP_PORT, dan firewall."
+    return f"Galat tak dikenal saat mengirim email ({type(e).__name__})."
+
+
+def _send_mail(to: str, subject: str, text: str) -> str | None:
+    """Kirim email lewat SMTP. Mengembalikan None bila berhasil, atau penjelasan singkat bila gagal.
+    Dipakai juga sebagai tugas latar belakang; kegagalan dicatat di log dan audit tanpa memuat alamat, sandi, atau isi surat."""
     import smtplib
     import ssl
     from email.message import EmailMessage
+    from email.utils import formatdate, make_msgid, parseaddr
     try:
         msg = EmailMessage()
         msg["From"], msg["To"], msg["Subject"] = SMTP_FROM, to, subject
+        msg["Date"] = formatdate(localtime=True)
+        domain = parseaddr(SMTP_FROM)[1].rpartition("@")[2] or None
+        msg["Message-ID"] = make_msgid(domain=domain)
         msg.set_content(text)
         ctx = ssl.create_default_context()
         if SMTP_SECURITY == "ssl":
@@ -1014,8 +1063,51 @@ def _send_mail(to: str, subject: str, text: str) -> None:
             if SMTP_USER:
                 s.login(SMTP_USER, SMTP_PASSWORD)
             s.send_message(msg)
-    except Exception as e:  # jangan pernah membocorkan galat ke pengunjung, cukup catat
-        print(f"[email] gagal mengirim reset kata sandi: {type(e).__name__}", flush=True)
+        return None
+    except Exception as e:  # jangan pernah membocorkan galat ke pengunjung; catat alasannya untuk pengelola
+        problem = _smtp_problem(e)
+        print(f"[email] gagal mengirim: {problem}", flush=True)
+        try:
+            audit("-", "gagal-kirim-email", problem[:180])
+        except Exception:
+            pass
+        return problem
+
+
+def smtp_info() -> dict:
+    """Pengaturan email yang berlaku (tanpa sandi), untuk kartu 'Email server' di admin."""
+    return {"enabled": email_reset_enabled(), "host": SMTP_HOST, "port": SMTP_PORT, "security": SMTP_SECURITY, "user": SMTP_USER,
+            "password_set": bool(SMTP_PASSWORD), "from": SMTP_FROM, "public_url": PUBLIC_URL,
+            "local_sink": SMTP_HOST in ("127.0.0.1", "localhost", "::1")}
+
+
+@app.get("/api/admin/email-status")
+def admin_email_status(request: Request):
+    current_admin(request)
+    return smtp_info()
+
+
+@app.post("/api/admin/email-test")
+def admin_email_test(request: Request):
+    """Kirim email uji ke alamat akun yang sedang masuk dan laporkan hasilnya apa adanya, supaya salah isi SMTP langsung ketahuan."""
+    me = current_admin(request)
+    if not email_reset_enabled():
+        return JSONResponse({"success": False, "message": "Email belum diatur di server ini. Isi SMTP_HOST, SMTP_FROM, dan PUBLIC_URL di .env."}, status_code=409)
+    if limited("email-test", me, 5, window=900):
+        return JSONResponse({"success": False, "message": "Terlalu banyak uji. Coba lagi dalam 15 menit."}, status_code=429)
+    with db() as conn, conn.cursor() as cur:
+        cur.execute("SELECT email FROM admin_users WHERE username=%s", (me,))
+        row = cur.fetchone()
+    if not row or not row[0]:
+        return JSONResponse({"success": False, "message": "Akun Anda belum punya alamat email."}, status_code=409)
+    problem = _send_mail(row[0], "Uji email dari halaman admin", "Ini email uji dari halaman admin website Anda. Bila Anda membacanya, pengiriman email berfungsi.\n")
+    if problem:
+        return JSONResponse({"success": False, "message": problem}, status_code=502)
+    audit(me, "uji-email", "")
+    local = SMTP_HOST in ("127.0.0.1", "localhost", "::1")
+    return {"success": True, "to": row[0], "local_sink": local,
+            "message": ("Email uji dikirim ke kotak surat uji di server (Mailpit); TIDAK sampai ke kotak masuk asli. Ganti SMTP_* ke server email sungguhan." if local
+                        else "Email uji dikirim ke " + row[0] + ". Periksa kotak masuk dan folder spam.")}
 
 
 def _new_verification(cur, username: str, email: str) -> str:
