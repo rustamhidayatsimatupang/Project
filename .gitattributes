@@ -1,4 +1,5 @@
-# Akhir baris: berkas yang dijalankan di Linux/Docker HARUS memakai LF, apa pun pengaturan komputer pengembang.
+# Aturan akhir baris dan berkas biner per jenis berkas, agar hasil kloning sama di Windows, Linux, dan macOS.
+# Berkas yang dijalankan di Linux/Docker HARUS memakai LF, apa pun pengaturan komputer pengembang.
 * text=auto
 *.sh        text eol=lf
 *.py        text eol=lf
