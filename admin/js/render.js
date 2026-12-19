@@ -6,7 +6,8 @@ import { renderList } from './daftar.js';
 import { renderMessages } from './pesan.js';
 import { renderAccount } from './akun/index.js';
 import { SECTIONS } from './skema/index.js';
-import { S, markDirty } from './state.js';
+import { tanya } from './dialog.js';
+import { S, buangPerubahan, markDirty } from './state.js';
 
 export function renderNav() {
   const nav = $('#nav'); nav.innerHTML = '';
@@ -31,8 +32,23 @@ export async function render() {
     });
   } catch (e) { root.append(el('div', { class: 'err', text: e.message })); }
 }
-export function go(id) {
-  if (S.dirtyKeys.size && !confirm('Ada perubahan yang belum disimpan. Pindah menu tanpa menyimpan? (Isian tetap tertahan di halaman ini, tetapi hilang bila halaman ditutup.)')) return;
+// Pindah menu. Bila ada perubahan yang belum disimpan, tanya dulu: simpan, jangan simpan (perubahan dibuang), atau batal.
+export async function go(id) {
+  if (id === S.current) return;
+  if (S.dirtyKeys.size) {
+    const jawab = await tanya({
+      judul: 'Simpan perubahan?',
+      isi: 'Ada ' + S.dirtyKeys.size + ' isian yang diubah dan belum disimpan. Simpan dulu sebelum pindah menu?',
+      tombol: [
+        { nilai: 'simpan', teks: 'Simpan perubahan', kelas: 'primary' },
+        { nilai: 'buang', teks: 'Jangan simpan', kelas: 'danger' },
+        { nilai: 'batal', teks: 'Batal' },
+      ],
+    });
+    if (jawab === 'batal') return;
+    if (jawab === 'simpan') { await save(); if (S.dirtyKeys.size) return; }   // gagal menyimpan: tetap di menu ini agar isian tidak hilang
+    else buangPerubahan();
+  }
   S.current = id; render();
 }
 
@@ -42,6 +58,7 @@ export async function save() {
   const btn = $('#btn-save'); btn.disabled = true;
   try {
     const r = await api('/api/admin/settings', { method: 'POST', body: JSON.stringify({ values }) });
+    Object.assign(S.overrides, values);   // nilai yang baru disimpan menjadi pembanding "berubah atau tidak" berikutnya
     S.dirtyKeys.clear(); markDirty(); toast('Tersimpan. Muat ulang website untuk melihat hasilnya.', 'good');
     if (r.ignored && r.ignored.length) console.warn('Diabaikan:', r.ignored);
   } catch (e) { toast(friendly(e.message), 'bad'); } finally { btn.disabled = false; }

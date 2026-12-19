@@ -72,6 +72,14 @@ if (location.protocol === "file:") {
     <button class="linkbtn back-login" type="button">Kembali ke halaman masuk</button>
   </form>
 
+  <!-- Sesudah tautan reset terkirim: hanya tanda berhasil dan pesan dari server; tidak ada formulir masuk di sini -->
+  <div id="rs-done" class="login-card done-card" role="status" hidden>
+    <div class="done-icon" aria-hidden="true">&#10003;</div>
+    <h1>Tautan terkirim</h1>
+    <p id="rs-done-msg" class="done-msg"></p>
+    <button id="rs-back" class="btn primary" type="button">Kembali ke halaman masuk</button>
+  </div>
+
   <!-- Hanya tampil selama belum ada akun admin sama sekali -->
   <form id="setup-form" class="login-card" autocomplete="off" novalidate hidden>
     <h1>Buat akun admin</h1>

@@ -32,10 +32,14 @@
       $('#ml-id').value = P.user; const go = $('#ml-go'); $('#mail-form').requestSubmit();
       t('tombol terkunci selama mengirim', go.disabled === true && /Mengirim/.test(go.textContent));
       $('#mail-form').requestSubmit(); $('#mail-form').requestSubmit();
-      await until(() => $('#mail-form').hidden);
-      await until(() => $('#lg-err').className === 'okmsg' && $('#lg-err').textContent.length > 0);
-      t('sesudah terkirim: kembali ke halaman masuk', !$('#login-form').hidden && $('#mail-form').hidden);
-      t('pesan hijau menyebut alamat tersamar dan 30 menit', $('#lg-err').className === 'okmsg' && /\*+@/.test($('#lg-err').textContent) && /30 menit/.test($('#lg-err').textContent), $('#lg-err').textContent);
+      await until(() => !$('#rs-done').hidden);
+      t('sesudah terkirim: hanya kartu berhasil, tanpa formulir masuk atau formulir lupa sandi', !$('#rs-done').hidden && $('#login-form').hidden && $('#mail-form').hidden);
+      t('kartu berhasil: tanda centang dan judul', /✓/.test($('#rs-done .done-icon').textContent) && /terkirim/i.test($('#rs-done h1').textContent));
+      t('kartu berhasil: pesan menyebut alamat tersamar, folder spam, 30 menit, sekali pakai', /\*+@/.test($('#rs-done-msg').textContent) && /spam/.test($('#rs-done-msg').textContent) && /30 menit/.test($('#rs-done-msg').textContent) && /sekali/.test($('#rs-done-msg').textContent), $('#rs-done-msg').textContent);
+      t('kartu berhasil: tidak ada kolom isian', $$('#rs-done input').length === 0);
+      t('kartu berhasil: ada tombol kembali ke halaman masuk', /Kembali ke halaman masuk/.test($('#rs-back').textContent));
+      $('#rs-back').click();
+      t('tombol kembali: halaman masuk tampil, kartu berhasil hilang', !$('#login-form').hidden && $('#rs-done').hidden);
 
       // ---------- login
       $('#lg-err').textContent = ''; $('#lg-err').className = 'err';   // kosongkan pesan hijau lama agar yang dibaca benar-benar jawaban baru
@@ -71,6 +75,69 @@
       t('nilai tersimpan di server', ovr.overrides && ovr.overrides.name === asli + ' UJI', JSON.stringify(ovr.overrides).slice(0, 80));
       const pub = await (await fetch('/js/variabel.js')).text();
       t('website publik memakai nilai baru', pub.indexOf(asli + ' UJI') > -1);
+
+      // ---------- pindah menu dengan perubahan yang belum disimpan: dialog simpan / jangan simpan / batal
+      const menu = (re) => $$('#nav button').find((b) => re.test(b.textContent));
+      const dlg = () => $('.dlg-lapis');
+      const tombolDlg = () => $$('.dlg button').map((x) => x.textContent).join('|');
+      const klik = (teks) => { const b = $$('.dlg button').find((x) => x.textContent === teks); if (b) b.click(); return !!b; };
+      const ke = async (re, judul) => { menu(re).click(); await until(() => !!dlg() || judul.test($('#page-title').textContent)); };
+      const ketik = (el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); };
+
+      await ke(/Identitas perusahaan/, /Identitas/);
+      const kolomNama = () => $('[data-key="name"]');
+      const asliNama = kolomNama().value;
+      ketik(kolomNama(), asliNama + 'X');
+      t('ubah isian: tanda "belum disimpan" muncul', !$('#dirty').hidden);
+      ketik(kolomNama(), asliNama);
+      t('isian dikembalikan ke nilai semula: tanda hilang (bukan lagi perubahan)', $('#dirty').hidden);
+
+      ketik(kolomNama(), asliNama + 'X');
+      menu(/Kontak dan alamat/).click(); await until(() => !!dlg());
+      t('pindah menu: muncul dialog dengan 3 pilihan', tombolDlg() === 'Simpan perubahan|Jangan simpan|Batal', tombolDlg());
+      klik('Batal'); await sleep(100);
+      t('Batal: tetap di menu semula, isian dan tanda tetap ada', !dlg() && /Identitas/.test($('#page-title').textContent) && !$('#dirty').hidden && kolomNama().value === asliNama + 'X');
+
+      menu(/Kontak dan alamat/).click(); await until(() => !!dlg());
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(100);
+      t('tombol Esc sama dengan Batal', !dlg() && /Identitas/.test($('#page-title').textContent) && !$('#dirty').hidden);
+
+      menu(/Kontak dan alamat/).click(); await until(() => !!dlg()); klik('Jangan simpan');
+      await until(() => /Kontak/.test($('#page-title').textContent));
+      t('Jangan simpan: pindah menu dan tanda "belum disimpan" HILANG', !dlg() && $('#dirty').hidden);
+      menu(/Identitas perusahaan/).click(); await until(() => /Identitas/.test($('#page-title').textContent));
+      t('perubahan yang dibuang tidak kembali (isian kembali ke nilai tersimpan)', kolomNama().value === asliNama && !dlg() && $('#dirty').hidden);
+
+      menu(/Kontak dan alamat/).click(); await until(() => /Kontak/.test($('#page-title').textContent));
+      t('pindah menu tanpa perubahan: langsung pindah, tanpa dialog', !dlg());
+
+      await ke(/Identitas perusahaan/, /Identitas/);
+      ketik(kolomNama(), asliNama + ' DLG');
+      menu(/Kontak dan alamat/).click(); await until(() => !!dlg()); klik('Simpan perubahan');
+      await until(() => /Kontak/.test($('#page-title').textContent));
+      const tersimpan = await (await fetch('/api/admin/defaults')).json();
+      t('Simpan perubahan: tersimpan di server, pindah menu, tanda hilang', tersimpan.overrides.name === asliNama + ' DLG' && $('#dirty').hidden && !dlg(), String(tersimpan.overrides.name));
+
+      await ke(/Identitas perusahaan/, /Identitas/);
+      ketik(kolomNama(), asliNama + ' DLG');
+      t('sesudah disimpan, nilai yang sama dengan yang tersimpan bukan perubahan', $('#dirty').hidden);
+      ketik(kolomNama(), asliNama);
+      $('#btn-save').click(); await until(() => $('#dirty').hidden, 4000);
+      const pulih = await (await fetch('/api/admin/defaults')).json();
+      t('nilai dikembalikan seperti semula untuk uji berikutnya', pulih.overrides.name === asliNama && $('#dirty').hidden, String(pulih.overrides.name));
+
+      // ---------- warna: pilihan bebas, hanya bentuk #rrggbb yang diperiksa
+      const simpanWarna = async (v) => { const r = await fetch('/api/admin/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ values: v }) }); return { s: r.status, j: await r.json().catch(() => ({})) }; };
+      const mirip = await simpanWarna({ colorPrimary: '#123456', colorAccent: '#123457' });
+      t('warna utama dan aksen nyaris sama: DITERIMA (tidak diatur)', mirip.s === 200 && mirip.j.success === true, JSON.stringify(mirip));
+      const terang = await simpanWarna({ colorPrimary: '#ffffff', colorAccent: '#fefefe' });
+      t('warna sangat terang: DITERIMA (pilihan pemilik)', terang.s === 200 && terang.j.success === true, JSON.stringify(terang));
+      const css = await (await fetch('/css/style.css')).text();
+      t('warna pilihan dipakai di website publik', /--navy-800:\s*#ffffff/i.test(css) && /--amber-500:\s*#fefefe/i.test(css));
+      const salah = await simpanWarna({ colorPrimary: 'merah', colorAccent: '#123457' });
+      t('bentuk warna salah tetap ditolak dengan pesan jelas', salah.s === 400 && /#rrggbb/.test(salah.j.message || ''), JSON.stringify(salah));
+      const biasa = await simpanWarna({ colorPrimary: '#0b1f3a', colorAccent: '#f5a524' });
+      t('warna dikembalikan', biasa.s === 200);
 
       // ---------- daftar item: tambah, ubah urutan, hapus
       const idx = $$('#nav button').findIndex((b) => /Bidang usaha/.test(b.textContent)); $$('#nav button')[idx].click(); await sleep(300);

@@ -14,7 +14,7 @@ for (const jenis of Object.keys(tautan)) {
 // Cara reset yang aktif di server: lewat email dan/atau kode pemulihan.
 export const recovery = { email: false, key: false };
 
-export const LOGIN_FORMS = ['#login-form', '#setup-form', '#su-done', '#mail-form', '#newpw-form', '#forgot-form'];
+export const LOGIN_FORMS = ['#login-form', '#setup-form', '#su-done', '#mail-form', '#rs-done', '#newpw-form', '#forgot-form'];
 export function showOnly(sel) { LOGIN_FORMS.forEach((f) => { $(f).hidden = f !== sel; }); }
 
 export async function showLogin() {
