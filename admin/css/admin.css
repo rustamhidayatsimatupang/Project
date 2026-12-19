@@ -154,3 +154,8 @@ input[type=color] { width:46px; height:36px; padding:2px; border:1px solid #c7d2
 .dlg h3 { margin:0; color:var(--navy); font-size:1.15em; }
 .dlg p { margin:0; line-height:1.55; color:var(--text); }
 .dlg-aksi { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; margin-top:6px; }
+
+/* Kartu Templat email: satu blok per jenis email */
+.tpl { border-top:1px solid var(--line); padding-top:12px; margin-top:12px; display:grid; gap:8px; }
+.tpl h4 { margin:0; color:var(--navy); font-size:1em; }
+.tpl textarea { width:100%; box-sizing:border-box; line-height:1.5; }

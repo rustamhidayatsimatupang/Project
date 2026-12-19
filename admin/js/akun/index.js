@@ -4,6 +4,7 @@ import { load } from '../state.js';
 import { render } from '../render.js';
 import { securityCard } from './batas.js';
 import { emailCard } from './email.js';
+import { templatCard } from './templat-email.js';
 import { usersCard } from './kelola-admin.js';
 
 export function renderAccount(root) {
@@ -21,6 +22,7 @@ export function renderAccount(root) {
     el('div', { class: 'field full' }, el('label', { text: 'Kata sandi sekarang' }), cur), el('div', { class: 'field' }, el('label', { text: 'Kata sandi baru (minimal 8 karakter)' }), nw), el('div', { class: 'field' }, el('label', { text: 'Ulangi kata sandi baru' }), nw2)), msg, el('div', { class: 'item-actions' }, btn)),
     usersCard(),
     emailCard(),
+    templatCard(),
     securityCard(),
     el('div', { class: 'card' }, el('h3', { text: 'Cadangkan dan pulihkan isi' }),
       el('p', { class: 'hint', text: 'Unduh seluruh perubahan isi website ke satu berkas, atau pulihkan dari berkas cadangan. Memulihkan akan MENGGANTI semua isi saat ini. Pesan masuk dan akun admin tidak ikut.' }),
