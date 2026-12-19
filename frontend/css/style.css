@@ -4,7 +4,7 @@
    ========================================================================= */
 
 :root {
-  /* Warna merek: diisi otomatis dari js/variabel.js oleh tools/terapkan-variabel.ps1. Jangan diedit di sini. */
+  /* Warna merek: diisi otomatis dari js/variabel.js oleh scripts/terapkan-variabel.ps1. Jangan diedit di sini. */
   /*MEREK-MULAI*/
   --navy-900: #071426;
   --navy-800: #0b1f3a;

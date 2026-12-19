@@ -1,4 +1,4 @@
-# robots.txt — alamat Sitemap diisi otomatis dari js/variabel.js (website). Ubah di sana, lalu jalankan tools\terapkan-variabel.ps1.
+# robots.txt — alamat Sitemap diisi otomatis dari js/variabel.js (website). Ubah di sana, lalu jalankan scripts\terapkan-variabel.ps1.
 User-agent: *
 Allow: /
 

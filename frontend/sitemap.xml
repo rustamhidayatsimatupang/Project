@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Alamat di bawah diisi otomatis dari js/variabel.js (website). Ubah di sana, lalu jalankan tools\terapkan-variabel.ps1. -->
+<!-- Alamat di bawah diisi otomatis dari js/variabel.js (website). Ubah di sana, lalu jalankan scripts\terapkan-variabel.ps1. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://www.rustamhidayatsimatupang.com/</loc>
