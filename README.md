@@ -366,6 +366,8 @@ Warna logo dan favicon ikut variabel warna (bentuknya tetap). Logo ada di `asset
 
 ## Daftar periksa sebelum publikasi
 
+> **Memakai server dengan halaman admin?** Semua langkah di bawah dikerjakan lewat menu admin (bukan dengan mengedit `js/variabel.js` atau menjalankan `tools\terapkan-variabel.ps1`): isi identitas dan kontak di **Identitas perusahaan** dan **Kontak dan alamat**, warna di **Warna dan tampilan**, serta daftar klien, proyek, tim, berita, dan lowongan di menu masing-masing. Judul tab, pratinjau tautan, `robots.txt`, `sitemap.xml`, dan halaman 404 ikut otomatis. Lihat `docs/Manual-Operasional.pdf`. Daftar ini berlaku penuh untuk **jalur website statis**.
+
 - [ ] Isi **semua variabel di `js/variabel.js`** (nama, tahun berdiri, kota, slogan, deskripsi, alamat website, telepon, email, WhatsApp, alamat kantor, media sosial, jam kerja), lalu jalankan `tools\terapkan-variabel.ps1`
 - [ ] Coba klik tombol WhatsApp, telepon, email, dan Petunjuk arah
 - [ ] Sesuaikan **warna merek** di `js/variabel.js` dengan identitas perusahaan, lalu jalankan `tools\terapkan-variabel.ps1`
@@ -374,7 +376,7 @@ Warna logo dan favicon ikut variabel warna (bentuknya tetap). Logo ada di `asset
 - [ ] Ganti berita contoh dengan berita asli, atau kosongkan `news: []`
 - [ ] Pasang layanan formulir (Web3Forms atau Formspree) dan **uji kirim satu pesan**
 - [ ] Ganti logo dan favicon
-- [ ] Ubah `sampleNotice: true` menjadi `false` di `js/variabel.js` (menghilangkan pita "konten contoh")
+- [ ] Pastikan pita "konten contoh" mati: `sampleNotice: false` di `js/variabel.js` (sudah `false` secara bawaan; di admin: menu **Warna dan tampilan**)
 - [ ] Judul, deskripsi, `canonical`, `hreflang`, `og:`, `robots.txt`, `sitemap.xml`, `site.webmanifest`, dan `404.html` **tidak perlu diedit manual**. Semuanya diisi `tools\terapkan-variabel.ps1` dari `variabel.js`. Pratinjau tautan hanya satu bahasa (Indonesia), karena WhatsApp dan mesin pencari tidak menjalankan JavaScript
 - [ ] Ganti `assets/icon-192.png`, `icon-512.png`, `apple-touch-icon.png` dengan logo perusahaan (ukuran persis 192, 512, dan 180 px)
 - [ ] Buat gambar pratinjau `assets/og-image.png` (1200 × 630 px) dan unggah bersama website
